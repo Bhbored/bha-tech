@@ -1,0 +1,18 @@
+{
+  "name": "bha-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../.env --import tsx --watch src/index.ts",
+    "start": "node --env-file-if-exists=../.env --import tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test:integration": "node --env-file-if-exists=../.env --import tsx --test test/portal.integration.ts",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:bootstrap": "node --env-file-if-exists=../.env --import tsx src/bootstrap.ts"
+  },
+  "dependencies": {
+    "bha-shared": "0.1.0"
+  }
+}

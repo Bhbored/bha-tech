@@ -1,0 +1,244 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AppRole {
+  cofounder
+  stakeholder
+  employee
+}
+
+enum MonthStatus {
+  open
+  closed
+}
+
+enum TransactionStatus {
+  draft
+  confirmed
+  cancelled
+}
+
+enum TransactionType {
+  expense
+  capital_contribution
+  reimbursement
+  withdrawal
+  settlement
+  income
+  adjustment
+}
+
+model User {
+  sessions PortalSession[]
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  profile Profile?
+
+  @@map("users")
+}
+
+model Profile {
+  id        String   @id @db.Uuid
+  fullName  String   @map("full_name")
+  email     String?
+  role      AppRole  @default(stakeholder)
+  avatarUrl String?  @map("avatar_url")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user       User         @relation(fields: [id], references: [id], onDelete: Cascade)
+  stakeholder Stakeholder?
+
+  closedMonths   FinancialMonth[] @relation("ClosedByProfile")
+  reopenedMonths FinancialMonth[] @relation("ReopenedByProfile")
+  createdTransactions FinancialTransaction[] @relation("CreatedByProfile")
+  closedClosings MonthlyClosing[] @relation("ClosedByProfile")
+  auditLogs      AuditLog[]
+
+  @@map("profiles")
+}
+
+model Stakeholder {
+  id                     String    @id @default(uuid()) @db.Uuid
+  profileId              String    @unique @map("profile_id") @db.Uuid
+  displayName            String    @map("display_name")
+  ownershipPercentage    Decimal   @map("ownership_percentage") @db.Decimal(7, 4)
+  expenseSharePercentage Decimal   @map("expense_share_percentage") @db.Decimal(7, 4)
+  joinedOn               DateTime  @map("joined_on") @db.Date
+  leftOn                 DateTime? @map("left_on") @db.Date
+  isActive               Boolean   @default(true) @map("is_active")
+  notes                  String?
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Restrict)
+
+  paidTransactions        FinancialTransaction[]       @relation("PaidByStakeholder")
+  beneficiaryTransactions FinancialTransaction[]       @relation("BeneficiaryStakeholder")
+  allocations             ExpenseAllocation[]
+  balances                MonthlyStakeholderBalance[]
+
+  @@map("stakeholders")
+}
+
+model FinancialMonth {
+  id           String      @id @default(uuid()) @db.Uuid
+  year         Int
+  month        Int
+  status       MonthStatus @default(open)
+  openedAt     DateTime    @default(now()) @map("opened_at") @db.Timestamptz(6)
+  closedAt     DateTime?   @map("closed_at") @db.Timestamptz(6)
+  closedBy     String?     @map("closed_by") @db.Uuid
+  reopenedAt   DateTime?   @map("reopened_at") @db.Timestamptz(6)
+  reopenedBy   String?     @map("reopened_by") @db.Uuid
+  closingNotes String?     @map("closing_notes")
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  closedByProfile   Profile? @relation("ClosedByProfile", fields: [closedBy], references: [id])
+  reopenedByProfile Profile? @relation("ReopenedByProfile", fields: [reopenedBy], references: [id])
+
+  transactions   FinancialTransaction[]
+  monthlyClosing MonthlyClosing?
+
+  @@unique([year, month])
+  @@map("financial_months")
+}
+
+model FinancialTransaction {
+  id                       String            @id @default(uuid()) @db.Uuid
+  financialMonthId         String            @map("financial_month_id") @db.Uuid
+  transactionType          TransactionType   @map("transaction_type")
+  status                   TransactionStatus @default(confirmed)
+  amount                   Decimal           @db.Decimal(14, 2)
+  currencyCode             String            @map("currency_code") @db.VarChar(3)
+  paidByStakeholderId      String?           @map("paid_by_stakeholder_id") @db.Uuid
+  beneficiaryStakeholderId String?           @map("beneficiary_stakeholder_id") @db.Uuid
+  createdBy                String            @map("created_by") @db.Uuid
+  transactionDate          DateTime          @map("transaction_date") @db.Date
+  title                    String
+  description              String?
+  category                 String?
+  receiptPath              String?           @map("receipt_path")
+  externalReference        String?           @map("external_reference")
+  isSharedExpense          Boolean           @default(true) @map("is_shared_expense")
+  createdAt                DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt                DateTime?         @map("deleted_at") @db.Timestamptz(6)
+
+  financialMonth         FinancialMonth      @relation(fields: [financialMonthId], references: [id], onDelete: Restrict)
+  paidByStakeholder      Stakeholder?        @relation("PaidByStakeholder", fields: [paidByStakeholderId], references: [id])
+  beneficiaryStakeholder Stakeholder?        @relation("BeneficiaryStakeholder", fields: [beneficiaryStakeholderId], references: [id])
+  createdByProfile       Profile             @relation("CreatedByProfile", fields: [createdBy], references: [id])
+  allocations            ExpenseAllocation[]
+
+  @@map("transactions")
+}
+
+model ExpenseAllocation {
+  id                   String   @id @default(uuid()) @db.Uuid
+  transactionId        String   @map("transaction_id") @db.Uuid
+  stakeholderId        String   @map("stakeholder_id") @db.Uuid
+  allocationPercentage Decimal  @map("allocation_percentage") @db.Decimal(7, 4)
+  allocatedAmount      Decimal  @map("allocated_amount") @db.Decimal(14, 2)
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  transaction FinancialTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  stakeholder Stakeholder          @relation(fields: [stakeholderId], references: [id])
+
+  @@unique([transactionId, stakeholderId])
+  @@map("expense_allocations")
+}
+
+model MonthlyClosing {
+  id               String   @id @default(uuid()) @db.Uuid
+  financialMonthId String   @unique @map("financial_month_id") @db.Uuid
+  closedBy         String   @map("closed_by") @db.Uuid
+  closedAt         DateTime @default(now()) @map("closed_at") @db.Timestamptz(6)
+  notes            String?
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  financialMonth  FinancialMonth              @relation(fields: [financialMonthId], references: [id], onDelete: Cascade)
+  closedByProfile Profile                     @relation("ClosedByProfile", fields: [closedBy], references: [id])
+  balances        MonthlyStakeholderBalance[]
+
+  @@map("monthly_closings")
+}
+
+model MonthlyStakeholderBalance {
+  id                     String   @id @default(uuid()) @db.Uuid
+  monthlyClosingId       String   @map("monthly_closing_id") @db.Uuid
+  stakeholderId          String   @map("stakeholder_id") @db.Uuid
+  currencyCode           String   @map("currency_code") @db.VarChar(3)
+  expensesPaid           Decimal  @map("expenses_paid") @db.Decimal(14, 2)
+  expenseLiability       Decimal  @map("expense_liability") @db.Decimal(14, 2)
+  capitalContributed     Decimal  @map("capital_contributed") @db.Decimal(14, 2)
+  reimbursementsReceived Decimal  @map("reimbursements_received") @db.Decimal(14, 2)
+  withdrawalsReceived    Decimal  @map("withdrawals_received") @db.Decimal(14, 2)
+  settlementsPaid        Decimal  @map("settlements_paid") @db.Decimal(14, 2)
+  settlementsReceived    Decimal  @map("settlements_received") @db.Decimal(14, 2)
+  incomeAttributed       Decimal  @default(0) @map("income_attributed") @db.Decimal(14, 2)
+  adjustmentsNet         Decimal  @default(0) @map("adjustments_net") @db.Decimal(14, 2)
+  openingBalance         Decimal  @map("opening_balance") @db.Decimal(14, 2)
+  periodNetChange        Decimal  @map("period_net_change") @db.Decimal(14, 2)
+  closingBalance         Decimal  @map("closing_balance") @db.Decimal(14, 2)
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  monthlyClosing MonthlyClosing @relation(fields: [monthlyClosingId], references: [id], onDelete: Cascade)
+  stakeholder    Stakeholder    @relation(fields: [stakeholderId], references: [id])
+
+  @@unique([monthlyClosingId, stakeholderId, currencyCode])
+  @@map("monthly_stakeholder_balances")
+}
+
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  actorProfileId String?  @map("actor_profile_id") @db.Uuid
+  action         String
+  entityType     String   @map("entity_type")
+  entityId       String?  @map("entity_id") @db.Uuid
+  oldValues      Json?    @map("old_values")
+  newValues      Json?    @map("new_values")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actorProfile Profile? @relation(fields: [actorProfileId], references: [id])
+
+  @@map("audit_logs")
+}
+
+model ContactSubmission {
+  id          String   @id @default(uuid()) @db.Uuid
+  fullName    String   @map("full_name")
+  email       String
+  phone       String?
+  company     String?
+  service     String
+  projectType String   @map("project_type")
+  message     String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("contact_submissions")
+}
+
+model PortalSession {
+  tokenHash String   @id @map("token_hash")
+  userId    String   @map("user_id") @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("portal_sessions")
+}

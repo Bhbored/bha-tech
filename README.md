@@ -1,35 +1,32 @@
-# BHA Tech public website
+# BHA Tech
 
-Independent Vite frontend for the public BHA Tech website. It contains no authentication, database, portal, or server code.
+One npm workspace for the public website, internal finance portal, and Express API.
 
-## Commands
+| Workspace | Responsibility |
+| --- | --- |
+| bha-app | Vite and React. Public pages, React Router, and the authenticated finance portal with TanStack Query. |
+| bha-shared | Finance and session types, formatting, pagination, and audit constants shared by the app and server. |
+| bha-server | Express routes, authentication and role checks, finance services, Prisma repositories, and PostgreSQL migrations. |
 
-- `pnpm install` installs dependencies from the lockfile.
-- `pnpm dev` starts the Vite development server.
-- `pnpm lint` checks application, configuration, and test code.
-- `pnpm typecheck` checks TypeScript without emitting files.
-- `pnpm test --run` runs isolated unit tests in `tests/unit/`.
-- `pnpm test:browser` starts a local server and runs Playwright tests in `tests/e2e/`.
-- `pnpm build` creates the production bundle in `dist/`.
+## Start locally
 
-## Project structure
+Use Node.js 24, npm, and PostgreSQL. Run commands from the repository root.
 
-`src/app/features/marketing/` owns the homepage sections, content, contact API, and types. `src/app/features/legal/` owns the legal pages. Route definitions live in `src/app/routes/`; site navigation and framing live in `src/app/shell/`; app-wide state lives in `src/app/providers/`; reusable components live in `src/app/shared/`. Global CSS is split by concern under `src/styles/`.
+1. Start PostgreSQL and create a database called bha. The default connection is postgresql://postgres:postgres@localhost:5432/bha?schema=public. Set DATABASE_URL in the root .env if your local PostgreSQL credentials differ.
+2. Run npm ci, npm run db:generate, and npm run db:migrate.
+3. To create the initial cofounder in a fresh database, copy .env.example to .env, fill in BOOTSTRAP_EMAIL, BOOTSTRAP_NAME, and BOOTSTRAP_PASSWORD, and run npm run db:bootstrap. Remove BOOTSTRAP_PASSWORD after setup.
+4. Run npm run dev and open http://127.0.0.1:5173. The portal sign-in is at /login and the guarded finance area is at /portal.
 
-## Browser checks
+Vite proxies /api to the Express server on port 4300. npm run dev:app and npm run dev:server start the processes individually. The public contact form uses VITE_API_BASE_URL when configured.
 
-Run `pnpm test:browser`; Playwright starts and stops its own Vite server. The checks cover six viewport sizes, both themes, navigation, service disclosures, contact fields, motion preferences, and automated WCAG accessibility scans. Screenshots are saved in the ignored `artifacts/playwright/` directory.
+## Production
 
-The runner uses installed Microsoft Edge by default. Set `BROWSER_CHANNEL=chrome` to use installed Chrome, or install a supported Playwright browser. Set `PREVIEW_URL` to test a different local preview URL.
+Run npm run build, then npm start. Express serves the built React app from bha-app/dist and handles direct visits to public and portal routes. Set NODE_ENV=production, DATABASE_URL, and PORTAL_ORIGIN to your deployment values, and serve the site over HTTPS for secure session cookies.
 
-## Visual system
+The initial Prisma migrations match the old Next.js app. Check the migration history on a database copy before migrating an existing deployment. Existing accounts keep their password hashes and roles, and users sign in again to create a session.
 
-See `DESIGN.md` for the design direction and motion budget. The hero uses a procedural canvas ribbon with no external assets. It pauses offscreen, in hidden tabs, and for reduced-motion preferences. Company and product content lives in `src/app/features/marketing/data/marketing.ts`.
+## Verification
 
-Refresh `/` to see the percentage intro and hero entrance. The sequence takes about 2.3 seconds; Skip and Escape dismiss it. Reduced-motion preferences and direct section links bypass it. The navbar contracts when scrolling down and expands when scrolling up. Intro, navigation, and footer styling lives in `src/styles/shell.css`.
+Run npm run lint, npm run typecheck, npm test, npm run test:browser, and npm run build. Playwright uses Edge by default. Set BROWSER_CHANNEL=chrome for Chrome or PREVIEW_URL to check another running instance.
 
-## Contact API
-
-Set `VITE_API_BASE_URL` to the backend origin. The form sends `POST /api/contact` to that origin. The backend must allow the deployed frontend origin through CORS.
-
-For an SPA deployment, configure the host to serve `index.html` for unknown application routes so direct visits to `/privacy` and `/terms` work.
+For the API integration test, set DATABASE_URL and TEST_DATABASE_URL to a fresh PostgreSQL schema named portal_test_*. Run npm run db:migrate, then npm run test:integration. The test writes fixture data.

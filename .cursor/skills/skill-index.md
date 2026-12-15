@@ -46,7 +46,7 @@ Dictionary of the skills in `.cursor/skills/`. Read the matching `SKILL.md` befo
 
 **vercel-react-best-practices** — Performance patterns for React and Next.js: fewer waterfalls, smaller bundles, rendering cost, and data-fetching shape. Use when writing, reviewing, or refactoring React components for speed. This site is Vite, so apply the client and rendering guidance and skip Next.js server patterns.
 
-**tanstack-query-best-practices** — TanStack Query for server state: queries, caching, mutations, and invalidation. Use when adding React Query data fetching. This site does not use TanStack Query today.
+**tanstack-query-best-practices** — TanStack Query for server state: queries, caching, mutations, and invalidation. Use when adding React Query data fetching. Use it for portal API reads and mutations in bha-app.
 
 **tanstack-table** — Headless tables and data grids for TypeScript and React. Use when building a sortable, filterable, or virtualized table. This site does not use TanStack Table today.
 
@@ -61,3 +61,7 @@ Dictionary of the skills in `.cursor/skills/`. Read the matching `SKILL.md` befo
 **ui-ux-pro-max** — Design choices for web and mobile: styles, color, type, layout, spacing, and component patterns across common UI stacks. Use when planning or building interface work and the visual direction is still open. Read `DESIGN.md` before changing this site’s look.
 
 **web-design-guidelines** — Review existing UI against the Web Interface Guidelines. Use when asked to review the interface, check accessibility, audit the design, or review UX.
+
+## External services
+
+**nodejs-backend-patterns** — Express and Fastify architecture, API design, middleware, validation, error handling, and database integration. Use when designing or changing the Express API in bha-server. Follow the [repository rules](../rules/repository.mdc) for workspace boundaries.

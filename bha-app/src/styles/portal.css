@@ -1,0 +1,18 @@
+.portal {
+  color-scheme: dark;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  min-height: 100vh;
+}
+
+.portal-shell {
+  width: min(100% - 2rem, 96rem);
+  margin-inline: auto;
+}
+
+.portal .section-kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
