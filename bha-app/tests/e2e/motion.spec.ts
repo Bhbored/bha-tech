@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-const snapshot = (canvas: ReturnType<import("@playwright/test").Page["locator"]>) =>
-  canvas.evaluate((element) => (element as HTMLCanvasElement).toDataURL());
+const snapshot = (
+  canvas: ReturnType<import("@playwright/test").Page["locator"]>,
+) => canvas.evaluate((element) => (element as HTMLCanvasElement).toDataURL());
 
 test("the ribbon animates, pauses, and resumes", async ({ page }) => {
   await page.goto("/#home");
@@ -28,18 +29,28 @@ test("reduced motion stops artwork and hides its control", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Pause motion" })).toBeHidden();
 });
 
-test("the product panel reveals every Shabakat capability", async ({ page }) => {
+test("the product deck shows Shabakat and room for the next build", async ({
+  page,
+}) => {
   await page.goto("/#products");
   const section = page.locator("#products");
   await section.scrollIntoViewIfNeeded();
-  await expect(section.locator(".product-showcase")).toHaveCSS("opacity", "1");
-  await expect(section.locator(".product-capability")).toHaveCount(6);
-  await expect(section.locator(".product-capability").last()).toHaveCSS(
+  await expect(section.locator(".product-panel-product")).toHaveCount(1);
+  await expect(section.locator(".product-panel")).toHaveCount(2);
+  await expect(section.locator(".product-panel-product").first()).toHaveCSS(
     "opacity",
     "1",
   );
-  await expect(section.getByRole("link", { name: "Explore Shabakat" })).toHaveAttribute(
-    "href",
-    "https://shabakatlb.com",
+  const shabakat = section.locator(".product-panel-product").first();
+  await expect(shabakat.locator(".product-capability")).toHaveCount(6);
+  await expect(shabakat.locator(".product-capability").last()).toHaveCSS(
+    "opacity",
+    "1",
   );
+  await expect(
+    section.getByRole("link", { name: "Explore Shabakat" }),
+  ).toHaveAttribute("href", "https://shabakatlb.com");
+  await expect(
+    section.getByRole("link", { name: "Start a project" }),
+  ).toHaveAttribute("href", "/#contact");
 });

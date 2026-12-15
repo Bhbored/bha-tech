@@ -22,7 +22,9 @@ export const products: readonly Product[] = [
   {
     id: "shabakat",
     name: "Shabakat",
+    mark: "sh",
     category: "Flagship SaaS Platform",
+    tagline: "One connected platform",
     description:
       "A modern business-management platform designed to help companies manage their operations through one connected digital experience.",
     status: "available",

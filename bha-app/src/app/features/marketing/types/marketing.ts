@@ -1,7 +1,9 @@
 export type Product = {
   id: string;
   name: string;
+  mark: string;
   category: string;
+  tagline: string;
   description: string;
   status: "available" | "in-development";
   features: readonly string[];
