@@ -1,57 +1,75 @@
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Box, Pause, Play } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { KineticRibbon } from "../components/KineticRibbon";
+import { CoreArtwork } from "../components/core/CoreArtwork";
+import { CoreViewer } from "../components/core/CoreViewer";
 
 export function HeroSection() {
+  const [paused, setPaused] = useState(false);
+  const [viewerOpen, setViewerOpen] = useState(false);
+
   return (
-    <>
-      <section id="home" data-nav-section="home" className="hero-section">
-        <div className="container-shell">
-          <div className="hero-topline">
-            <span>Independent minds. Connected systems.</span>
-            <span>Based in Lebanon / Building beyond</span>
-          </div>
-          <div className="hero-composition">
-            <div className="hero-copy">
-              <p className="section-kicker">Software, with a point of view.</p>
-              <h1>
-                Good ideas.
-                <br />
-                Great <span>software.</span>
-              </h1>
-              <p className="hero-description">
-                We turn complex business challenges into software that just
-                makes sense. Built around your people. Ready for what comes
-                next.
-              </p>
-              <div className="hero-actions">
-                <Link to="/#contact" className="button-primary">
-                  Let’s build something{" "}
-                  <ArrowUpRight size={19} aria-hidden="true" />
-                </Link>
-                <Link to="/#products" className="text-link">
-                  Meet our products
-                </Link>
-              </div>
+    <section id="home" data-nav-section="home" tabIndex={-1} className="hero-section">
+      <div className="container-shell hero-container">
+        <div className="hero-composition">
+          <div className="hero-copy">
+            <p className="section-kicker">Software development studio</p>
+            <h1>
+              <span className="hero-line">
+                <span>We build</span>
+              </span>{" "}
+              <span className="hero-line">
+                <span>digital</span>
+              </span>{" "}
+              <span className="hero-line">
+                <span>products.</span>
+              </span>
+            </h1>
+            <p className="hero-description">
+              Custom software, SaaS platforms, and mobile apps designed around the way your business
+              works.
+            </p>
+            <div className="hero-actions">
+              <Link to="/#contact" className="button-primary">
+                Start a project <ArrowUpRight size={19} aria-hidden="true" />
+              </Link>
+              <Link to="/#products" className="button-outline">
+                Our products <ArrowDown size={17} aria-hidden="true" />
+              </Link>
             </div>
-            <KineticRibbon />
           </div>
-          <div className="hero-bottom">
-            <span>Strategy. Engineering. A little obsession.</span>
-            <Link to="/#about">
-              The thinking behind the build{" "}
-              <ArrowDown size={16} aria-hidden="true" />
-            </Link>
+          <CoreArtwork paused={paused || viewerOpen} />
+        </div>
+        <div className="hero-bottom">
+          <Link to="/#about" className="scroll-cue mono-label">
+            <span>
+              <ArrowDown size={15} aria-hidden="true" />
+            </span>
+            Scroll to explore
+          </Link>
+          <div className="art-controls">
+            <button
+              type="button"
+              className="open-viewer mono-label"
+              onClick={() => setViewerOpen(true)}
+              aria-haspopup="dialog"
+            >
+              <Box size={17} strokeWidth={1.6} aria-hidden="true" />
+              View in 3D
+            </button>
+            <button
+              type="button"
+              className="motion-toggle icon-button"
+              aria-label={paused ? "Play motion" : "Pause motion"}
+              title={paused ? "Play motion" : "Pause motion"}
+              onClick={() => setPaused((value) => !value)}
+            >
+              {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+            </button>
           </div>
         </div>
-      </section>
-      <div className="capability-strip" aria-label="Our focus">
-        <span>Business systems</span>
-        <span aria-hidden="true">/</span>
-        <span>Digital products</span>
-        <span aria-hidden="true">/</span>
-        <span>Connected experiences</span>
       </div>
-    </>
+      {viewerOpen && <CoreViewer onClose={() => setViewerOpen(false)} />}
+    </section>
   );
 }

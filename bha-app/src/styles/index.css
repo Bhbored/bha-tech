@@ -2,6 +2,8 @@
 @source "../app";
 @import "./theme.css";
 @import "./marketing.css";
+@import "./hero.css";
+@import "./viewer.css";
 @import "./product.css";
 @import "./legal.css";
 @import "./shell.css";
@@ -17,8 +19,7 @@
 }
 
 @theme {
-  --font-sans:
-    var(--font-marketing), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-sans: var(--font-marketing), ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-display: var(--font-marketing), ui-monospace, monospace;
   --color-background: #131413;
   --color-background-soft: #1b1d1b;
