@@ -1,9 +1,8 @@
 export type Product = {
   id: string;
   name: string;
-  mark: string;
+  illustration: string;
   category: string;
-  tagline: string;
   description: string;
   status: "available" | "in-development";
   features: readonly string[];
@@ -14,11 +13,11 @@ export type Service = {
   id: string;
   title: string;
   description: string;
+  inquiry: string;
 };
 
 export type Founder = {
   name: string;
   role: string;
-  bio: string;
-  image?: string;
+  image: string;
 };

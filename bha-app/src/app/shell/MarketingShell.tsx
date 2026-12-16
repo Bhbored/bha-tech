@@ -11,18 +11,14 @@ export function MarketingShell() {
   const { pathname, hash } = useLocation();
   const [introActive, setIntroActive] = useState(
     () =>
-      pathname === "/" &&
-      !hash &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      pathname === "/" && !hash && !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const finishIntro = useCallback(() => {
     const restoreFocus = document.activeElement?.closest(".site-intro");
     setIntroActive(false);
     if (restoreFocus)
       requestAnimationFrame(() =>
-        siteRef.current
-          ?.querySelector<HTMLElement>("main")
-          ?.focus({ preventScroll: true }),
+        siteRef.current?.querySelector<HTMLElement>("main")?.focus({ preventScroll: true }),
       );
   }, []);
   return (
@@ -38,9 +34,9 @@ export function MarketingShell() {
         <Navbar />
         <main id="main-content" className="relative z-10" tabIndex={-1}>
           <Outlet />
+          <BackToTopButton />
         </main>
         <Footer />
-        <BackToTopButton />
       </div>
       {introActive && <SiteIntro siteRef={siteRef} onComplete={finishIntro} />}
     </div>

@@ -1,9 +1,9 @@
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useTheme } from "@/app/providers/useTheme";
 import { Logo } from "@/app/shared/components/Logo";
 import { navigation } from "../navigation";
-import { useTheme } from "@/app/providers/useTheme";
 
 export function Navbar() {
   const headerRef = useRef<HTMLElement>(null);
@@ -11,12 +11,15 @@ export function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [compact, setCompact] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const { pathname } = useLocation();
   const isHome = pathname === "/";
 
   useEffect(() => {
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-nav-section]"),
+    ).reverse();
     let previous = window.scrollY;
     let travel = 0;
     let frame = 0;
@@ -25,34 +28,41 @@ export function Navbar() {
       const delta = current - previous;
       travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
       setScrolled(current > 24);
-      if (current < 80) setCollapsed(false);
-      else if (Math.abs(travel) > 14) setCollapsed(travel > 0);
+      if (current < 80) setCompact(false);
+      else if (Math.abs(travel) > 14) setCompact(travel > 0);
       previous = current;
+      const active = sections.find(
+        (section) => section.getBoundingClientRect().top < window.innerHeight * 0.35,
+      );
+      setActiveSection(active?.dataset.navSection ?? "home");
       frame = 0;
     };
-    const onScroll = () => {
+    const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    schedule();
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
     const content = document.querySelectorAll<HTMLElement>("main, footer");
+    document.body.style.overflow = "hidden";
     content.forEach((element) => {
-      element.inert = open;
+      element.inert = true;
     });
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && open) {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
         setOpen(false);
         menuButtonRef.current?.focus();
       }
-      if (event.key === "Tab" && open) {
+      if (event.key === "Tab") {
         const controls = Array.from(
           headerRef.current?.querySelectorAll<HTMLElement>("a, button") ?? [],
         ).filter((element) => element.offsetParent !== null);
@@ -61,145 +71,86 @@ export function Navbar() {
         if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
           last?.focus();
-        }
-        if (!event.shiftKey && document.activeElement === last) {
+        } else if (!event.shiftKey && document.activeElement === last) {
           event.preventDefault();
           first?.focus();
         }
       }
     };
-    const closeOnDesktop = () => {
-      if (window.innerWidth >= 1024) setOpen(false);
-    };
-    window.addEventListener("resize", closeOnDesktop);
-    window.addEventListener("keydown", closeOnEscape);
+    const resize = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width >= 1024) setOpen(false);
+    });
+    if (headerRef.current) resize.observe(headerRef.current);
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = "";
       content.forEach((element) => {
         element.inert = false;
       });
-      window.removeEventListener("resize", closeOnDesktop);
-      window.removeEventListener("keydown", closeOnEscape);
+      resize.disconnect();
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [open]);
 
-  useEffect(() => {
-    if (!isHome) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(
-              (entry.target as HTMLElement).dataset.navSection ?? "home",
-            );
-          }
-        }
-      },
-      { rootMargin: "-20% 0px -60% 0px" },
-    );
-    document
-      .querySelectorAll("[data-nav-section]")
-      .forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, [isHome, pathname]);
-
   const hrefFor = (id: string) => (isHome ? `#${id}` : `/#${id}`);
+  const links = navigation.map(({ id, label }) => (
+    <Link
+      key={id}
+      to={hrefFor(id)}
+      data-nav-link={id}
+      aria-current={isHome && activeSection === id ? "location" : undefined}
+      className="nav-link"
+    >
+      {label}
+    </Link>
+  ));
 
   return (
     <header
       ref={headerRef}
-      className={`site-header${scrolled ? " is-scrolled" : ""}${collapsed && !open ? " is-compact" : ""}${open ? " is-open" : ""}`}
+      className={`site-header${scrolled ? " is-scrolled" : ""}${compact && !open ? " is-compact" : ""}${open ? " is-open" : ""}`}
+      onClick={(event) => {
+        if ((event.target as Element).closest("a")) setOpen(false);
+      }}
     >
-      <nav className="site-nav" aria-label="Main navigation">
+      <nav className="site-nav container-shell" aria-label="Main navigation">
         <Logo />
-        <div className="desktop-navigation">
-          {navigation.map((item) => (
-            <Link
-              key={item.id}
-              to={hrefFor(item.id)}
-              data-nav-link={item.id}
-              aria-current={
-                isHome && activeSection === item.id ? "location" : undefined
-              }
-              className="nav-link"
-            >
-              {item.label}
-            </Link>
-          ))}
-          <span className="nav-divider" aria-hidden="true" />
-          <ThemeButton theme={theme} onClick={toggleTheme} />
+        <div className="desktop-navigation">{links}</div>
+        <div className="nav-actions">
+          <button
+            type="button"
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+            onClick={toggleTheme}
+            className="theme-button icon-button"
+          >
+            {theme === "light" ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+          </button>
           <Link to={hrefFor("contact")} className="nav-project-link">
-            Start a project
-            <ArrowUpRight size={17} aria-hidden="true" />
+            Let’s talk <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
-        </div>
-        <div className="mobile-navigation">
-          <ThemeButton theme={theme} onClick={toggleTheme} />
           <button
             ref={menuButtonRef}
             type="button"
-            className="nav-menu-button"
+            className="nav-menu-button icon-button"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((value) => !value)}
           >
             {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-            <span className="text-xs">Menu</span>
           </button>
         </div>
       </nav>
-      {open ? (
-        <div id="mobile-menu" className="mobile-nav-panel">
-          <div className="flex flex-col gap-1 p-5">
-            {navigation.map((item) => (
-              <Link
-                key={item.id}
-                to={hrefFor(item.id)}
-                onClick={() => setOpen(false)}
-                className={`flex min-h-12 items-center rounded-sm px-4 font-semibold ${isHome && activeSection === item.id ? "border border-primary bg-primary/10 text-primary-light" : "text-foreground"}`}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <Link
-              to={hrefFor("contact")}
-              onClick={() => setOpen(false)}
-              className="mt-4 flex min-h-12 items-center justify-center border border-primary bg-primary px-5 font-bold text-white"
-            >
-              Start a project
+      {open && (
+        <nav id="mobile-menu" className="mobile-nav-panel" aria-label="Mobile navigation">
+          <div className="container-shell">
+            {links}
+            <Link to={hrefFor("contact")} className="button-primary">
+              Start a project <ArrowUpRight size={18} aria-hidden="true" />
             </Link>
           </div>
-        </div>
-      ) : null}
-    </header>
-  );
-}
-
-function ThemeButton({
-  theme,
-  onClick,
-  className = "",
-}: {
-  theme: "dark" | "light";
-  onClick: () => void;
-  className?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={
-        theme === "light" ? "Switch to dark mode" : "Switch to light mode"
-      }
-      aria-pressed={theme === "light"}
-      className={`theme-button ${className}`}
-    >
-      {theme === "light" ? (
-        <Moon size={17} aria-hidden="true" />
-      ) : (
-        <Sun size={17} aria-hidden="true" />
+        </nav>
       )}
-    </button>
+    </header>
   );
 }

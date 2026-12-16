@@ -1,11 +1,11 @@
 (() => {
+  let theme = "dark";
   try {
-    const stored = localStorage.getItem("bha-theme");
-    const theme = stored === "light" || stored === "dark"
-      ? stored
-      : window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-    document.documentElement.dataset.theme = theme;
+    if (localStorage.getItem("bha-theme") === "light") theme = "light";
   } catch {
-    document.documentElement.dataset.theme = "dark";
+    // Private browsing can disable local storage.
   }
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.classList.toggle("light", theme === "light");
+  if (theme === "light") document.querySelector('meta[name="theme-color"]').content = "#f8f8f7";
 })();

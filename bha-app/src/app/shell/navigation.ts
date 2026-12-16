@@ -1,7 +1,7 @@
 export const navigation = [
   { label: "Home", id: "home" },
-  { label: "About Us", id: "about" },
+  { label: "About", id: "about" },
   { label: "Products", id: "products" },
   { label: "Services", id: "services" },
-  { label: "Contact Us", id: "contact" },
+  { label: "Contact", id: "contact" },
 ] as const;
