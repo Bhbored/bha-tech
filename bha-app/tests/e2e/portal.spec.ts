@@ -26,3 +26,47 @@ test("portal redirects signed-out users and returns them to the requested screen
   await page.goto("/portal/users");
   await expect(page.getByRole("alert")).toHaveText("Your account does not have access to this page.");
 });
+
+test("the internal sign-in page can be opened directly", async ({ page }) => {
+  await page.route("**/api/auth/session", route => route.fulfill({ json: { user: null } }));
+  await page.goto("/login");
+  await expect(page.getByLabel("Email")).toBeVisible();
+  await expect(page.getByLabel("Password")).toHaveAttribute("type", "password");
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+});
+
+test("shared pagination navigates the audit log", async ({ page }) => {
+  await page.route("**/api/auth/session", (route) =>
+    route.fulfill({
+      json: { user: { id: "employee", name: "Employee", email: "employee@example.test", role: "employee" } },
+    }),
+  );
+  await page.route("**/api/audit?*", (route) => {
+    const currentPage = Number(new URL(route.request().url()).searchParams.get("page"));
+    return route.fulfill({
+      json: {
+        data: [{
+          id: String(currentPage),
+          action: "insert",
+          entity_type: "transactions",
+          entity_id: "transaction-page-" + currentPage,
+          created_at: "2026-01-01T00:00:00Z",
+        }],
+        currentPage,
+        pageSize: 10,
+        totalItems: 11,
+        totalPages: 2,
+      },
+    });
+  });
+  await page.goto("/portal/audit");
+  const previous = page.getByRole("button", { name: "Previous page" });
+  const next = page.getByRole("button", { name: "Next page" });
+  await expect(page.getByText("Page 1 / 2")).toBeVisible();
+  await expect(previous).toBeDisabled();
+  await next.click();
+  await expect(page.getByText("transaction-page-2")).toBeVisible();
+  await expect(next).toBeDisabled();
+  await previous.click();
+  await expect(page.getByText("transaction-page-1")).toBeVisible();
+});

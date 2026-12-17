@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @source "../app";
+@source "../../../bha-shared/src/components";
 @import "./theme.css";
 @import "./marketing.css";
 @import "./hero.css";

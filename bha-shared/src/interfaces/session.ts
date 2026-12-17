@@ -1,4 +1,4 @@
-import type { UserRole } from './finance'
+import type { UserRole } from '../types/finance'
 
 export interface SessionUser {
   id: string

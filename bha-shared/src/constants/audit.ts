@@ -11,6 +11,3 @@ export const AUDIT_ENTITY_TYPES = [
   'stakeholders',
   'financial_month',
 ] as const
-
-export type AuditAction = (typeof AUDIT_ACTIONS)[number]
-export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number]

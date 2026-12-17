@@ -5,7 +5,7 @@ One npm workspace for the public website, internal finance portal, and Express A
 | Workspace | Responsibility |
 | --- | --- |
 | bha-app | Vite and React. Public pages, React Router, and the authenticated finance portal with TanStack Query. |
-| bha-shared | Finance and session types, formatting, pagination, and audit constants shared by the app and server. |
+| bha-shared | Shared API interfaces, type aliases, constants, and utilities. Reusable React components use the separate `bha-shared/components` entry point. |
 | bha-server | Express routes, authentication and role checks, finance services, Prisma repositories, and PostgreSQL migrations. |
 
 ## Start locally

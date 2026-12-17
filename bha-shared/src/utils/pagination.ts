@@ -1,17 +1,8 @@
-export const DEFAULT_PAGE_SIZE = 10
-export const MAX_PAGE_SIZE = 100
+import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../constants/pagination'
+import type { PaginationQuery, PaginatedResponse } from '../interfaces/pagination'
 
-export type PaginationQuery = {
-  page?: number
-  pageSize?: number
-}
-
-export type PaginatedResponse<T> = {
-  data: T[]
-  totalItems: number
-  pageSize: number
-  currentPage: number
-  totalPages: number
+export function getTotalPages(totalItems: number, pageSize: number) {
+  return Math.max(1, Math.ceil(totalItems / pageSize) || 1)
 }
 
 export function normalizePagination(input: PaginationQuery = {}): {
@@ -44,7 +35,7 @@ export function buildPaginatedResponse<T>(
   currentPage: number,
   pageSize: number,
 ): PaginatedResponse<T> {
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize) || 1)
+  const totalPages = getTotalPages(totalItems, pageSize)
   return {
     data,
     totalItems,

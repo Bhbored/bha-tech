@@ -1,3 +1,4 @@
+import type { MonthlyPreview, StakeholderLedger } from 'bha-shared'
 import {
   AppRole,
   MonthStatus,
@@ -78,7 +79,7 @@ function adjustmentsForStakeholder(
   return total
 }
 
-export async function getMonthlyPreview(monthId: string) {
+export async function getMonthlyPreview(monthId: string): Promise<MonthlyPreview> {
   const transactions = await getConfirmedByMonth(monthId)
 
   const byCurrencyMap = new Map<
@@ -399,7 +400,7 @@ export async function getCurrentUserBalances(userId: string) {
   return balances.map(serializeBalance)
 }
 
-export async function getStakeholderLedger(stakeholderId: string) {
+export async function getStakeholderLedger(stakeholderId: string): Promise<StakeholderLedger | null> {
   const stakeholder = await prisma.stakeholder.findUnique({ where: { id: stakeholderId } })
   if (!stakeholder) return null
 
