@@ -19,6 +19,11 @@ Use Node.js 24, npm, and PostgreSQL. Run commands from the repository root.
 
 Vite proxies /api to the Express server on port 4300. npm run dev:app and npm run dev:server start the processes individually. The public contact form uses VITE_API_BASE_URL when configured.
 
+## Database documentation
+
+- [Schema, relationships, and constraints](doc/db/schema.md)
+- [Tables and column definitions](doc/db/tables.md)
+
 ## Production
 
 Run npm run build, then npm start. Express serves the built React app from bha-app/dist and handles direct visits to public and portal routes. Set NODE_ENV=production, DATABASE_URL, and PORTAL_ORIGIN to your deployment values, and serve the site over HTTPS for secure session cookies.
