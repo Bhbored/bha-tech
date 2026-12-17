@@ -40,7 +40,7 @@ test("Tab continues at the chosen section after keyboard navigation", async ({ p
   await expect(page.locator("#contact")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Full name")).toBeFocused();
-  await page.getByRole("link", { name: "Return to the top" }).press("Enter");
+  await page.getByRole("link", { name: "Home", exact: true }).press("Enter");
   await expect(page.locator("#home")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(start).toBeFocused();

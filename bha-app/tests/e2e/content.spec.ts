@@ -14,7 +14,7 @@ test("keyboard users can open a service and carry it through to an inquiry", asy
   await expect(page.getByLabel("Service interested in")).toHaveValue("Web Application");
 });
 
-test("services lead to the contact form and the footer returns to the top", async ({ page }) => {
+test("services lead to the contact form", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   for (const summary of await page.locator("summary").all()) {
@@ -37,23 +37,58 @@ test("services lead to the contact form and the footer returns to the top", asyn
       })
       .isVisible()
   ) {
-    await expect(page.getByRole("button", { name: "Send Inquiry" })).toBeDisabled();
+    await page.getByRole("button", { name: "Send Inquiry" }).click();
+    await expect(page.getByRole("alert")).toContainText("temporarily unavailable");
+    await expect(page.getByLabel("Full name")).toHaveValue("Test Visitor");
   }
-  await page.getByRole("link", { name: "Return to the top" }).click();
-  await expect(page).toHaveURL(/#home$/);
 });
 
-test("legal routes stay reachable from the footer", async ({ page }) => {
+test("legal routes remain available directly", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  for (const [name, route] of [
-    ["Privacy policy", "privacy"],
-    ["Terms of use", "terms"],
-  ] as const) {
-    await page.locator("footer").getByRole("link", { name }).click();
+  for (const route of ["privacy", "terms"]) {
+    await page.goto("/" + route);
     await expect(page).toHaveURL(new RegExp(`/${route}$`));
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("canvas")).toHaveCount(0);
     await page.getByRole("link", { name: "BHA Tech home" }).first().click();
   }
+});
+
+test("the public site shows the current team and footer without portal links", async ({ page }) => {
+  await page.goto("/#about");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("link", { name: "Products" })).toHaveAttribute(
+    "href",
+    "/#products",
+  );
+  await expect(footer.getByRole("link", { name: "Privacy policy" })).toHaveAttribute(
+    "href",
+    "/privacy",
+  );
+  await expect(footer.getByRole("link", { name: "Terms of use" })).toHaveAttribute(
+    "href",
+    "/terms",
+  );
+  await footer.getByRole("link", { name: "Return to the top" }).click();
+  await expect(page).toHaveURL(/#home$/);
+  await expect(page.locator("#about h3")).toHaveText(["Bourhan", "Abdallah", "Anwar"]);
+  await expect(
+    page.locator('footer a[href*="shabakat"], a[href^="/login"], a[href^="/portal"]'),
+  ).toHaveCount(0);
+});
+
+test("submit displays field errors and keeps the visitor's entries", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#contact");
+  await page.getByLabel("Email address").fill("broken");
+  await page.getByLabel("Phone number").fill("oops");
+  await page.getByRole("button", { name: "Send Inquiry" }).click();
+  await expect(page.getByLabel("Full name")).toBeFocused();
+  await expect(page.getByLabel("Email address")).toHaveValue("broken");
+  await expect(page.getByText("Please select a service.")).toBeVisible();
+  await expect(page.getByText("Please select a project type.")).toBeVisible();
+  await expect(page.getByText("Please enter a valid phone number.")).toBeVisible();
+  await page.getByLabel("Email address").fill("visitor@example.com");
+  await expect(page.getByText("Please enter a valid email address.")).toHaveCount(0);
 });

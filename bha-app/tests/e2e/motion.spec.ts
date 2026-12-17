@@ -35,22 +35,73 @@ test("reduced motion stops artwork and hides its control", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Pause motion" })).toBeHidden();
 });
 
-test("the product deck shows Shabakat and room for the next build", async ({ page }) => {
+test("the product catalog distinguishes live products from concepts", async ({ page }) => {
   await page.goto("/#products");
   const section = page.locator("#products");
-  await section.scrollIntoViewIfNeeded();
-  await expect(section.locator(".product-panel-product")).toHaveCount(1);
-  await expect(section.locator(".product-panel")).toHaveCount(2);
-  await expect(section.locator(".product-panel-product").first()).toHaveCSS("opacity", "1");
-  const shabakat = section.locator(".product-panel-product").first();
-  await expect(shabakat.locator(".product-capability")).toHaveCount(6);
-  await expect(shabakat.locator(".product-capability").last()).toHaveCSS("opacity", "1");
+  await expect(section.locator(".product-choice button")).toHaveText([
+    /Shabakat/,
+    /Shiftline/,
+    /Parcelway/,
+  ]);
+  await expect(section.getByText("Concept", { exact: false })).toHaveCount(2);
+  await expect(section.locator("img, canvas")).toHaveCount(0);
+  await expect(section.getByRole("link")).toHaveCount(1);
   await expect(section.getByRole("link", { name: "Explore Shabakat" })).toHaveAttribute(
     "href",
     "https://shabakatlb.com",
   );
-  await expect(section.getByRole("link", { name: "Start a project" })).toHaveAttribute(
-    "href",
-    "/#contact",
+  await section.getByRole("button", { name: "Shiftline" }).click();
+  await expect(section.getByText("Team scheduling")).toBeVisible();
+  await expect(section.getByRole("link")).toHaveCount(0);
+  await section.getByRole("button", { name: "Parcelway" }).press("Enter");
+  await expect(section.getByText("Proof of delivery")).toBeVisible();
+});
+
+test("the plane waits for its own entrance after a product change", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/#products");
+  await page.getByRole("button", { name: "Shiftline" }).click();
+  const contact = page.locator("#contact");
+  const plane = contact.locator(".contact-flight img");
+  await contact.evaluate((el) =>
+    window.scrollTo({
+      top: el.getBoundingClientRect().top + scrollY - innerHeight / 2,
+      behavior: "instant",
+    }),
   );
+  await expect(plane).toHaveCSS("opacity", "0");
+  await contact.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await expect(plane).toHaveCSS("opacity", "1");
+});
+
+test("the product gallery advances automatically and supports pause, dots and wraparound", async ({
+  page,
+}) => {
+  await page.goto("/#products");
+  const gallery = page.getByRole("region", { name: "Product gallery" });
+  const current = gallery.locator("[aria-current=true]");
+  await expect(current).toHaveAttribute("title", "Shiftline", { timeout: 12000 });
+  await gallery.getByRole("button", { name: "Pause gallery" }).click();
+  await expect(gallery.getByRole("button", { name: "Play gallery" })).toBeVisible();
+  await gallery.getByRole("button", { name: "Go to product 3" }).click();
+  await expect(current).toHaveAttribute("title", "Parcelway");
+  await gallery.getByRole("button", { name: "Next product" }).click();
+  await expect(current).toHaveAttribute("title", "Shabakat");
+  await page.keyboard.press("ArrowLeft");
+  await expect(current).toHaveAttribute("title", "Parcelway");
+});
+
+test("a horizontal drag changes the product with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#products");
+  await expect(page.getByRole("button", { name: "Pause gallery" })).toHaveCount(0);
+  const stage = page.locator(".product-stage");
+  await stage.scrollIntoViewIfNeeded();
+  const box = await stage.boundingBox();
+  await page.mouse.move(box!.x + 240, box!.y + 100);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + 80, box!.y + 104, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByText("Team scheduling")).toBeVisible();
 });
