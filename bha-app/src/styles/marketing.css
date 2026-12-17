@@ -444,3 +444,79 @@
     width: 100%;
   }
 }
+
+.form-grid,
+.form-grid > div {
+  min-width: 0;
+}
+.choice-field {
+  position: relative;
+}
+.choice-field select {
+  appearance: none;
+  padding-right: 2.65rem;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.choice-field > svg {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+  color: var(--color-accent);
+  transition: rotate 0.25s;
+}
+.choice-field select:open + svg {
+  rotate: 180deg;
+}
+.choice-field option {
+  color: var(--color-foreground);
+  background: var(--color-surface);
+}
+@supports (appearance: base-select) {
+  .choice-field select,
+  .choice-field select::picker(select) {
+    appearance: base-select;
+  }
+  .choice-field select::picker-icon {
+    display: none;
+  }
+  .choice-field select::picker(select) {
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    border: 1px solid var(--color-border);
+    border-radius: 0.85rem;
+    padding: 0.375rem;
+    margin-block: 0.35rem;
+    box-shadow: 0 16px 38px #0003;
+    max-height: min(45dvh, 21rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .choice-field option {
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    min-height: 44px;
+    font-size: 0.925rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .choice-field option::checkmark {
+    color: var(--color-accent);
+    order: 1;
+    margin-left: auto;
+  }
+  .choice-field option:is(:hover, :focus-visible, :checked) {
+    background: color-mix(in srgb, var(--brand) 13%, var(--color-surface));
+  }
+  .choice-field option:checked {
+    color: var(--color-accent);
+  }
+}
+.inquiry-form [aria-invalid="true"] {
+  scroll-margin-top: 2rem;
+}
+.form-consent:has([aria-invalid="true"]) {
+  color: var(--color-danger);
+}

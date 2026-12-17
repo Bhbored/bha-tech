@@ -1,10 +1,9 @@
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
 import { ContactForm } from "../components/ContactForm";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(useGSAP);
 
 export function ContactSection() {
   const section = useRef<HTMLElement>(null);
@@ -13,18 +12,27 @@ export function ContactSection() {
     () => {
       const media = gsap.matchMedia();
       media.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".contact-flight img", {
+        const flight = section.current?.querySelector(".contact-flight");
+        if (!flight) return;
+        const animation = gsap.from(".contact-flight img", {
+          paused: true,
           rotation: -28,
           xPercent: -68,
           yPercent: 32,
           opacity: 0,
-          scrollTrigger: {
-            trigger: section.current,
-            start: "top 78%",
-            end: "top 15%",
-            scrub: 0.75,
-          },
+          duration: 1.15,
+          ease: "power3.out",
         });
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.intersectionRatio < 0.5) return;
+            animation.play();
+            observer.disconnect();
+          },
+          { threshold: 0.5 },
+        );
+        observer.observe(flight);
+        return () => observer.disconnect();
       });
       return () => media.revert();
     },

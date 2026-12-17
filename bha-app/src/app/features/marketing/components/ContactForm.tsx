@@ -1,11 +1,10 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, ArrowUpRight, CheckCircle2, LoaderCircle } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { contactAction } from "./contactAction";
+import { AlertCircle, ArrowUpRight, ChevronDown, CheckCircle2, LoaderCircle } from "lucide-react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { isContactApiConfigured, submitContactForm } from "../api/contact";
+import { isContactApiConfigured } from "../api/contact";
 import { services } from "../data/marketing";
-import { contactSchema, type ContactFormData } from "../types/contact";
+import type { ContactFormData } from "../types/contact";
 
 const serviceOptions = [...services.map((service) => service.inquiry), "Partnership", "Other"];
 
@@ -30,67 +29,69 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   ) : null;
 }
 
+const empty = {
+  fullName: "",
+  email: "",
+  phone: "",
+  company: "",
+  service: "",
+  projectType: "",
+  message: "",
+  consent: false,
+};
+
 export function ContactForm() {
   const { state } = useLocation();
-  const apiConfigured = isContactApiConfigured();
-  const [received, setReceived] = useState(false);
-  const {
-    register,
-    handleSubmit,
-    reset,
-    clearErrors,
-    setError,
-    setValue,
-    formState: { errors, isSubmitting },
-  } = useForm<ContactFormData>({
-    resolver: zodResolver(contactSchema),
-    defaultValues: {
-      fullName: "",
-      email: "",
-      phone: "",
-      company: "",
-      service: "",
-      projectType: "",
-      message: "",
-      consent: false,
-    },
-  });
+  const form = useRef<HTMLFormElement>(null);
+  const [result, action, pending] = useActionState(contactAction, {});
+  const [values, setValues] = useState(empty);
+  const [edited, setEdited] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (serviceOptions.includes(state?.inquiry)) {
-      setValue("service", state.inquiry, { shouldValidate: true });
+      setValues((previous) => ({ ...previous, service: state.inquiry }));
+      setEdited((previous) => new Set(previous).add("service"));
     }
-  }, [state, setValue]);
+  }, [state]);
 
-  const onSubmit = async (data: ContactFormData) => {
-    if (!apiConfigured) return;
-    clearErrors("root");
-    setReceived(false);
-    try {
-      await submitContactForm(data);
-      reset();
-      setReceived(true);
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "We could not submit your inquiry. Please try again.";
-      setError("root", { message });
+  useEffect(() => {
+    setEdited(new Set());
+    if (result.received) setValues(empty);
+    if (result.errors) {
+      const first = Object.keys(result.errors)[0];
+      const field = form.current?.elements.namedItem(first);
+      if (field instanceof HTMLElement) field.focus();
     }
-  };
+  }, [result]);
+
+  function error(name: keyof ContactFormData) {
+    return edited.has(name) ? undefined : result.errors?.[name]?.[0];
+  }
 
   function field(name: keyof ContactFormData) {
     return {
-      ...register(name),
-      id: `contact-${name}`,
-      "aria-invalid": Boolean(errors[name]),
-      "aria-describedby": errors[name] ? `error-${name}` : undefined,
+      name,
+      id: "contact-" + name,
+      ...(name === "consent" ? { checked: values.consent } : { value: values[name] }),
+      onChange(
+        event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+      ) {
+        const input = event.currentTarget;
+        const value =
+          input instanceof HTMLInputElement && input.type === "checkbox"
+            ? input.checked
+            : input.value;
+        setValues((previous) => ({ ...previous, [name]: value }));
+        setEdited((previous) => new Set(previous).add(name));
+      },
+      "aria-invalid": Boolean(error(name)),
+      "aria-describedby": error(name) ? "error-" + name : undefined,
     };
   }
 
   return (
-    <form className="inquiry-form" noValidate onSubmit={handleSubmit(onSubmit)}>
-      <div className="form-grid">
+    <form ref={form} className="inquiry-form" noValidate action={action} aria-busy={pending}>
+      <fieldset disabled={pending} className="form-grid">
         {fields.map(({ name, label, type, autoComplete, required }) => (
           <div key={name}>
             <label htmlFor={`contact-${name}`}>
@@ -104,34 +105,40 @@ export function ContactForm() {
               required={required}
               {...field(name)}
             />
-            <FieldError id={`error-${name}`} message={errors[name]?.message} />
+            <FieldError id={`error-${name}`} message={error(name)} />
           </div>
         ))}
         <div>
           <label htmlFor="contact-service">
             Service interested in <span aria-hidden="true">*</span>
           </label>
-          <select required {...field("service")}>
-            <option value="">Select a service</option>
-            {serviceOptions.map((option) => (
-              <option key={option}>{option}</option>
-            ))}
-          </select>
-          <FieldError id="error-service" message={errors.service?.message} />
+          <div className="choice-field">
+            <select required {...field("service")}>
+              <option value="">Select a service</option>
+              {serviceOptions.map((option) => (
+                <option key={option}>{option}</option>
+              ))}
+            </select>
+            <ChevronDown size={17} aria-hidden="true" />
+          </div>
+          <FieldError id="error-service" message={error("service")} />
         </div>
         <div>
           <label htmlFor="contact-projectType">
             Estimated project type <span aria-hidden="true">*</span>
           </label>
-          <select required {...field("projectType")}>
-            <option value="">Select a project type</option>
-            <option>New product or system</option>
-            <option>Existing product improvement</option>
-            <option>Integration or automation</option>
-            <option>Ongoing support</option>
-            <option>Not sure yet</option>
-          </select>
-          <FieldError id="error-projectType" message={errors.projectType?.message} />
+          <div className="choice-field">
+            <select required {...field("projectType")}>
+              <option value="">Select a project type</option>
+              <option>New product or system</option>
+              <option>Existing product improvement</option>
+              <option>Integration or automation</option>
+              <option>Ongoing support</option>
+              <option>Not sure yet</option>
+            </select>
+            <ChevronDown size={17} aria-hidden="true" />
+          </div>
+          <FieldError id="error-projectType" message={error("projectType")} />
         </div>
         <div className="form-message">
           <label htmlFor="contact-message">
@@ -143,33 +150,33 @@ export function ContactForm() {
             placeholder="We need a faster way to track orders…"
             {...field("message")}
           />
-          <FieldError id="error-message" message={errors.message?.message} />
+          <FieldError id="error-message" message={error("message")} />
         </div>
-      </div>
+      </fieldset>
       <label className="form-consent">
-        <input type="checkbox" required {...field("consent")} />I agree that BHA Tech may use these
-        details to respond to my inquiry.
+        <input type="checkbox" disabled={pending} required {...field("consent")} />I agree that BHA
+        Tech may use these details to respond to my inquiry.
       </label>
-      <FieldError id="error-consent" message={errors.consent?.message} />
-      {!apiConfigured && (
+      <FieldError id="error-consent" message={error("consent")} />
+      {!isContactApiConfigured() && !result.message && (
         <p className="form-status" role="status">
           <AlertCircle size={18} aria-hidden="true" />
           Online inquiry submission is temporarily unavailable. Please check back soon.
         </p>
       )}
-      {received && (
+      {result.received && !edited.size && (
         <p className="form-status text-success" role="status">
           <CheckCircle2 size={18} aria-hidden="true" /> Your message was received. We will get back
           to you soon.
         </p>
       )}
-      {errors.root && (
+      {result.message && (
         <p className="form-status text-danger" role="alert">
-          <AlertCircle size={18} aria-hidden="true" /> {errors.root.message}
+          <AlertCircle size={18} aria-hidden="true" /> {result.message}
         </p>
       )}
-      <button type="submit" className="button-primary" disabled={!apiConfigured || isSubmitting}>
-        {isSubmitting ? (
+      <button type="submit" className="button-primary" disabled={pending}>
+        {pending ? (
           <>
             <LoaderCircle aria-hidden="true" className="animate-spin" size={18} /> Sending…
           </>
