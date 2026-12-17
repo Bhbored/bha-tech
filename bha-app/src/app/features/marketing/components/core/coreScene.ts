@@ -8,6 +8,8 @@ import {
   PMREMGenerator,
   PointLight,
   Scene,
+  Raycaster,
+  Vector2,
   WebGLRenderer,
   type Object3D,
 } from "three";
@@ -17,8 +19,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 export type CoreScene = {
   setSpread: (value: number) => void;
   rotate: (direction: number) => void;
-  zoom: (direction: number) => void;
-  reset: () => void;
+  hitsModel: (x: number, y: number) => boolean;
   dispose: () => void;
 };
 
@@ -89,8 +90,7 @@ export async function createCoreScene(
   camera.position.set(5.4, 4.5, 7);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
-  controls.minDistance = 5;
-  controls.maxDistance = 16;
+  controls.enableZoom = false;
   controls.update();
 
   const studio = studioLighting(renderer);
@@ -145,13 +145,10 @@ export async function createCoreScene(
       controls.rotateLeft((direction * Math.PI) / 6);
       controls.update();
     },
-    zoom(direction) {
-      if (direction > 0) controls.dollyIn(0.85);
-      else controls.dollyOut(0.85);
-      controls.update();
-    },
-    reset() {
-      controls.reset();
+    hitsModel(x, y) {
+      const ray = new Raycaster();
+      ray.setFromCamera(new Vector2(x, y), camera);
+      return ray.intersectObject(model).length > 0;
     },
     dispose() {
       observer.disconnect();

@@ -52,7 +52,7 @@ export function HeroSection() {
               type="button"
               className="open-viewer mono-label"
               onClick={() => setViewerOpen(true)}
-              aria-haspopup="dialog"
+              aria-expanded={viewerOpen}
             >
               <Box size={17} strokeWidth={1.6} aria-hidden="true" />
               View in 3D

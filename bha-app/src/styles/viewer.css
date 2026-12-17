@@ -1,105 +1,85 @@
-html:has(.core-viewer[open]) {
+html:has(.core-viewer) {
   overflow: hidden;
 }
 .core-viewer {
-  width: min(95cqi, 57rem);
-  max-width: none;
-  max-height: calc(100dvh - 1.5rem);
-  margin: auto;
-  border: 1px solid var(--color-border);
-  border-radius: 1.6rem;
-  color: var(--color-foreground);
-  background: var(--color-background);
-  overscroll-behavior: contain;
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  overflow: clip;
+  isolation: isolate;
 }
-.core-viewer::backdrop {
-  background: #040406bf;
-  backdrop-filter: blur(10px);
-}
-.viewer-content {
-  padding: clamp(1rem, 3cqi, 2rem);
-}
-.viewer-content header,
-.viewer-hint,
-.viewer-controls,
-.viewer-controls > div,
-.viewer-controls label {
-  display: flex;
-  align-items: center;
-}
-.viewer-content header {
-  justify-content: space-between;
-}
-.viewer-content h2 {
-  font-size: clamp(1.75rem, 3cqi, 2.25rem);
+.core-shade {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-background) 82%, transparent);
+  backdrop-filter: blur(12px);
+  cursor: zoom-out;
 }
 .viewer-stage {
   position: relative;
-  height: clamp(12rem, 60dvh, 40rem);
-  background: radial-gradient(ellipse closest-side at center, #ff54002b, transparent);
-  isolation: isolate;
+  width: min(100vw, 98dvh);
+  aspect-ratio: 1;
+  margin-bottom: 5dvh;
+  background: radial-gradient(ellipse closest-side, #ff540035, transparent);
 }
-.viewer-stage canvas {
+.viewer-stage canvas,
+.viewer-preview,
+.viewer-preview img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  user-select: none;
+}
+.viewer-stage canvas {
   cursor: grab;
+  touch-action: none;
 }
 .viewer-stage canvas:active {
   cursor: grabbing;
 }
 .viewer-preview {
+  pointer-events: none;
+}
+.core-tools {
   position: absolute;
-  inset: 0;
+  bottom: max(1rem, env(safe-area-inset-bottom));
   display: grid;
-  place-items: center;
-  background: var(--color-background);
+  justify-items: center;
+  gap: 0.4rem;
+  font-size: clamp(0.78rem, 2vw, 0.92rem);
 }
-.viewer-preview img {
-  position: absolute;
-  height: 90%;
-  width: 100%;
-  object-fit: contain;
-}
-.viewer-hint {
-  justify-content: center;
-  text-align: center;
-  gap: 0.5rem;
-  font-size: 0.85rem;
-  color: var(--color-muted);
-}
-.viewer-controls {
-  justify-content: center;
-  gap: 2rem;
-  flex-wrap: wrap;
-  padding-top: 1.4rem;
-  margin-top: 1.5rem;
-  border-top: 1px solid var(--color-line);
-}
-.viewer-controls > div {
-  gap: 0.65rem;
-}
-.viewer-controls label {
-  font-size: 0.875rem;
-  gap: 1rem;
-}
-.viewer-controls input {
+.core-tools input {
   accent-color: var(--brand);
-  height: 44px;
+  width: min(13rem, 60vw);
+  height: 1.6rem;
   cursor: pointer;
 }
-@container page (max-width: 599px) {
-  .viewer-controls {
-    gap: 0.4rem;
-    padding-top: 1rem;
-  }
-  .viewer-controls label {
-    gap: 0.75rem;
-  }
-  .viewer-controls input {
-    width: min(9rem, 38cqi);
-  }
+.core-tools button {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+}
+@media (max-height: 580px) {
   .viewer-stage {
-    height: min(52dvh, 100cqi);
+    width: 87dvh;
+    margin-bottom: 12dvh;
   }
+  .core-tools {
+    bottom: 0.25rem;
+  }
+}
+
+.viewer-stage canvas,
+.viewer-preview {
+  transition: opacity 0.2s;
+}
+.viewer-stage[data-live="false"] canvas,
+.viewer-stage[data-live="true"] .viewer-preview {
+  opacity: 0;
+}
+.viewer-stage canvas:focus {
+  outline: none;
 }

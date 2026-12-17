@@ -1,4 +1,7 @@
-import { Move3d, RotateCcw, RotateCw, Scan, X, ZoomIn, ZoomOut } from "lucide-react";
+import { X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { gsap } from "gsap";
+import { useGSAP } from "@gsap/react";
 import { useEffect, useRef, useState } from "react";
 import type { CoreScene } from "./coreScene";
 
@@ -11,17 +14,19 @@ async function loadModel(signal: AbortSignal) {
 }
 
 export function CoreViewer({ onClose }: { onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const motion = useRef<gsap.core.Timeline | null>(null);
+  const down = useRef({ x: 0, y: 0 });
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<CoreScene | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
+  const [closing, setClosing] = useState(false);
   const [spread, setSpread] = useState(initialSpread);
 
   useEffect(() => {
-    const modal = dialog.current;
     const target = canvas.current;
-    if (!modal || !target) return;
-    modal.showModal();
+    if (!target) return;
     const abort = new AbortController();
     const fallback = () => {
       if (abort.signal.aborted) return;
@@ -55,7 +60,6 @@ export function CoreViewer({ onClose }: { onClose: () => void }) {
     return () => {
       abort.abort();
       target.removeEventListener("webglcontextlost", fallback);
-      modal.close();
       scene.current?.dispose();
       scene.current = null;
     };
@@ -65,122 +69,132 @@ export function CoreViewer({ onClose }: { onClose: () => void }) {
     if (status === "ready") scene.current?.setSpread(spread);
   }, [spread, status]);
 
-  return (
-    <dialog
-      ref={dialog}
+  useGSAP(
+    () => {
+      const artwork = document.querySelector<HTMLElement>(".core-artwork");
+      const site = document.querySelector<HTMLElement>(".site-content");
+      const viewer = root.current;
+      const object = stage.current;
+      if (!viewer || !object || !artwork || !site) return;
+      const trigger = site.querySelector<HTMLElement>(".open-viewer");
+      const from = artwork.getBoundingClientRect();
+      const to = object.getBoundingClientRect();
+      site.inert = true;
+      artwork.style.visibility = "hidden";
+      viewer.querySelector("button")?.focus({ preventScroll: true });
+      const timeline = gsap.timeline({
+        defaults: { ease: "power3.inOut" },
+        onReverseComplete: onClose,
+      });
+      timeline
+        .from(
+          object,
+          {
+            x: from.left + from.width / 2 - to.left - to.width / 2,
+            y: from.top + from.height / 2 - to.top - to.height / 2,
+            scale: from.width / to.width,
+            duration: 0.65,
+          },
+          0,
+        )
+        .from(".core-shade", { opacity: 0, duration: 0.55 }, 0)
+        .from(".core-tools", { opacity: 0, duration: 0.25 }, 0.35);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) timeline.progress(1);
+      motion.current = timeline;
+      const wheel = (event: WheelEvent) => {
+        if (event.ctrlKey) return;
+        event.preventDefault();
+        const pixels = event.deltaY * (event.deltaMode === 0 ? 1 : 32);
+        setSpread((value) => gsap.utils.clamp(0, 100, value - pixels * 0.12));
+      };
+      viewer.addEventListener("wheel", wheel, { passive: false });
+      return () => {
+        viewer.removeEventListener("wheel", wheel);
+        artwork.style.visibility = "";
+        site.inert = false;
+        trigger?.focus({ preventScroll: true });
+      };
+    },
+    { scope: root },
+  );
+
+  function close() {
+    const timeline = motion.current;
+    if (!timeline?.progress() || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onClose();
+      return;
+    }
+    setClosing(true);
+    setSpread(initialSpread);
+    timeline.reverse();
+  }
+
+  return createPortal(
+    <div
       className="core-viewer"
-      aria-labelledby="core-title"
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.close();
+      ref={root}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") close();
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          if (event.target instanceof HTMLInputElement) return;
+          scene.current?.rotate(event.key === "ArrowLeft" ? -1 : 1);
+        }
       }}
     >
-      <div className="viewer-content">
-        <header>
-          <h2 id="core-title">BHA Core</h2>
-          <button
-            type="button"
-            className="icon-button"
-            onClick={() => dialog.current?.close()}
-            aria-label="Close 3D view"
-          >
-            <X aria-hidden="true" />
-          </button>
-        </header>
-        <div className="viewer-stage">
-          <canvas ref={canvas} aria-label="Three layers of the BHA Core" />
-          {status !== "ready" && (
-            <div className="viewer-preview" aria-hidden="true">
-              <img
-                src="/core/base.webp"
-                width="1600"
-                height="1600"
-                alt=""
-                style={{ transform: `translateY(${(spread - initialSpread) * 0.15}%)` }}
-              />
-              <img src="/core/emitter.webp" width="1600" height="1600" alt="" />
-              <img
-                src="/core/crown.webp"
-                width="1600"
-                height="1600"
-                alt=""
-                style={{ transform: `translateY(${(initialSpread - spread) * 0.15}%)` }}
-              />
-            </div>
-          )}
-        </div>
-        <p className="viewer-hint" role="status">
-          {status === "ready" ? (
-            <>
-              <Move3d size={16} aria-hidden="true" /> Drag to rotate · Scroll or pinch to zoom
-            </>
-          ) : status === "loading" ? (
-            "Loading 3D view…"
-          ) : (
-            "3D unavailable. Use the slider to separate the layers."
-          )}
-        </p>
-        <div className="viewer-controls">
-          {status === "ready" && (
-            <div>
-              <button
-                type="button"
-                className="icon-button"
-                onClick={() => scene.current?.zoom(-1)}
-                aria-label="Zoom out"
-              >
-                <ZoomOut aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="icon-button"
-                onClick={() => scene.current?.rotate(-1)}
-                aria-label="Rotate left"
-              >
-                <RotateCcw aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="icon-button"
-                onClick={() => {
-                  scene.current?.reset();
-                  setSpread(initialSpread);
-                }}
-                aria-label="Reset view"
-              >
-                <Scan aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="icon-button"
-                onClick={() => scene.current?.rotate(1)}
-                aria-label="Rotate right"
-              >
-                <RotateCw aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="icon-button"
-                onClick={() => scene.current?.zoom(1)}
-                aria-label="Zoom in"
-              >
-                <ZoomIn aria-hidden="true" />
-              </button>
-            </div>
-          )}
-          <label>
-            Layer spacing
-            <input
-              type="range"
-              min="0"
-              max="100"
-              disabled={status === "loading"}
-              value={spread}
-              onChange={(event) => setSpread(Number(event.target.value))}
+      <div className="core-shade" onClick={close} />
+      <div
+        className="viewer-stage"
+        data-live={status === "ready" && !closing}
+        ref={stage}
+        onPointerDown={(event) => {
+          canvas.current?.focus({ preventScroll: true });
+          down.current = { x: event.clientX, y: event.clientY };
+        }}
+        onClick={(event) => {
+          if (Math.hypot(event.clientX - down.current.x, event.clientY - down.current.y) > 5)
+            return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+          const y = 1 - ((event.clientY - rect.top) / rect.height) * 2;
+          if (!(scene.current?.hitsModel(x, y) ?? Math.hypot(x, y) < 0.85)) close();
+        }}
+      >
+        <canvas ref={canvas} tabIndex={-1} aria-label="BHA Core" />
+        <div className="viewer-preview" aria-hidden="true">
+          {["base", "emitter", "crown"].map((layer, i) => (
+            <img
+              key={layer}
+              src={"/core/" + layer + ".webp"}
+              alt=""
+              style={{
+                transform: "translateY(" + (1 - i) * (spread - initialSpread) * 0.15 + "%)",
+              }}
             />
-          </label>
+          ))}
         </div>
       </div>
-    </dialog>
+      <div className="core-tools">
+        <button type="button" className="icon-button" aria-label="Close 3D view" onClick={close}>
+          <X aria-hidden="true" />
+        </button>
+        <p role="status">
+          {status === "ready"
+            ? "Drag to rotate · Scroll to adjust spacing"
+            : status === "fallback"
+              ? "3D unavailable · Adjust layer spacing"
+              : "Loading 3D view…"}
+        </p>
+        <input
+          type="range"
+          aria-label="Layer spacing"
+          min="0"
+          max="100"
+          step="any"
+          value={spread}
+          onChange={(event) => setSpread(Number(event.target.value))}
+        />
+      </div>
+    </div>,
+    document.querySelector(".marketing-shell")!,
   );
 }
