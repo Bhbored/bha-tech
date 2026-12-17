@@ -1,25 +1,4 @@
-import type { Founder, Product, Service } from "../types/marketing";
-
-export const products: readonly Product[] = [
-  {
-    id: "shabakat",
-    name: "Shabakat",
-    illustration: "/studio/links.webp",
-    category: "Business management platform",
-    description:
-      "Run daily operations, manage team access, and see how the business is doing in one cloud platform. Add new modules as your team grows.",
-    status: "available",
-    features: [
-      "Business management",
-      "Daily operations",
-      "Cloud access",
-      "Reports and insights",
-      "Modular tools",
-      "User roles and access",
-    ],
-    websiteUrl: "https://shabakatlb.com",
-  },
-];
+import type { Service, TeamMember } from "../types/marketing";
 
 export const services: readonly Service[] = [
   {
@@ -94,8 +73,8 @@ export const processSteps = [
   },
 ] as const;
 
-export const founders: readonly Founder[] = [
+export const team: readonly TeamMember[] = [
   { name: "Bourhan", role: "Co-founder & developer", image: "/studio/b.webp" },
-  { name: "Hamed", role: "Co-founder & developer", image: "/studio/h.webp" },
+  { name: "Abdallah", role: "Co-founder & developer", image: "/studio/a.webp" },
   { name: "Anwar", role: "Co-founder & developer", image: "/studio/a.webp" },
 ];

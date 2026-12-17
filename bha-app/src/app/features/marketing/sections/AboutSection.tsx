@@ -2,7 +2,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
-import { founders } from "../data/marketing";
+import { team } from "../data/marketing";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -26,14 +26,14 @@ export function AboutSection() {
             scrub: 0.45,
           },
         });
-        gsap.from(".founder img", {
+        gsap.from(".member img", {
           yPercent: 35,
           rotation: -24,
           opacity: 0,
           duration: 0.9,
           stagger: 0.13,
           ease: "power3.out",
-          scrollTrigger: { trigger: ".founders", start: "top 95%", once: true },
+          scrollTrigger: { trigger: ".team", start: "top 95%", once: true },
         });
       });
       return () => media.revert();
@@ -64,13 +64,13 @@ export function AboutSection() {
             </p>
           </div>
         </div>
-        <ul className="founders" aria-label="Meet the founders">
-          {founders.map((founder) => (
-            <li key={founder.name} className="founder">
-              <img src={founder.image} alt="" width="320" height="320" loading="lazy" />
+        <ul className="team" aria-label="Meet the team">
+          {team.map((member) => (
+            <li key={member.name} className="member">
+              <img src={member.image} alt="" width="320" height="320" loading="lazy" />
               <div>
-                <h3>{founder.name}</h3>
-                <p>{founder.role}</p>
+                <h3>{member.name}</h3>
+                <p>{member.role}</p>
               </div>
             </li>
           ))}

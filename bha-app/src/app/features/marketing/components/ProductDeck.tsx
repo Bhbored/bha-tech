@@ -1,105 +1,194 @@
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowUpRight, Check } from "lucide-react";
-import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Pause, Play } from "lucide-react";
+import { useId } from "react";
+import { useProductGallery } from "../hooks/useProductGallery";
 import type { Product } from "../types/marketing";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export function ProductDeck({ products }: { products: readonly Product[] }) {
-  const deck = useRef<HTMLDivElement>(null);
+  const count = products.length;
+  const gallery = useProductGallery(count);
+  const { root: deck, index, direction, select, playing, reduced } = gallery;
+  const detailsId = useId();
+  const current = products[index];
+  const first = Math.max(0, Math.min(index - 1, count - 3));
+  const firstDot = Math.max(0, Math.min(index - 2, count - 5));
 
   useGSAP(
     () => {
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
-        for (const panel of deck.current?.querySelectorAll(".product-panel-product") ?? []) {
-          gsap.fromTo(
-            panel.querySelector("img"),
-            { rotation: -16, yPercent: 10 },
-            {
-              rotation: 12,
-              yPercent: -8,
-              ease: "none",
-              scrollTrigger: {
-                trigger: panel,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.65,
-              },
-            },
-          );
-          gsap.from(panel.querySelectorAll(".product-capability"), {
-            x: 15,
-            duration: 0.55,
-            stagger: 0.055,
-            ease: "power3.out",
-            scrollTrigger: { trigger: panel.querySelector("ul"), start: "top 90%", once: true },
-          });
-        }
+        gsap.from(".product-choice", {
+          scrollTrigger: { trigger: deck.current, start: "top 88%", once: true },
+          y: 24,
+          duration: 0.7,
+          stagger: { amount: 0.35 },
+          ease: "power3.out",
+        });
       });
       return () => media.revert();
     },
     { scope: deck, dependencies: [products], revertOnUpdate: true },
   );
 
+  useGSAP(
+    () => {
+      if (!current || reduced) return;
+      gsap
+        .timeline({ defaults: { ease: "power3.out" } })
+        .from(".product-detail:not([inert])", {
+          xPercent: direction * 9,
+          rotationY: direction * 12,
+          opacity: 0,
+          duration: 0.55,
+        })
+        .from(
+          ".product-detail:not([inert]) > :not(ul), .product-detail:not([inert]) li",
+          {
+            x: direction * 22,
+            opacity: 0,
+            stagger: { amount: 0.24 },
+            duration: 0.45,
+          },
+          0.07,
+        );
+    },
+    { scope: deck, dependencies: [current, direction, reduced], revertOnUpdate: true },
+  );
+
+  useGSAP(
+    () => {
+      if (!reduced && count > 3) {
+        gsap.from(".product-choice", {
+          yPercent: direction * 55,
+          opacity: 0,
+          duration: 0.42,
+          ease: "power3.out",
+        });
+      }
+    },
+    { scope: deck, dependencies: [first, reduced], revertOnUpdate: true },
+  );
+
+  if (!current) return null;
   return (
-    <div ref={deck} className="product-deck">
-      {products.map((product) => (
-        <article key={product.id} className="product-panel product-panel-product">
-          <div className="container-shell product-content">
-            <div className="product-illustration" aria-hidden="true">
-              <img src={product.illustration} width="1200" height="1200" alt="" loading="lazy" />
-            </div>
-            <div className="product-panel-copy">
-              <p className="section-kicker">
-                {product.status === "available" ? "Our product" : "In development"}
-              </p>
+    <div
+      className="container-shell product-deck"
+      ref={deck}
+      role="region"
+      aria-label="Product gallery"
+      aria-roledescription="carousel"
+      {...gallery.handlers}
+    >
+      <div className="product-navigation">
+        <div className="product-choices">
+          {products.slice(first, first + 3).map((product, offset) => (
+            <div className="product-choice" key={product.id}>
               <h3>
-                {product.name}
-                <span>.</span>
-              </h3>
-              <p className="product-category">{product.category}</p>
-              <p className="section-description">{product.description}</p>
-              <ul className="product-features">
-                {product.features.map((feature) => (
-                  <li className="product-capability" key={feature}>
-                    <Check aria-hidden="true" size={16} /> {feature}
-                  </li>
-                ))}
-              </ul>
-              {product.websiteUrl ? (
-                <a
-                  className="button-primary"
-                  href={product.websiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  aria-pressed={product.id === current.id}
+                  aria-controls={detailsId}
+                  onClick={() => select(first + offset)}
                 >
-                  Explore {product.name} <ArrowUpRight size={19} aria-hidden="true" />
-                </a>
-              ) : (
-                <Link to="/#contact" className="button-primary">
-                  Ask about {product.name} <ArrowUpRight size={19} aria-hidden="true" />
-                </Link>
+                  <span className="mono-label" aria-hidden="true">
+                    {String(first + offset + 1).padStart(2, "0")}
+                  </span>
+                  {product.name}
+                  <ArrowRight aria-hidden="true" />
+                </button>
+              </h3>
+              <span className="product-status mono-label">
+                {product.status === "available" ? "Available" : "Concept"}
+              </span>
+            </div>
+          ))}
+        </div>
+        {count > 1 && (
+          <div className="gallery-controls">
+            <span className="gallery-counter mono-label">
+              {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+            </span>
+            <div className="gallery-dots">
+              {products.slice(firstDot, firstDot + 5).map((product, offset) => (
+                <button
+                  type="button"
+                  key={product.id}
+                  aria-label={"Go to product " + (firstDot + offset + 1)}
+                  title={product.name}
+                  aria-current={product.id === current.id ? "true" : undefined}
+                  onClick={() => select(firstDot + offset)}
+                >
+                  <span />
+                </button>
+              ))}
+            </div>
+            <div className="gallery-buttons">
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Previous product"
+                onClick={() => select(index - 1)}
+              >
+                <ArrowLeft aria-hidden="true" />
+              </button>
+              {!reduced && (
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={gallery.paused ? "Play gallery" : "Pause gallery"}
+                  onClick={gallery.toggle}
+                >
+                  {gallery.paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+                </button>
               )}
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Next product"
+                onClick={() => select(index + 1)}
+              >
+                <ArrowRight aria-hidden="true" />
+              </button>
             </div>
           </div>
-        </article>
-      ))}
-      <Link
-        to="/#contact"
-        className="product-panel product-panel-invite"
-        aria-label="Start a project"
+        )}
+      </div>
+      <div
+        className="product-stage"
+        id={detailsId}
+        aria-live={playing ? "off" : "polite"}
+        aria-atomic="true"
       >
-        <span className="container-shell">
-          <span>Have a product in mind?</span>
-          <span className="product-link">
-            Start a project <ArrowUpRight size={22} aria-hidden="true" />
-          </span>
-        </span>
-      </Link>
+        {products.map((product) => (
+          <article className="product-detail" key={product.id} inert={product.id !== current.id}>
+            <p className="section-kicker">{product.name}</p>
+            <h4>{product.category}</h4>
+            <p className="section-description">{product.description}</p>
+            <ul className="product-features">
+              {product.features.map((feature) => (
+                <li key={feature}>
+                  <Check aria-hidden="true" size={16} />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+            {product.status === "available" && product.websiteUrl && (
+              <a
+                className="button-primary"
+                href={product.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Explore {product.name} <ArrowUpRight size={19} aria-hidden="true" />
+              </a>
+            )}
+          </article>
+        ))}
+      </div>
     </div>
   );
 }
