@@ -1,127 +1,80 @@
-import type { Founder, Product, Service } from "../types/marketing";
-
-export const principles = [
-  {
-    title: "Start with the operation",
-    description:
-      "We map the work, people, and information involved before defining the software.",
-  },
-  {
-    title: "Build for change",
-    description:
-      "Systems are structured to remain useful as teams, processes, and priorities develop.",
-  },
-  {
-    title: "Stay close to the work",
-    description:
-      "You work directly with the people planning and building the product.",
-  },
-] as const;
-
-export const products: readonly Product[] = [
-  {
-    id: "shabakat",
-    name: "Shabakat",
-    mark: "sh",
-    category: "Flagship SaaS Platform",
-    tagline: "One connected platform",
-    description:
-      "A modern business-management platform designed to help companies manage their operations through one connected digital experience.",
-    status: "available",
-    features: [
-      "Business Management",
-      "Operational Tools",
-      "Cloud-Based Access",
-      "Reporting and Insights",
-      "Scalable Modules",
-      "User and Role Management",
-    ],
-    websiteUrl: "https://shabakatlb.com",
-  },
-] as const;
+import type { Service, TeamMember } from "../types/marketing";
 
 export const services: readonly Service[] = [
   {
     id: "custom-systems",
-    title: "Custom Business Systems",
+    title: "Business systems",
     description:
-      "Tailored systems for workflows, operations, reporting, administration, and internal management.",
+      "Replace scattered spreadsheets with one system for approvals, operations, and reports. We map how the work moves between people before we design a screen.",
+    inquiry: "Custom Business System",
   },
   {
     id: "saas",
-    title: "SaaS Product Development",
+    title: "SaaS products",
     description:
-      "Scalable subscription software platforms developed from concept to production.",
+      "We build subscription products from the first working prototype to launch, including onboarding, account management, billing, and permissions.",
+    inquiry: "SaaS Development",
   },
   {
     id: "web",
-    title: "Web Application Development",
+    title: "Web applications",
     description:
-      "Responsive portals, dashboards, platforms, and customer-facing web applications.",
+      "Give customers a self-service portal or put the numbers your team checks every morning in one responsive dashboard.",
+    inquiry: "Web Application",
   },
   {
     id: "mobile",
-    title: "Mobile Application Development",
+    title: "Mobile apps",
     description:
-      "Mobile experiences for customers, employees, managers, and field teams.",
+      "Let customers book from their phones or give field teams a way to record a visit, capture details, and update the office on the spot.",
+    inquiry: "Mobile Application",
   },
   {
     id: "integrations",
-    title: "API and System Integration",
+    title: "APIs and integrations",
     description:
-      "Connect platforms, payments, providers, accounting tools, and existing systems.",
+      "Connect existing software to payment providers, accounting tools, and partner APIs so your team only has to enter each detail once.",
+    inquiry: "API and System Integration",
   },
   {
     id: "ai",
-    title: "AI Integration and Automation",
+    title: "AI and automation",
     description:
-      "Assistants, document processing, reporting, workflow automation, and AI capabilities.",
+      "Extract details from documents, draft reports, and route requests to the right person. We build in review steps where your team needs control.",
+    inquiry: "AI Integration",
   },
   {
     id: "support",
-    title: "Maintenance and Technical Support",
+    title: "Ongoing support",
     description:
-      "Continuous improvement, updates, technical assistance, monitoring, and maintenance.",
+      "We monitor the software, fix problems, and use feedback from the people who rely on it to plan the next release.",
+    inquiry: "Maintenance and Support",
   },
-] as const;
+];
 
 export const processSteps = [
   {
     title: "Discover",
     description:
-      "We understand the business, workflow, users, and core problem.",
+      "Show us a day in the life of your team. We’ll map the work and find what slows it down.",
   },
   {
     title: "Plan",
     description:
-      "We define requirements, product scope, technical structure, and implementation stages.",
+      "Together we choose the first features, sketch the screens, and agree on a release plan.",
   },
   {
     title: "Build",
-    description:
-      "We develop the solution using modern technologies and reusable architecture.",
+    description: "Try working versions as we build. Your feedback shapes each release.",
   },
   {
     title: "Improve",
-    description:
-      "We use feedback, maintain the system, and add capabilities as the business grows.",
+    description: "After launch, we watch how the product performs and refine it with your team.",
   },
 ] as const;
 
-export const founders: readonly Founder[] = [
-  {
-    name: "Bourhan",
-    role: "Co-Founder and Software Developer",
-    bio: "Focused on building practical, scalable software products for modern businesses.",
-  },
-  {
-    name: "Hamed",
-    role: "Co-Founder and Software Developer",
-    bio: "Focused on building practical, scalable software products for modern businesses.",
-  },
-  {
-    name: "Anwar",
-    role: "Co-Founder and Software Developer",
-    bio: "Focused on building practical, scalable software products for modern businesses.",
-  },
-] as const;
+export const team: readonly TeamMember[] = [
+  { name: "Bourhan", role: "Co-founder & developer", image: "/studio/b.webp" },
+  { name: "Abdallah", role: "Co-founder & developer", image: "/studio/a.webp" },
+  { name: "Anwar", role: "Co-founder & developer", image: "/studio/a.webp" },
+];

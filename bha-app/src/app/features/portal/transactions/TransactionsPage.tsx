@@ -19,7 +19,7 @@ import { SidePanel } from '@/app/features/portal/shared/components/SidePanel'
 import { monthsQuery } from '@/app/features/portal/financial-months/financialMonthService'
 import { stakeholdersQuery } from '@/app/features/portal/stakeholders/stakeholderService'
 import { transactionRepository } from '@/app/features/portal/transactions/transactionService'
-import { formatDate, formatLabel, formatMoney, formatMonthLabel } from 'bha-shared'
+import { formatDate, formatLabel, formatMoney, formatMonthLabel, formatUtcDate } from 'bha-shared'
 import { DEFAULT_PAGE_SIZE } from 'bha-shared'
 import type {
   CreateTransactionInput,
@@ -43,7 +43,7 @@ const emptyForm = {
   currency_code: 'USD' as CurrencyCode,
   transaction_type: 'expense' as TransactionType,
   status: 'confirmed' as const,
-  transaction_date: new Date().toISOString().slice(0, 10),
+  transaction_date: formatUtcDate(new Date()),
   category: '',
   description: '',
   paid_by_stakeholder_id: '',

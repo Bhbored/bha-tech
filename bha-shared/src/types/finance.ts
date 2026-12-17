@@ -1,0 +1,12 @@
+export type UserRole = 'cofounder' | 'stakeholder' | 'employee'
+export type CurrencyCode = 'USD'
+export type TransactionType =
+  | 'expense'
+  | 'capital_contribution'
+  | 'reimbursement'
+  | 'withdrawal'
+  | 'settlement'
+  | 'income'
+  | 'adjustment'
+export type TransactionStatus = 'draft' | 'confirmed' | 'cancelled'
+export type MonthStatus = 'open' | 'closed'

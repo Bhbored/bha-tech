@@ -12,6 +12,20 @@ export default defineConfig(({ mode }) => {
   return {
     envDir: envDirectory,
     plugins: [react(), tailwindcss()],
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            includeDependenciesRecursively: false,
+            groups: [
+              { name: "gsap", test: /node_modules[\\/]gsap[\\/]/ },
+              { name: "three-core", test: /three[\\/]build[\\/]three\.core\.js/ },
+              { name: "three-webgl", test: /three[\\/]build[\\/]three\.module\.js/ },
+            ],
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),

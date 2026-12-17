@@ -1,24 +1,22 @@
-export type Product = {
+export interface Product {
   id: string;
   name: string;
-  mark: string;
   category: string;
-  tagline: string;
   description: string;
-  status: "available" | "in-development";
+  status: "available" | "concept";
   features: readonly string[];
   websiteUrl?: string;
-};
+}
 
 export type Service = {
   id: string;
   title: string;
   description: string;
+  inquiry: string;
 };
 
-export type Founder = {
+export type TeamMember = {
   name: string;
   role: string;
-  bio: string;
-  image?: string;
+  image: string;
 };

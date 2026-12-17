@@ -1,56 +1,101 @@
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Plus } from "lucide-react";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { Reveal } from "@/app/shared/components/Reveal";
 import { services } from "../data/marketing";
 
-export function ServicesSection() {
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+const contours = Array.from({ length: 64 }, (_, i) => {
+  const angle = (i / 64) * 2 * Math.PI;
   return (
-    <>
-      <section
-        id="services"
-        data-nav-section="services"
-        className="section-space services-section"
-      >
-        <div className="container-shell">
-          <div className="section-index">
-            <span>03 / What we build</span>
-            <span>From the first idea to the next release</span>
-          </div>
-          <div className="services-heading">
-            <Reveal>
-              <h2 className="display-heading">
-                Big picture.
-                <br />
-                <em>Every detail.</em>
-              </h2>
-            </Reveal>
-            <p>
-              A single product or an entire connected operation. We bring the
-              engineering to move your idea forward.
-            </p>
-          </div>
-          <div className="services-list">
-            {services.map((service, index) => (
-              <Reveal key={service.id}>
-                <details className="service-item" name="services">
-                  <summary>
-                    <span className="mono-label">0{index + 1}</span>
-                    <h3>{service.title}</h3>
-                    <Plus size={24} aria-hidden="true" />
-                  </summary>
-                  <div className="service-description">
-                    <p>{service.description}</p>
-                    <Link to="/#contact" className="text-link">
-                      Discuss this service{" "}
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                    </Link>
-                  </div>
-                </details>
-              </Reveal>
-            ))}
-          </div>
+    <ellipse
+      key={i}
+      cx="72"
+      cy="0"
+      rx={47 + 13 * Math.sin(angle * 3)}
+      ry="65"
+      transform={`rotate(${(i * 360) / 64}) rotate(${(i * 180) / 64} 72 0)`}
+    />
+  );
+});
+
+export function ServicesSection() {
+  const section = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(".service-item", {
+          y: 18,
+          duration: 0.68,
+          stagger: 0.07,
+          ease: "power3.out",
+          scrollTrigger: { trigger: ".services-list", start: "top 92%", once: true },
+        });
+      });
+      media.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.to(".services-coil", {
+          rotation: 125,
+          svgOrigin: "155 155",
+          ease: "none",
+          scrollTrigger: {
+            trigger: section.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.5,
+          },
+        });
+      });
+      return () => media.revert();
+    },
+    { scope: section },
+  );
+
+  return (
+    <section
+      id="services"
+      ref={section}
+      data-nav-section="services"
+      tabIndex={-1}
+      className="services-section section-space"
+    >
+      <div className="container-shell services-layout">
+        <div className="services-heading">
+          <p className="section-kicker">Services</p>
+          <h2 className="display-heading">
+            What we <br />
+            build<span>.</span>
+          </h2>
+          <svg className="services-graphic" viewBox="0 0 310 310" fill="none" aria-hidden="true">
+            <g className="services-coil" transform="translate(155 155)">
+              {contours}
+            </g>
+          </svg>
         </div>
-      </section>
-    </>
+        <div className="services-list">
+          {services.map((service, index) => (
+            <details key={service.id} className="service-item" name="services">
+              <summary>
+                <span className="mono-label">0{index + 1}</span>
+                <h3>{service.title}</h3>
+                <span className="service-icon">
+                  <Plus size={20} aria-hidden="true" />
+                </span>
+              </summary>
+              <div className="service-description">
+                <p>{service.description}</p>
+                <Link to="/#contact" state={{ inquiry: service.inquiry }} className="text-link">
+                  Discuss this service <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

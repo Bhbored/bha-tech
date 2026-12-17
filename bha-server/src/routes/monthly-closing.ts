@@ -1,3 +1,4 @@
+import type { CloseMonthResponse } from 'bha-shared'
 import { Router } from 'express'
 import { z } from 'zod'
 import { getCurrentUserBalances, getBalancesByMonth, closeMonth, getMonthlyPreview, reopenMonth } from '../services/monthlyClosing'
@@ -21,7 +22,7 @@ router.post('/monthly-closing/:monthId/close', async (req, res) => {
   const body = jsonBody(req)
   const notes = z.string().nullish().parse(body.notes)
   const closingId = await closeMonth(monthId, notes, user.id)
-  return res.json({ closing_id: closingId })
+  return res.json({ closing_id: closingId } satisfies CloseMonthResponse)
 })
 
 router.get('/monthly-closing/:monthId/preview', async (req, res) => {

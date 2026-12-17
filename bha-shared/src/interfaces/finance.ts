@@ -1,15 +1,4 @@
-﻿export type UserRole = 'cofounder' | 'stakeholder' | 'employee'
-export type CurrencyCode = 'USD'
-export type TransactionType =
-  | 'expense'
-  | 'capital_contribution'
-  | 'reimbursement'
-  | 'withdrawal'
-  | 'settlement'
-  | 'income'
-  | 'adjustment'
-export type TransactionStatus = 'draft' | 'confirmed' | 'cancelled'
-export type MonthStatus = 'open' | 'closed'
+import type { CurrencyCode, MonthStatus, TransactionStatus, TransactionType, UserRole } from '../types/finance'
 
 export interface Profile {
   id: string
@@ -120,55 +109,4 @@ export interface AuditLog {
   old_values: unknown
   new_values: unknown
   created_at: string
-}
-
-export interface TransactionFilters {
-  financialMonthId?: string
-  transactionType?: TransactionType
-  stakeholderId?: string
-  currency?: CurrencyCode
-  category?: string
-  dateFrom?: string
-  dateTo?: string
-  status?: TransactionStatus
-  search?: string
-  page?: number
-  pageSize?: number
-}
-
-export interface Paginated<T> {
-  data: T[]
-  totalItems: number
-  pageSize: number
-  currentPage: number
-  totalPages: number
-}
-
-export interface AllocationInput {
-  stakeholderId: string
-  allocationPercentage: number
-  allocatedAmount: number
-}
-
-export type CreateTransactionInput = Omit<
-  FinancialTransaction,
-  'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'created_by'
->
-
-export type UpdateTransactionInput = Partial<Omit<CreateTransactionInput, 'financial_month_id'>>
-
-export interface TransactionRepository {
-  getTransactions(filters: TransactionFilters): Promise<Paginated<FinancialTransaction>>
-  getTransactionById(id: string): Promise<FinancialTransaction>
-  createTransaction(input: CreateTransactionInput, allocations?: AllocationInput[]): Promise<FinancialTransaction>
-  updateTransaction(id: string, input: UpdateTransactionInput): Promise<FinancialTransaction>
-  softDeleteTransaction(id: string): Promise<void>
-}
-
-/** Positive balance: company owes stakeholder. Negative: stakeholder owes company. Never combine currencies. */
-export function describeBalance(name: string, amount: number, currency: CurrencyCode) {
-  const formatted = new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(Math.abs(amount))
-  if (amount > 0) return `Company owes ${name} ${formatted}`
-  if (amount < 0) return `${name} owes the company ${formatted}`
-  return `${name} is settled`
 }

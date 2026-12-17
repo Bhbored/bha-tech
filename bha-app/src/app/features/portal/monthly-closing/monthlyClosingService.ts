@@ -1,20 +1,6 @@
 import { apiFetch } from '@/app/features/portal/shared/api/api'
 import { dataError } from '@/app/features/portal/shared/lib/dataError'
-import type { MonthlyStakeholderBalance } from 'bha-shared'
-
-export interface MonthlyPreview {
-  by_currency: Array<{
-    currency_code: string
-    expenses: number
-    contributions: number
-    reimbursements: number
-    withdrawals: number
-    settlements: number
-    income: number
-    adjustments: number
-  }>
-  allocations_valid: boolean
-}
+import type { CloseMonthResponse, MonthlyPreview, MonthlyStakeholderBalance, StakeholderLedger } from 'bha-shared'
 
 export async function getMonthlyClosingPreview(monthId: string): Promise<MonthlyPreview> {
   try {
@@ -26,7 +12,7 @@ export async function getMonthlyClosingPreview(monthId: string): Promise<Monthly
 
 export async function closeFinancialMonth(monthId: string, notes?: string): Promise<string> {
   try {
-    const result = await apiFetch<{ closing_id: string }>(`/api/monthly-closing/${monthId}/close`, {
+    const result = await apiFetch<CloseMonthResponse>(`/api/monthly-closing/${monthId}/close`, {
       method: 'POST',
       body: JSON.stringify({ notes: notes ?? null }),
     })
@@ -54,17 +40,6 @@ export async function getStakeholderBalances(monthId: string): Promise<MonthlySt
   } catch (error) {
     throw dataError('Loading stakeholder balances', error)
   }
-}
-
-export type StakeholderLedgerBalance = MonthlyStakeholderBalance & {
-  year: number
-  month: number
-  month_label: string
-}
-
-export type StakeholderLedger = {
-  stakeholder: import('bha-shared').Stakeholder
-  balances: StakeholderLedgerBalance[]
 }
 
 export async function getStakeholderLedger(stakeholderId: string): Promise<StakeholderLedger> {

@@ -5,7 +5,7 @@ One npm workspace for the public website, internal finance portal, and Express A
 | Workspace | Responsibility |
 | --- | --- |
 | bha-app | Vite and React. Public pages, React Router, and the authenticated finance portal with TanStack Query. |
-| bha-shared | Finance and session types, formatting, pagination, and audit constants shared by the app and server. |
+| bha-shared | Shared API interfaces, type aliases, constants, and utilities. Reusable React components use the separate `bha-shared/components` entry point. |
 | bha-server | Express routes, authentication and role checks, finance services, Prisma repositories, and PostgreSQL migrations. |
 
 ## Start locally
@@ -18,6 +18,11 @@ Use Node.js 24, npm, and PostgreSQL. Run commands from the repository root.
 4. Run npm run dev and open http://127.0.0.1:5173. The portal sign-in is at /login and the guarded finance area is at /portal.
 
 Vite proxies /api to the Express server on port 4300. npm run dev:app and npm run dev:server start the processes individually. The public contact form uses VITE_API_BASE_URL when configured.
+
+## Database documentation
+
+- [Schema, relationships, and constraints](doc/db/schema.md)
+- [Tables and column definitions](doc/db/tables.md)
 
 ## Production
 

@@ -1,3 +1,12 @@
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
 :root {
   --font-marketing: Arial, Helvetica, sans-serif;
   --font-mono: "JetBrains Mono Variable", monospace;
@@ -13,8 +22,8 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  background: #131413;
-  color: #f4f2ec;
+  background: #09090b;
+  color: #fafafa;
   font-family: var(--font-marketing);
 }
 button,
@@ -31,132 +40,203 @@ a,
 button,
 summary {
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 ::selection {
-  background: #ff784f;
-  color: #131413;
+  background: #ff814a;
+  color: #100b08;
 }
 :focus-visible {
   outline: 3px solid var(--color-accent, #ff926d);
-  outline-offset: 5px;
+  outline-offset: 4px;
+}
+/* Reflow to the actual space available, including at high zoom. */
+.marketing-shell :is(.site-header, main, .site-footer) {
+  container: page / inline-size;
 }
 .marketing-shell {
-  --color-background: #131413;
-  --color-background-soft: #1b1d1b;
-  --color-surface: #20221f;
-  --color-foreground: #f4f2ec;
-  --color-navy: #131413;
-  --color-primary: #b93617;
-  --color-primary-dark: #94270e;
-  --color-primary-light: #ff926d;
-  --color-accent: #ff926d;
-  --color-muted: #b5b8af;
-  --color-line: #3d403a;
-  --color-success: #b5d89b;
-  --color-danger: #ff9aa9;
+  --font-marketing: "Geist", Arial, Helvetica, sans-serif;
+  --brand: #ff6025;
+  --button: #ff692e;
+  --color-background: #09090b;
+  --color-background-soft: #101013;
+  --color-surface: #17171b;
+  --color-foreground: #f8f8f9;
+  --color-navy: #131316;
+  --color-primary: #cb410e;
+  --color-primary-dark: #a03610;
+  --color-primary-light: #ff7642;
+  --color-accent: #ff7138;
+  --color-muted: #b0b0b8;
+  --color-line: #2a2a2f;
+  --color-border: #414146;
+  --color-success: #99deb9;
+  --color-danger: #ffa094;
+  --gutter: clamp(1.25rem, 6.25cqi, 8rem);
   min-height: 100vh;
   background: var(--color-background);
   color: var(--color-foreground);
-}
-.container-shell {
-  width: min(100% - 2.5rem, 82rem);
-  margin-inline: auto;
-}
-.section-space {
-  padding-block: clamp(4rem, 8vw, 8rem);
-}
-.section-kicker,
-.mono-label,
-.section-index,
-.hero-topline,
-.hero-bottom,
-.ribbon-coordinate,
-.motion-toggle {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  line-height: 1.6;
-}
-.section-kicker {
-  color: var(--color-accent);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-.marketing-shell h1,
-.marketing-shell h2,
-.marketing-shell h3 {
-  font-weight: 500;
-  letter-spacing: -0.055em;
-}
-.text-balance {
-  text-wrap: balance;
-}
-.section-index {
-  display: flex;
-  justify-content: space-between;
-  gap: 2rem;
-  padding-bottom: 1.5rem;
-  margin-bottom: 3.5rem;
-  border-bottom: 1px solid var(--color-line);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.section-index span:last-child {
-  display: none;
-  color: var(--color-muted);
-}
-.button-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  min-height: 3.5rem;
-  padding: 0.9rem 1.4rem;
-  background: #ff875f;
-  border: 1px solid #ff875f;
-  color: #171813;
-  font-size: 0.85rem;
-  font-weight: 700;
-  transition:
-    background 0.2s,
-    transform 0.2s;
-}
-.button-primary:hover {
-  background: #ffa181;
-  transform: translateY(-2px);
-}
-.text-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 44px;
-  font-size: 0.85rem;
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-color: var(--color-muted);
-}
-.text-link:hover {
-  color: var(--color-accent);
+  font-family: var(--font-marketing);
+  -webkit-font-smoothing: antialiased;
 }
 html.light {
   color-scheme: light;
 }
 html.light body {
-  background: #f6f4ed;
-  color: #20221e;
+  background: #f8f8f7;
+  color: #141417;
 }
 html.light .marketing-shell {
-  --color-background: #f6f4ed;
-  --color-background-soft: #eceae2;
-  --color-surface: #e3e2d9;
-  --color-foreground: #20221e;
-  --color-muted: #5c6056;
-  --color-line: #c1c3b7;
-  --color-primary: #b93617;
-  --color-primary-dark: #94270e;
-  --color-primary-light: #a43016;
-  --color-accent: #a43016;
-  --color-success: #356420;
-  --color-danger: #ac233b;
+  --brand: #e4490b;
+  --color-background: #f8f8f7;
+  --color-background-soft: #eeeeef;
+  --color-surface: #fff;
+  --color-foreground: #111115;
+  --color-muted: #53535d;
+  --color-line: #d8d8da;
+  --color-border: #b6b6bb;
+  --color-primary-light: #a63209;
+  --color-accent: #ba3905;
+  --color-success: #19603e;
+  --color-danger: #a72825;
+}
+.container-shell {
+  width: min(100% - 2 * var(--gutter), 97rem);
+  margin-inline: auto;
+}
+.section-space {
+  padding-block: clamp(4.5rem, 8.2cqi, 9rem);
+}
+.marketing-shell :is(h1, h2, h3) {
+  font-weight: 550;
+  line-height: 1.05;
+  letter-spacing: -0.047em;
+  text-wrap: balance;
+}
+.marketing-shell p {
+  text-wrap: pretty;
+}
+.section-kicker {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  line-height: 1.6;
+}
+:where(.marketing-shell) .section-kicker,
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+:where(.marketing-shell) .section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--color-muted);
+}
+.marketing-shell .section-kicker::before {
+  content: "";
+  width: 1.18rem;
+  height: 0.87rem;
+  background: repeating-linear-gradient(90deg, var(--brand) 0 21%, transparent 21% 39%);
+  transform: skew(-22deg);
+  margin-left: 0.18rem;
+}
+.display-heading {
+  font-size: clamp(2.65rem, 5.4cqi, 6.25rem);
+}
+.display-heading span {
+  color: var(--brand);
+}
+.button-primary,
+.button-outline,
+.nav-project-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.125rem;
+  min-height: 3.5rem;
+  padding: 0.85rem 1.55rem;
+  border: 1px solid transparent;
+  border-radius: 100cqi;
+  font-size: 0.94rem;
+  font-weight: 540;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  transition:
+    color 0.25s,
+    background 0.25s,
+    border-color 0.25s,
+    transform 0.25s;
+}
+.button-primary {
+  background: var(--button);
+  color: #100b08;
+  font-weight: 600;
+}
+.button-outline,
+.nav-project-link {
+  border-color: var(--color-border);
+}
+.button-primary svg,
+.button-outline svg,
+.nav-project-link svg,
+.text-link svg {
+  flex: none;
+  transition: transform 0.25s;
+}
+.button-primary:enabled:hover,
+a.button-primary:hover {
+  background: #ff8853;
+  transform: translateY(-2px);
+}
+.button-outline:hover,
+.nav-project-link:hover {
+  border-color: var(--color-foreground);
+  background: var(--color-foreground);
+  color: var(--color-background);
+}
+:is(.button-primary, .nav-project-link, .text-link):hover svg {
+  transform: translate(2px, -2px);
+}
+.button-outline:hover svg {
+  transform: translateY(2px);
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+  font-size: 0.95rem;
+  font-weight: 530;
+  transition: color 0.2s;
+}
+.text-link:hover {
+  color: var(--color-accent);
+}
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.icon-button svg {
+  width: 1.18rem;
+  height: 1.18rem;
+  stroke-width: 1.65;
+}
+.icon-button:hover {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-accent);
 }
 .not-found {
   min-height: 70vh;
@@ -165,11 +245,27 @@ html.light .marketing-shell {
 }
 .not-found h1 {
   margin: 1rem 0;
-  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  font-size: clamp(2.5rem, 6cqi, 5.5rem);
 }
 .not-found p {
   margin-bottom: 2rem;
   color: var(--color-muted);
+}
+@container page (max-width: 767px) {
+  .container-shell {
+    --gutter: clamp(1.25rem, 5.6cqi, 2.5rem);
+  }
+  .section-kicker,
+  .mono-label {
+    font-size: 0.64rem;
+  }
+  .button-primary,
+  .button-outline {
+    min-height: 3.125rem;
+    padding: 0.72rem 1.15rem;
+    gap: 0.7rem;
+    font-size: 0.875rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   html {

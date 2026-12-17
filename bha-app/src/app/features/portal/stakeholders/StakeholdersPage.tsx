@@ -27,13 +27,10 @@ import {
   deleteStakeholder,
   stakeholdersQuery,
   splitStakeholderShares,
-  percentageTotals,
-  remainingPercentages,
-  sharesAreComplete,
   updateStakeholder,
 } from '@/app/features/portal/stakeholders/stakeholderService'
 import { formatDate, formatMoney, formatMonthLabel } from 'bha-shared'
-import type { Stakeholder } from 'bha-shared'
+import { formatUtcDate, percentageTotals, remainingPercentages, sharesAreComplete, type Stakeholder } from 'bha-shared'
 import { describeBalance } from 'bha-shared'
 
 type FormState = {
@@ -53,7 +50,7 @@ function emptyCreateForm(rows: Stakeholder[]): FormState {
     display_name: '',
     ownership_percentage: String(remaining.ownership),
     expense_share_percentage: String(remaining.expenseShare),
-    joined_on: new Date().toISOString().slice(0, 10),
+    joined_on: formatUtcDate(new Date()),
     notes: '',
     is_active: true,
   }
@@ -142,7 +139,7 @@ export default function StakeholdersPage() {
           expense_share_percentage: Number(form.expense_share_percentage),
           notes: form.notes.trim() || null,
           is_active: form.is_active,
-          left_on: form.is_active ? null : new Date().toISOString().slice(0, 10),
+          left_on: form.is_active ? null : formatUtcDate(new Date()),
         }])
       } else {
         await create.mutateAsync({

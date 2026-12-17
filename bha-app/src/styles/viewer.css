@@ -1,0 +1,85 @@
+html:has(.core-viewer) {
+  overflow: hidden;
+}
+.core-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  overflow: clip;
+  isolation: isolate;
+}
+.core-shade {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-background) 82%, transparent);
+  backdrop-filter: blur(12px);
+  cursor: zoom-out;
+}
+.viewer-stage {
+  position: relative;
+  width: min(100vw, 98dvh);
+  aspect-ratio: 1;
+  margin-bottom: 5dvh;
+  background: radial-gradient(ellipse closest-side, #ff540035, transparent);
+}
+.viewer-stage canvas,
+.viewer-preview,
+.viewer-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.viewer-stage canvas {
+  cursor: grab;
+  touch-action: none;
+}
+.viewer-stage canvas:active {
+  cursor: grabbing;
+}
+.viewer-preview {
+  pointer-events: none;
+}
+.core-tools {
+  position: absolute;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  font-size: clamp(0.78rem, 2vw, 0.92rem);
+}
+.core-tools input {
+  accent-color: var(--brand);
+  width: min(13rem, 60vw);
+  height: 1.6rem;
+  cursor: pointer;
+}
+.core-tools button {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+}
+@media (max-height: 580px) {
+  .viewer-stage {
+    width: 87dvh;
+    margin-bottom: 12dvh;
+  }
+  .core-tools {
+    bottom: 0.25rem;
+  }
+}
+
+.viewer-stage canvas,
+.viewer-preview {
+  transition: opacity 0.2s;
+}
+.viewer-stage[data-live="false"] canvas,
+.viewer-stage[data-live="true"] .viewer-preview {
+  opacity: 0;
+}
+.viewer-stage canvas:focus {
+  outline: none;
+}

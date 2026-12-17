@@ -1,218 +1,194 @@
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
-import { ArrowUpRight } from "lucide-react";
-import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Pause, Play } from "lucide-react";
+import { useId } from "react";
+import { useProductGallery } from "../hooks/useProductGallery";
 import type { Product } from "../types/marketing";
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const STATUS_LABEL: Record<Product["status"], string> = {
-  available: "Available",
-  "in-development": "In development",
-};
-
-type ProductDeckProps = {
-  products: readonly Product[];
-};
-
-export function ProductDeck({ products }: ProductDeckProps) {
-  const deckRef = useRef<HTMLDivElement>(null);
-  const featuredId =
-    products.find((product) => product.status === "available")?.id ??
-    products[0]?.id;
+export function ProductDeck({ products }: { products: readonly Product[] }) {
+  const count = products.length;
+  const gallery = useProductGallery(count);
+  const { root: deck, index, direction, select, playing, reduced } = gallery;
+  const detailsId = useId();
+  const current = products[index];
+  const first = Math.max(0, Math.min(index - 1, count - 3));
+  const firstDot = Math.max(0, Math.min(index - 2, count - 5));
 
   useGSAP(
-    (_context, contextSafe) => {
-      const deck = deckRef.current;
-      if (!deck || !contextSafe) return;
-
+    () => {
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
-        const panels = gsap.utils.toArray<HTMLElement>(".product-panel");
-        const timeline = gsap.timeline({ paused: true });
-        timeline.from(panels, {
-          autoAlpha: 0,
-          y: 36,
-          duration: 0.75,
-          stagger: 0.12,
+        gsap.from(".product-choice", {
+          scrollTrigger: { trigger: deck.current, start: "top 88%", once: true },
+          y: 24,
+          duration: 0.7,
+          stagger: { amount: 0.35 },
           ease: "power3.out",
         });
-
-        const play = () => {
-          timeline.play();
-          observer.disconnect();
-        };
-        const observer = new IntersectionObserver(
-          ([entry]) => {
-            if (entry.isIntersecting) play();
-          },
-          { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
-        );
-        observer.observe(deck);
-        const rect = deck.getBoundingClientRect();
-        if (rect.top < window.innerHeight * 0.9 && rect.bottom > 0) {
-          play();
-        }
-
-        const onEnter = contextSafe((event: Event) => {
-          const panel = event.currentTarget as HTMLElement;
-          gsap.to(panel, {
-            y: -6,
-            duration: 0.35,
-            ease: "power2.out",
-            overwrite: "auto",
-          });
-          gsap.to(panel.querySelectorAll(".product-orbit"), {
-            rotation: "+=10",
-            duration: 0.7,
-            ease: "power2.out",
-            overwrite: "auto",
-            stagger: 0.04,
-          });
-        });
-        const onLeave = contextSafe((event: Event) => {
-          const panel = event.currentTarget as HTMLElement;
-          gsap.to(panel, {
-            y: 0,
-            duration: 0.3,
-            ease: "power2.out",
-            overwrite: "auto",
-          });
-        });
-
-        for (const panel of panels) {
-          panel.addEventListener("pointerenter", onEnter);
-          panel.addEventListener("pointerleave", onLeave);
-          panel.addEventListener("focusin", onEnter);
-          panel.addEventListener("focusout", onLeave);
-        }
-
-        return () => {
-          observer.disconnect();
-          for (const panel of panels) {
-            panel.removeEventListener("pointerenter", onEnter);
-            panel.removeEventListener("pointerleave", onLeave);
-            panel.removeEventListener("focusin", onEnter);
-            panel.removeEventListener("focusout", onLeave);
-          }
-        };
       });
-
       return () => media.revert();
     },
-    { scope: deckRef, dependencies: [products] },
+    { scope: deck, dependencies: [products], revertOnUpdate: true },
   );
 
-  if (products.length === 0) return null;
+  useGSAP(
+    () => {
+      if (!current || reduced) return;
+      gsap
+        .timeline({ defaults: { ease: "power3.out" } })
+        .from(".product-detail:not([inert])", {
+          xPercent: direction * 9,
+          rotationY: direction * 12,
+          opacity: 0,
+          duration: 0.55,
+        })
+        .from(
+          ".product-detail:not([inert]) > :not(ul), .product-detail:not([inert]) li",
+          {
+            x: direction * 22,
+            opacity: 0,
+            stagger: { amount: 0.24 },
+            duration: 0.45,
+          },
+          0.07,
+        );
+    },
+    { scope: deck, dependencies: [current, direction, reduced], revertOnUpdate: true },
+  );
 
+  useGSAP(
+    () => {
+      if (!reduced && count > 3) {
+        gsap.from(".product-choice", {
+          yPercent: direction * 55,
+          opacity: 0,
+          duration: 0.42,
+          ease: "power3.out",
+        });
+      }
+    },
+    { scope: deck, dependencies: [first, reduced], revertOnUpdate: true },
+  );
+
+  if (!current) return null;
   return (
     <div
-      ref={deckRef}
-      className="product-deck"
-      aria-label="Products made by BHA Tech"
+      className="container-shell product-deck"
+      ref={deck}
+      role="region"
+      aria-label="Product gallery"
+      aria-roledescription="carousel"
+      {...gallery.handlers}
     >
-      {products.map((product, index) => (
-        <ProductPanel
-          key={product.id}
-          product={product}
-          index={index}
-          featured={product.id === featuredId}
-        />
-      ))}
-      <Link
-        to="/#contact"
-        className="product-panel product-panel-invite"
-        aria-label="Start a project"
-      >
-        <span className="product-orbits" aria-hidden="true">
-          <span className="product-orbit product-orbit-one" />
-          <span className="product-orbit product-orbit-two" />
-        </span>
-        <p className="mono-label">Next in the index</p>
-        <h3>
-          The next one
-          <br />
-          is <em>yours.</em>
-        </h3>
-        <p>Bring the operation. We’ll shape the software around it.</p>
-        <span className="product-link">
-          Start a project
-          <ArrowUpRight size={19} aria-hidden="true" />
-        </span>
-      </Link>
-    </div>
-  );
-}
-
-type ProductPanelProps = {
-  product: Product;
-  index: number;
-  featured: boolean;
-};
-
-function ProductPanel({ product, index, featured }: ProductPanelProps) {
-  const number = String(index + 1).padStart(2, "0");
-  const featureCount = String(product.features.length).padStart(2, "0");
-
-  return (
-    <article
-      className={`product-panel product-panel-product${featured ? " is-featured" : ""}`}
-    >
-      <span className="product-orbits" aria-hidden="true">
-        <span className="product-orbit product-orbit-one" />
-        <span className="product-orbit product-orbit-two" />
-        <span className="product-orbit product-orbit-three" />
-      </span>
-      <header className="product-panel-head">
-        <span className="mono-label">
-          {number} / {product.category}
-        </span>
-        <span className="product-status mono-label">
-          {STATUS_LABEL[product.status]}
-        </span>
-      </header>
-      <div className="product-panel-body">
-        <div className="product-panel-copy">
-          <h3>
-            {product.name}
-            <span className="product-period">.</span>
-          </h3>
-          <p className="product-tagline">
-            <em>{product.tagline}</em>
-          </p>
-          <p className="product-description">{product.description}</p>
-          {product.websiteUrl ? (
-            <a
-              className="product-link"
-              href={product.websiteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Explore {product.name}
-              <ArrowUpRight size={19} aria-hidden="true" />
-            </a>
-          ) : (
-            <Link to="/#contact" className="product-link">
-              Ask about {product.name}
-              <ArrowUpRight size={19} aria-hidden="true" />
-            </Link>
-          )}
+      <div className="product-navigation">
+        <div className="product-choices">
+          {products.slice(first, first + 3).map((product, offset) => (
+            <div className="product-choice" key={product.id}>
+              <h3>
+                <button
+                  type="button"
+                  aria-pressed={product.id === current.id}
+                  aria-controls={detailsId}
+                  onClick={() => select(first + offset)}
+                >
+                  <span className="mono-label" aria-hidden="true">
+                    {String(first + offset + 1).padStart(2, "0")}
+                  </span>
+                  {product.name}
+                  <ArrowRight aria-hidden="true" />
+                </button>
+              </h3>
+              <span className="product-status mono-label">
+                {product.status === "available" ? "Available" : "Concept"}
+              </span>
+            </div>
+          ))}
         </div>
-        <div className="product-modules">
-          <p className="mono-label">Connected modules / 01—{featureCount}</p>
-          <ul>
-            {product.features.map((feature, featureIndex) => (
-              <li className="product-capability" key={feature}>
-                <span className="mono-label">
-                  {String(featureIndex + 1).padStart(2, "0")}
-                </span>
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {count > 1 && (
+          <div className="gallery-controls">
+            <span className="gallery-counter mono-label">
+              {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+            </span>
+            <div className="gallery-dots">
+              {products.slice(firstDot, firstDot + 5).map((product, offset) => (
+                <button
+                  type="button"
+                  key={product.id}
+                  aria-label={"Go to product " + (firstDot + offset + 1)}
+                  title={product.name}
+                  aria-current={product.id === current.id ? "true" : undefined}
+                  onClick={() => select(firstDot + offset)}
+                >
+                  <span />
+                </button>
+              ))}
+            </div>
+            <div className="gallery-buttons">
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Previous product"
+                onClick={() => select(index - 1)}
+              >
+                <ArrowLeft aria-hidden="true" />
+              </button>
+              {!reduced && (
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={gallery.paused ? "Play gallery" : "Pause gallery"}
+                  onClick={gallery.toggle}
+                >
+                  {gallery.paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+                </button>
+              )}
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Next product"
+                onClick={() => select(index + 1)}
+              >
+                <ArrowRight aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
-    </article>
+      <div
+        className="product-stage"
+        id={detailsId}
+        aria-live={playing ? "off" : "polite"}
+        aria-atomic="true"
+      >
+        {products.map((product) => (
+          <article className="product-detail" key={product.id} inert={product.id !== current.id}>
+            <p className="section-kicker">{product.name}</p>
+            <h4>{product.category}</h4>
+            <p className="section-description">{product.description}</p>
+            <ul className="product-features">
+              {product.features.map((feature) => (
+                <li key={feature}>
+                  <Check aria-hidden="true" size={16} />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+            {product.status === "available" && product.websiteUrl && (
+              <a
+                className="button-primary"
+                href={product.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Explore {product.name} <ArrowUpRight size={19} aria-hidden="true" />
+              </a>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
   );
 }

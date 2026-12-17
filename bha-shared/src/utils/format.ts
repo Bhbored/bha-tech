@@ -23,3 +23,7 @@ export function formatDate(value: string) {
 export function formatLabel(value: string) {
   return value.replaceAll('_', ' ')
 }
+
+export function formatUtcDate(value: Date) {
+  return value.toISOString().slice(0, 10)
+}

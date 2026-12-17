@@ -1,26 +1,32 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ThemeContext, type Theme } from "./themeContext";
-const storageKey = "bha-theme";
 
-function initialTheme(): Theme {
-  const stored = localStorage.getItem(storageKey);
-  if (stored === "light" || stored === "dark") return stored;
-  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+function applyTheme(theme: Theme) {
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.classList.toggle("light", theme === "light");
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", theme === "dark" ? "#09090b" : "#f8f8f7");
 }
 
 export function ThemeProvider({ children }: Readonly<{ children: ReactNode }>) {
-  const [theme, setTheme] = useState<Theme>(initialTheme);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("light", theme === "light");
-    localStorage.setItem(storageKey, theme);
-    window.dispatchEvent(new Event("themechange"));
-  }, [theme]);
+  const [theme, setTheme] = useState<Theme>(() =>
+    document.documentElement.dataset.theme === "light" ? "light" : "dark",
+  );
 
   const value = useMemo(
     () => ({
       theme,
-      toggleTheme: () => setTheme((current) => (current === "dark" ? "light" : "dark")),
+      toggleTheme: () => {
+        const next = theme === "dark" ? "light" : "dark";
+        applyTheme(next);
+        setTheme(next);
+        try {
+          localStorage.setItem("bha-theme", next);
+        } catch {
+          // The theme still works in this tab when storage is unavailable.
+        }
+      },
     }),
     [theme],
   );

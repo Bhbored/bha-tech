@@ -26,13 +26,12 @@ export function BackToTopButton() {
 
   return (
     <button
-      className="fixed bottom-5 right-5 z-40 grid size-12 place-items-center rounded-full bg-navy text-white shadow-xl transition hover:bg-primary"
+      className="back-to-top icon-button"
       type="button"
       onClick={() =>
         window.scrollTo({
           top: 0,
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-            .matches
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
             ? "instant"
             : "smooth",
         })

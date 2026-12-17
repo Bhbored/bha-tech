@@ -1,3 +1,4 @@
+import { formatUtcDate } from 'bha-shared'
 import type {
   AuditLog,
   ExpenseAllocation,
@@ -20,7 +21,7 @@ function iso(value: Date | null | undefined): string | null {
 
 function dateOnly(value: Date | null | undefined): string | null {
   if (!value) return null
-  return value.toISOString().slice(0, 10)
+  return formatUtcDate(value)
 }
 
 export function serializeProfile(p: Profile) {

@@ -7,7 +7,7 @@ import {
 } from '@prisma/client'
 import { isCofounder, isCofounderOrEmployee } from '../domain/roles'
 import { AppError } from '../domain/errors'
-import { buildPaginatedResponse, normalizePagination } from 'bha-shared'
+import { buildPaginatedResponse, normalizePagination, type AllocationInput, type TransactionFilters } from 'bha-shared'
 import { prisma } from '../repositories/database'
 import { serializeAllocation, serializeTransaction } from '../repositories/serializers'
 import { writeAuditLog } from './audit'
@@ -19,25 +19,7 @@ import {
   validateExpenseAllocations,
 } from '../domain/financeValidation'
 
-export type AllocationInput = {
-  stakeholderId: string
-  allocationPercentage: number
-  allocatedAmount: number
-}
-
-export type TransactionFilters = {
-  financialMonthId?: string
-  transactionType?: TransactionType
-  stakeholderId?: string
-  currency?: string
-  category?: string
-  dateFrom?: string
-  dateTo?: string
-  status?: TransactionStatus
-  search?: string
-  page?: number
-  pageSize?: number
-}
+type TransactionQuery = Omit<TransactionFilters, 'currency'> & { currency?: string }
 
 async function getRole(userId: string): Promise<AppRole> {
   const profile = await prisma.profile.findUnique({ where: { id: userId } })
@@ -114,7 +96,7 @@ function buildAllocations(transactionId: string, inputs: AllocationInput[]) {
   }))
 }
 
-export async function getFilteredTransactions(filters: TransactionFilters, userId: string) {
+export async function getFilteredTransactions(filters: TransactionQuery, userId: string) {
   const elevated = isCofounderOrEmployee(await getRole(userId))
   const stakeholderId = await getStakeholderIdForUser(userId)
   const { currentPage, pageSize, skip } = normalizePagination({
