@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "@/app/shared/components/Logo";
 import { navigation } from "../navigation";
@@ -14,9 +14,6 @@ export function Footer() {
                 {label}
               </Link>
             ))}
-            <a href="https://shabakatlb.com" target="_blank" rel="noopener noreferrer">
-              Shabakat <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
           </nav>
           <Link className="footer-back-top" to="/#home" aria-label="Return to the top">
             Back to top <ArrowUp size={16} aria-hidden="true" />
