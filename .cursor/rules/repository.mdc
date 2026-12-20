@@ -1,18 +1,14 @@
 ---
-description: Repository structure, commands, and conventions for the BHA Tech site
+description: BHA Tech repository entry point and Cursor conventions
 alwaysApply: true
 ---
 
 # Repository guidelines
 
-This repository uses three npm workspaces. In bha-app, keep React code under src/app and styles under src/styles. The app contains the public marketing and legal routes plus the session-guarded portal. Keep reusable types and framework-independent utilities in bha-shared. Keep Express routes, authentication, finance services, PostgreSQL repositories, and Prisma migrations in bha-server.
+Read [AGENTS.md](../../AGENTS.md) for task routing, instruction priority, and the applicable detailed rule modules. Follow the active milestone at `docs/development-milestones/01-landing-page-enhancement.md` when working on the public website. Consult `.cursor/skills/skill-index.md` before using a project skill.
 
-Keep dependencies and the lockfile at the repository root. Use npm run dev for both servers or npm run dev:app and npm run dev:server for individual processes. The local PostgreSQL database is bha. Set DATABASE_URL in the root .env when overriding the development connection. Never commit secrets or production endpoints.
+The repository has three npm workspaces. `bha-app` contains React source under `src/app` and styles under `src/styles`. `bha-shared` owns shared types, APIs, constants, framework-independent utilities, and explicitly exported reusable components. `bha-server` owns Express routes, authentication, finance services, Prisma repositories, and migrations.
 
-Before handoff, run npm run lint, npm run typecheck, npm test, and npm run build.
+Use two-space indentation, TypeScript for application logic, PascalCase for React components, and camelCase for functions and data. Keep feature-specific code with its feature. Prefer established React, GSAP, Three.js, and CSS patterns. Read `DESIGN.md` before changing public visual direction. Preserve reduced-motion preferences, keyboard access, both themes, and small-screen usability.
 
-Run npm run test:browser when changing navigation, animations, responsive layout, accessibility, or form behavior. Playwright starts its own Vite server, uses headless Microsoft Edge by default, and writes artifacts under `artifacts/playwright/`. Set `BROWSER_CHANNEL=chrome` to use installed Chrome or `PREVIEW_URL` to target another running site.
-
-Use two-space indentation, TypeScript for application logic, PascalCase for React components, and camelCase for functions and data. Keep feature-specific code within its feature; move a component to `shared/` only when another feature or the shell uses it. Prefer the existing React, GSAP, and CSS patterns over adding a dependency for a small effect. Read `DESIGN.md` before changing the visual direction. Respect reduced-motion preferences, keyboard access, both themes, and small screens. Before using a project skill, read `.cursor/skills/skill-index.md` and follow only the entries that match the task.
-
-Name Vitest files `*.test.ts` and Playwright files `*.spec.ts`. Add tests for changed behavior rather than duplicating implementation details. Browser tests should use isolated contexts and avoid relying on execution order. Write commit subjects with the prefixes in `.cursor/rules/commit-messages.mdc`. In pull requests, describe user-visible changes, include the checks run, link a related issue when one exists, and attach screenshots for visual changes.
+Name Vitest files `*.test.ts` and Playwright files `*.spec.ts`. Add tests for changed behavior. Browser tests should use isolated contexts and avoid execution-order dependencies. See `VALIDATION.md` for root commands and current coverage. Commit conventions remain in `.cursor/rules/commit-messages.mdc`.

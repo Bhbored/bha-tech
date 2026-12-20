@@ -19,10 +19,18 @@ Use Node.js 24, npm, and PostgreSQL. Run commands from the repository root.
 
 Vite proxies /api to the Express server on port 4300. npm run dev:app and npm run dev:server start the processes individually. The public contact form uses VITE_API_BASE_URL when configured.
 
+## Development and repository instructions
+
+Read [AGENTS.md](AGENTS.md) for the central repository instruction index and task routing. Detailed engineering and Git rules are in [docs/rules](docs/rules/). [Cursor repository rules](.cursor/rules/repository.mdc) contains concise editor conventions. Use the [public website validation guide](VALIDATION.md) for existing verification coverage.
+
+Global `dev` is a shared integration branch; developers must not implement directly on it. Abdallah's personal integration branch is `abdallah-dev`. Create a dedicated task branch from `abdallah-dev` for each change, then verify locally. Bourhan reviews the integrated personal branch and requests changes or approves integration into global `dev`. Pull requests are not required; commits, pushes, merges and deployments require explicit authorization.
+
+The active public-site milestone is [Landing Page Enhancement](docs/development-milestones/01-landing-page-enhancement.md). The original site design reference remains [DESIGN.md](DESIGN.md) until the approved final design architecture replaces it.
+
 ## Database documentation
 
-- [Schema, relationships, and constraints](doc/db/schema.md)
-- [Tables and column definitions](doc/db/tables.md)
+- [Schema, relationships, and constraints](docs/db/schema.md)
+- [Tables and column definitions](docs/db/tables.md)
 
 ## Production
 

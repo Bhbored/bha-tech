@@ -1,0 +1,1254 @@
+# Milestone 01 — Landing Page Enhancement
+
+## 1. Milestone Overview
+
+| Property | Details |
+|---|---|
+| Project | BHA Tech |
+| Milestone | 01 — Landing Page Enhancement |
+| Status | Phase 1.0 completed; Phase 1 pending |
+| Shared integration branch | `dev` (no direct implementation) |
+| Personal integration branch | `abdallah-dev` |
+| Current task branch | `chore/phase-1-0-repository-preparation` |
+| Development environment | Localhost |
+| Primary scope | Public marketing website |
+| Initial language | English |
+| Final reviewer | Bourhan Hassoun |
+
+This milestone aims to enhance the existing BHA Tech public website through improved content, visual presentation, animations, responsiveness, accessibility and performance.
+
+The milestone builds upon the existing website and its established visual identity rather than introducing an unnecessary complete redesign.
+
+Development will proceed incrementally, with research, discussion, design approval, implementation and verification for each meaningful enhancement.
+
+## 2. Objectives
+
+- Strengthen BHA Tech's positioning as a Lebanese software company that develops products and solutions addressing business needs.
+- Enrich website content through research and customer-oriented communication.
+- Improve the presentation of the company's products, services, development process and team.
+- Preserve and enhance the existing visual identity.
+- Improve animations, interactions and overall user experience.
+- Ensure consistent responsiveness across desktop, tablet and mobile devices.
+- Improve accessibility, loading behavior and runtime performance.
+- Provide reliable direct communication channels alongside the existing inquiry form.
+- Complete the Privacy Policy and Terms of Service.
+- Evaluate additional sections only after enhancing the existing website.
+- Introduce Arabic localization during the final enhancement stage.
+- Establish permanent design architecture documentation reflecting the completed website.
+
+## 3. Scope and Exclusions
+
+### 3.1 In Scope
+
+- Public website navigation and marketing layout.
+- Hero section.
+- Products section.
+- Services section.
+- Development process section.
+- About Us and team presentation.
+- Contact section.
+- Footer.
+- Privacy Policy and Terms of Service.
+- Website content and copywriting.
+- Visual design and reusable marketing components.
+- Animations and interactive elements.
+- Responsive layouts.
+- Dark and light themes.
+- Accessibility and performance.
+- Public website SEO.
+- Competitor research.
+- Evaluation of additional website sections.
+- English and Arabic localization.
+- Relevant technical documentation.
+
+### 3.2 Out of Scope
+
+- Internal finance portal modifications.
+- Unrelated backend changes.
+- Introducing or purchasing an email delivery provider.
+- Unapproved external services or infrastructure.
+- Development of additional company software products.
+- Unnecessary architectural refactoring.
+- Modification of the original Blender artwork source.
+- Production deployment.
+- Merging changes into `main`.
+
+Any requirement outside this scope must be discussed and approved separately.
+
+### 3.3 Development Boundaries
+
+- `dev` is Bourhan's shared integration branch; direct implementation there is forbidden.
+- `abdallah-dev` is Abdallah's personal integration branch, created from `dev`.
+- Create a separate task branch from `abdallah-dev` for each coherent task; keep implementation there.
+- Use an isolated Git worktree for every implementation task unless the user explicitly authorizes a task-specific exception. Report isolation blockers and pause until an exception is authorized.
+- Verified task changes may be integrated into `abdallah-dev` only after authorization.
+- Bourhan reviews `abdallah-dev`, requests changes or approves integration into `dev`; pull requests are not required.
+- Development and verification take place locally; do not push, commit, merge or deploy without separate explicit approval for the relevant action.
+- Existing application contracts and unrelated work must be preserved.
+- Meaningful visual changes require approval before implementation.
+- Existing dependencies should be preferred over introducing unnecessary libraries.
+
+## 4. Existing Website Baseline
+
+### 4.1 Current Website Structure
+
+1. Navigation
+2. Hero
+3. About Us
+4. Our Products
+5. Services
+6. How We Work
+7. Contact Us
+8. Footer
+
+The website also provides separate Privacy Policy and Terms of Service pages.
+
+### 4.2 Existing Visual Identity
+
+The website currently uses:
+
+- Dark and light themes.
+- Orange as its primary accent color.
+- Geist typography.
+- JetBrains Mono for supporting labels and artwork controls.
+- Branded three-dimensional artwork.
+- GSAP animations.
+- Three.js interactive visualization.
+- WebP and GLB artwork assets.
+- Editorial layouts and interactive content sections.
+
+The existing visual identity will remain the foundation for all enhancements.
+
+### 4.3 Existing Technical Foundation
+
+The public website is implemented using:
+
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- GSAP.
+- Three.js.
+- React Router.
+- Existing shared components and marketing-specific styles.
+
+Relevant existing content sources include:
+
+- `bha-app/src/app/features/marketing/data/marketing.ts`
+- `bha-app/src/app/features/marketing/data/products.ts`
+
+The existing design documentation is maintained in `DESIGN.md`.
+
+The original artwork source is located at `design/BHA-Studio.blend`.
+
+### 4.4 Initial Findings
+
+The initial website inspection identified the following enhancement opportunities:
+
+- Insufficient company introduction and About Us content.
+- Team presentation requiring responsive design improvements.
+- Product card typography and content hierarchy improvements.
+- Potentially misleading presentation of illustrative product examples.
+- Service descriptions requiring richer customer-oriented explanations.
+- Missing How We Work navigation item.
+- Development process content requiring enhancement.
+- Navigation active-section behavior requiring review.
+- Opportunities to improve animation timing and loading behavior.
+- Contact experience relying excessively on the inquiry form.
+- Inquiry submission reported as temporarily unavailable during the initial inspection.
+- Incomplete Privacy Policy and Terms of Service.
+- Responsiveness, accessibility and performance requiring comprehensive verification.
+
+These findings establish the initial investigation baseline. They do not represent a completed technical audit.
+
+## 5. Requirements and Approved Decisions
+
+### 5.1 Website Section Order
+
+The homepage will use the following section order:
+
+1. Navigation
+2. Hero
+3. Our Products
+4. Services
+5. How We Work
+6. About Us
+7. Contact Us
+8. Footer
+
+About Us will be moved immediately before Contact Us.
+
+The navigation structure and relevant section links must reflect this order.
+
+Additional sections may be introduced later only if their value is established and their inclusion is approved.
+
+### 5.2 Visual Identity
+
+- Preserve BHA Tech's established visual identity.
+- Retain the existing brand direction, typography, colors and artwork unless specific improvements are approved.
+- Maintain consistency between dark and light themes.
+- Prefer targeted enhancements over complete section redesigns.
+- Use GSAP and Three.js where they provide meaningful visual or functional value.
+- Avoid excessive animations, unnecessary visual complexity and performance degradation.
+
+### 5.3 Content Strategy
+
+Website content must:
+
+- Be written primarily from the customer's perspective.
+- Explain business problems and practical solutions.
+- Communicate the value of software rather than merely listing technologies.
+- Reflect BHA Tech's actual capabilities.
+- Use clear, professional and accessible language.
+- Be supported by research and verified company information.
+- Avoid generic marketing language where specific explanations are possible.
+- Avoid unsupported claims, fabricated statistics, testimonials, partnerships or achievements.
+
+English will remain the initial development language.
+
+Arabic content will be introduced after the primary design and content enhancements are complete.
+
+### 5.4 Navigation
+
+- Add How We Work to the navigation.
+- Reflect the updated homepage section order.
+- Review active-section detection and scrolling behavior.
+- Verify desktop and mobile navigation.
+- Preserve the existing navigation design as the baseline.
+
+### 5.5 Hero Section
+
+- Preserve the existing hero design and branded artwork as the baseline.
+- Review the headline and supporting content.
+- Evaluate the introductory animation and loading behavior.
+- Review existing artwork interactions.
+- Improve responsiveness, accessibility and performance where necessary.
+
+Any significant visual redesign requires an approved HTML prototype.
+
+### 5.6 Our Products
+
+Preserve the existing product gallery and card structure as the initial design baseline.
+
+The product catalog must accurately distinguish between:
+
+| Name | Classification |
+|---|---|
+| Shabakat | Actual company product |
+| Shiftline | Illustrative software example |
+| Parcelway | Illustrative software example |
+
+Shiftline and Parcelway are not actual products or confirmed upcoming releases.
+
+Initial enhancements include:
+
+- Improve card typography.
+- Improve spacing and visual hierarchy.
+- Enrich product descriptions.
+- Improve responsive presentation.
+- Clarify the classification of illustrative examples.
+- Preserve existing gallery interactions unless improvements are approved.
+
+Potential subsequent enhancements to Shabakat include:
+
+- Actual product screenshots.
+- Product demonstrations.
+- Intended users.
+- Business problems addressed.
+- Verified product capabilities.
+- Improved product presentation.
+
+These additional enhancements require further discussion and HTML visualization before implementation.
+
+### 5.7 Services
+
+Preserve the existing service section layout, accordion structure and general visual direction.
+
+The existing service categories are:
+
+1. Websites and customer portals.
+2. Business software.
+3. SaaS products.
+4. Mobile apps.
+5. APIs and integrations.
+6. AI and automation.
+7. Ongoing software care.
+
+Each service must receive researched, customer-oriented content explaining:
+
+- The customer's needs.
+- Common business problems.
+- How the service addresses those problems.
+- Practical use cases.
+- Expected business value.
+
+Potential improvements to content visibility, illustrations and interactions must be evaluated through HTML prototypes before implementation.
+
+### 5.8 How We Work
+
+Preserve the existing four-stage development process:
+
+1. Discover.
+2. Plan.
+3. Build.
+4. Launch and support.
+
+Enhance the content of each stage to explain:
+
+- Its purpose.
+- What happens during the stage.
+- How the customer participates.
+- The expected outcome.
+
+Review existing animations and responsive behavior.
+
+Add the section to the website navigation.
+
+### 5.9 About Us
+
+Move About Us immediately before Contact Us.
+
+Enrich the section through research and verified company information.
+
+Potential content areas include:
+
+- Company introduction.
+- Company purpose.
+- Lebanese market positioning.
+- Business problems addressed.
+- Development approach.
+- Company mission and vision, subject to confirmation.
+- Team introduction.
+
+The final content structure will be determined through research and discussion.
+
+#### Team Presentation
+
+The existing three separate team photo cards will be replaced by one interactive portrait presentation at the end of About Us.
+
+Requirements:
+
+- Present the three founders within a single visual component.
+- Cycle between portraits through a circular hover interaction.
+- Synchronize portraits with corresponding names and roles.
+- Preserve the existing co-founder and developer titles.
+- Provide equivalent touch interactions on mobile devices.
+- Support keyboard interaction.
+- Respect reduced-motion preferences.
+- Ensure consistent portrait sizing and responsive behavior.
+
+The exact visual presentation, animation and interaction behavior must be demonstrated through an HTML prototype and approved before implementation.
+
+### 5.10 Contact Us
+
+Enhance the contact section to prioritize direct communication alongside the existing inquiry form.
+
+Potential contact channels include:
+
+- Official business email.
+- Telephone number.
+- WhatsApp.
+- LinkedIn.
+- GitHub, if relevant to potential customers.
+
+Only verified and useful contact channels will be included.
+
+Design requirements:
+
+- Evaluate a split layout containing direct contact information and the inquiry form.
+- Give appropriate prominence to email and telephone contact.
+- Preserve the existing form's general visual identity.
+- Review form field presentation and required-field indicators.
+- Maintain accessible validation and feedback.
+- Provide useful alternatives when inquiry submission is unavailable.
+- Ensure responsive behavior.
+
+No email provider will be introduced during this milestone.
+
+The existing inquiry submission contract must be preserved unless a separate change is approved.
+
+### 5.11 Footer
+
+Preserve the existing footer identity and prominent BHA Tech wordmark.
+
+Review and update:
+
+- Navigation links.
+- Contact information.
+- Relevant social links.
+- Privacy Policy link.
+- Terms of Service link.
+- Responsive layout.
+- Visual consistency with the enhanced website.
+
+### 5.12 Privacy Policy and Terms of Service
+
+Research and complete both existing legal pages.
+
+Requirements:
+
+- Replace incomplete placeholder content with appropriate provisions.
+- Establish general website-related provisions first.
+- Verify company-specific information before including it.
+- Align privacy statements with actual website data collection and processing.
+- Avoid inventing legal identities, policies, retention periods or contractual commitments.
+- Maintain consistent visual presentation and accessibility.
+- Obtain appropriate company and legal review before publication.
+
+### 5.13 Additional Sections
+
+Additional sections will not be implemented during the initial enhancement of existing sections.
+
+After completing the existing website enhancements, evaluate whether additional content is necessary.
+
+Potential additions include:
+
+- Frequently asked questions.
+- Company differentiators.
+- Business problems and solutions.
+- Industries served.
+- Additional product demonstrations.
+- Other relevant customer-oriented content.
+
+Each proposed addition must have a clear purpose, avoid duplication and provide sufficient value to justify its inclusion.
+
+### 5.14 Arabic Localization
+
+Arabic localization will be introduced after the primary website enhancements are complete.
+
+Requirements include:
+
+- Professional Arabic copy adapted to the Lebanese market.
+- Right-to-left layout support.
+- Appropriate Arabic typography.
+- Language switching.
+- Consistent functionality in both languages.
+- Responsive and accessible bilingual layouts.
+
+The default website language will be decided during the localization phase.
+
+## 6. Research and Design References
+
+### 6.1 Research Objectives
+
+Research will support:
+
+- Company positioning.
+- Customer-oriented content.
+- Software service explanations.
+- Product presentation.
+- Company introduction.
+- Contact experience.
+- Legal content.
+- Visual design.
+- Animations and interactions.
+- Responsive layouts.
+- Arabic localization.
+
+Content research may take place throughout the existing section enhancement phases.
+
+Detailed competitor-inspired visual enhancements will be evaluated after the initial improvements are complete.
+
+### 6.2 Primary Design Reference
+
+**Helix**
+
+https://www.helixlb.com/
+
+Helix will be the primary external visual design reference.
+
+Areas to investigate:
+
+- Section composition.
+- Visual hierarchy.
+- Typography and spacing.
+- Animations and transitions.
+- Interactive components.
+- Content presentation.
+- Responsive behavior.
+- Overall user experience.
+
+Selected design principles may be adapted to BHA Tech's visual identity.
+
+Direct copying of branding, proprietary assets or distinctive website implementations is not permitted.
+
+### 6.3 Secondary Content Reference
+
+**Incoding**
+
+https://incoding.dev/
+
+Incoding may be used as a secondary reference for:
+
+- Customer-oriented software service content.
+- Content organization.
+- Lebanese market communication.
+- Arabic copywriting during localization.
+
+### 6.4 Research Documentation
+
+Relevant findings must be recorded within this milestone or the corresponding implementation phase.
+
+Research records should identify:
+
+- Source.
+- Relevant observation.
+- Potential application.
+- Expected benefit.
+- Limitations.
+- Approval status.
+
+Research findings do not automatically authorize implementation.
+
+## 7. Development Workflow and Approval Process
+
+### 7.1 Incremental Development
+
+Work on one meaningful enhancement at a time.
+
+Each enhancement must follow this workflow:
+
+1. Inspect the existing implementation.
+2. Identify requirements and limitations.
+3. Conduct relevant research.
+4. Propose content or design improvements.
+5. Discuss alternatives and trade-offs.
+6. Obtain approval.
+7. Implement the approved changes.
+8. Test the implementation.
+9. Review the result on localhost.
+10. Record progress and verification results.
+
+Do not expand the implementation scope without discussion.
+
+### 7.2 HTML Design Prototypes
+
+Meaningful visual enhancements must be demonstrated using working HTML prototypes before implementation.
+
+Prototypes may include HTML, CSS and JavaScript to demonstrate:
+
+- Layout.
+- Typography.
+- Content hierarchy.
+- Responsive behavior.
+- Hover and touch interactions.
+- Animations and transitions.
+- Dark and light themes.
+
+Static images alone are not sufficient substitutes for interactive design prototypes.
+
+Prototypes must remain separate from the application implementation until approved.
+
+Prototype code is exploratory and does not automatically become production code.
+
+### 7.3 Content Approval
+
+Substantial content changes must be:
+
+- Researched.
+- Drafted.
+- Reviewed for factual accuracy.
+- Discussed and refined.
+- Approved before final integration.
+
+Company-specific claims must be verified.
+
+### 7.4 Implementation Principles
+
+- Preserve approved behavior and design decisions.
+- Follow existing repository conventions.
+- Prefer simple and maintainable solutions.
+- Reuse existing components and dependencies where appropriate.
+- Avoid unnecessary abstractions.
+- Keep public website changes isolated from the internal portal.
+- Verify changes before declaring completion.
+
+### 7.5 Change Management
+
+New requirements or significant changes must be recorded in this milestone.
+
+Previously approved decisions may be revised when new evidence or requirements justify the change.
+
+Superseded decisions must not remain active requirements.
+
+## 8. Implementation Phases
+
+### Phase 1.0 — Repository and Engineering Preparation
+
+**Status:** Completed (2026-12-20)
+
+#### Objective
+
+Establish the approved developer-branch workflow, preserve existing local work, align agent instructions and documentation, and verify that the development environment is ready before Phase 1.
+
+#### Approved branch and review workflow
+
+```text
+main (production)
+  └── dev (Bourhan's global integration branch; no direct implementation)
+       └── abdallah-dev (personal integration branch)
+            ├── chore/phase-1-0-repository-preparation (this task)
+            └── future task branches (created from abdallah-dev)
+```
+
+Work happens on task branches. Following authorized local integration, Bourhan reviews `abdallah-dev`, requests corrections or approves its merge into `dev`. There is no mandatory pull request workflow. Commit, push, merge, deployment, release and branch deletion require separate explicit authorization; creation of a task branch alone grants none.
+
+#### Preparation tasks
+
+- [x] Inspect current repository rules, Markab's relevant reusable principles, and BHA Tech's documented conventions.
+- [x] Verify local `dev` matches the existing `origin/dev` reference at the time of inspection.
+- [x] Create `abdallah-dev` from `dev` without modifying shared `dev`.
+- [x] Create and switch to the Phase 1.0 task branch from `abdallah-dev`.
+- [x] Preserve existing uncommitted Vite configuration and documentation changes.
+- [x] Verify relocated database documentation matches the original tracked content.
+- [x] Create root `AGENTS.md` with BHA-specific rules and approval boundaries.
+- [x] Align existing Cursor repository rules without duplicating technical guidance.
+- [x] Standardize the milestone directory to `docs/development-milestones/`.
+- [x] Correct database documentation links and add milestone/rules references in `README.md`.
+- [x] Confirm package scripts, Node/npm prerequisites, local preview and test tooling.
+- [x] Run applicable non-destructive automated verification and inspect the final diff.
+- [x] Record results, limitations and outstanding Git authorization steps.
+
+#### Acceptance criteria
+
+- Shared `dev` and personal `abdallah-dev` retain the verified base commit, with no unapproved commits, pushes or merges.
+- The preparation task branch contains all prior local changes and the approved documentation/rule updates.
+- The milestone and agent instructions consistently enforce the no-direct-`dev`, no-PR branch workflow.
+- Existing Cursor conventions and relevant skills remain usable; relocated documentation links resolve.
+- Verification commands, results and limitations are recorded.
+- No landing-page design or finance-portal implementation has started in this phase.
+
+#### Verification record — 2026-12-20
+
+- **Git:** Verified local `dev` and the existing `origin/dev` reference at `4a1ab6c`. Created `abdallah-dev` and `chore/phase-1-0-repository-preparation` locally at that same base; pre-existing uncommitted changes remained present on the task branch. No remote fetch was required for this local comparison.
+- **Document preservation:** Both files relocated from `doc/db/` to `docs/db/` match their original tracked versions by SHA-256. The previously modified Vite Tunnel configuration was not edited.
+- **Rules/docs:** Created root `AGENTS.md`, aligned `.cursor/rules/repository.mdc`, corrected `README.md` documentation paths, and standardized the milestone directory.
+- **Tooling:** Node.js v24.22.3, npm v11.19.1; localhost `http://127.0.0.1:5173/` responded HTTP 200; the existing `cloudflared` tunnel process was observed. Chrome was available for Playwright; Microsoft Edge was not found.
+- **Validation:** `npm run lint` passed; `npm test` passed (2 tests); `BROWSER_CHANNEL=chrome npm run test:browser` passed (27 tests).
+- **Environment repair:** Initial `npm run typecheck` and `npm run build` failed due to absent/out-of-date generated Prisma Client types. `npm run db:generate` regenerated local dependency artifacts without database migration. Repeated `npm run typecheck` and `npm run build` both passed.
+- **Known limitations:** `git diff --check` reports pre-existing trailing whitespace in the user-modified `bha-app/vite.config.ts` (not touched in this phase). The public Quick Tunnel is still active, and Vite's existing `/api` proxy requires exposure review before sharing the tunnel URL externally. No live remote Git branch, public URL reachability, physical-device UX or production deployment was verified.
+- **Authorization:** No staging, commit, push, PR, merge, branch deletion, production change or deployment performed. The work remains uncommitted on the task branch; integrating it into `abdallah-dev` requires separate explicit authorization.
+
+**Result:** Preparation completed locally, with the documented pre-existing whitespace issue and public preview caveat. Phase 1 website investigation remains pending.
+
+---
+
+### Phase 1 — Baseline and Structural Improvements
+
+**Status:** Pending
+
+#### Objective
+
+Establish a reliable baseline and implement the agreed homepage structure.
+
+#### Tasks
+
+- [ ] Inspect the current public website implementation.
+- [ ] Verify the local working branch and repository status.
+- [ ] Review existing marketing components, styles and assets.
+- [ ] Establish desktop, tablet and mobile baseline observations.
+- [ ] Review existing dark and light themes.
+- [ ] Establish initial accessibility and performance observations.
+- [ ] Move About Us before Contact Us.
+- [ ] Update the navigation order.
+- [ ] Add How We Work to the navigation.
+- [ ] Verify section anchors and active-section behavior.
+- [ ] Verify that structural changes do not introduce regressions.
+
+#### Acceptance Criteria
+
+- Homepage sections follow the agreed order.
+- Navigation reflects the new structure.
+- Section links and scrolling behavior work correctly.
+- Existing functionality remains intact.
+- Baseline observations are documented.
+
+---
+
+### Phase 2 — Existing Section Design and Content Enhancement
+
+**Status:** Pending
+
+#### Objective
+
+Enhance the existing website sections without introducing unnecessary additional sections.
+
+Each subsection must follow the research, prototype, approval, implementation and verification workflow where applicable.
+
+#### Phase 2.1 — Navigation and Hero
+
+- [ ] Review navigation behavior and responsive presentation.
+- [ ] Research and review hero positioning and content.
+- [ ] Evaluate existing hero artwork interactions.
+- [ ] Review introductory animation and loading behavior.
+- [ ] Prepare HTML prototypes for meaningful visual changes.
+- [ ] Implement approved improvements.
+- [ ] Verify responsiveness, accessibility and performance.
+
+#### Phase 2.2 — Our Products
+
+- [ ] Review existing product cards and gallery behavior.
+- [ ] Improve typography, spacing and hierarchy.
+- [ ] Clarify Shiftline and Parcelway as illustrative examples.
+- [ ] Research and enrich Shabakat content.
+- [ ] Evaluate additional product presentation opportunities.
+- [ ] Prepare and review relevant HTML prototypes.
+- [ ] Implement approved enhancements.
+- [ ] Verify gallery interactions and responsive behavior.
+
+#### Phase 2.3 — Services
+
+- [ ] Research customer needs for each existing service.
+- [ ] Draft customer-oriented service descriptions.
+- [ ] Review existing accordion and illustration behavior.
+- [ ] Evaluate content presentation improvements.
+- [ ] Prepare HTML prototypes for proposed visual changes.
+- [ ] Approve service content and design decisions.
+- [ ] Implement approved enhancements.
+- [ ] Verify interactions and responsiveness.
+
+#### Phase 2.4 — How We Work
+
+- [ ] Research and enrich the four process stages.
+- [ ] Review animation timing and content visibility.
+- [ ] Evaluate responsive timeline behavior.
+- [ ] Prepare HTML prototypes if visual changes are proposed.
+- [ ] Implement approved enhancements.
+- [ ] Verify navigation and section behavior.
+
+#### Phase 2.5 — About Us and Team
+
+- [ ] Research company positioning and relevant content.
+- [ ] Confirm company-specific information.
+- [ ] Draft and review About Us content.
+- [ ] Design the unified interactive team portrait presentation.
+- [ ] Create an interactive HTML prototype.
+- [ ] Review hover, touch and keyboard behavior.
+- [ ] Approve the final presentation.
+- [ ] Implement the approved content and design.
+- [ ] Verify responsiveness, accessibility and animation performance.
+
+#### Phase 2.6 — Contact Us
+
+- [ ] Confirm available official contact information.
+- [ ] Evaluate useful communication channels.
+- [ ] Review the existing inquiry form and submission behavior.
+- [ ] Design the direct-contact and inquiry-form layout.
+- [ ] Review required-field indicators and validation feedback.
+- [ ] Create and approve an interactive HTML prototype.
+- [ ] Implement approved contact enhancements.
+- [ ] Verify contact links, form behavior and responsiveness.
+
+#### Phase 2.7 — Footer
+
+- [ ] Review existing footer content and design.
+- [ ] Update navigation links.
+- [ ] Add approved contact and social information.
+- [ ] Verify legal page links.
+- [ ] Implement approved visual improvements.
+- [ ] Verify responsiveness and theme consistency.
+
+#### Acceptance Criteria
+
+- Existing sections contain approved, enriched content.
+- Approved visual enhancements are implemented.
+- The website retains a consistent visual identity.
+- Product classifications are accurate.
+- Team presentation supports desktop and mobile interactions.
+- Direct contact information is available where confirmed.
+- Existing functionality is preserved.
+- Each enhanced section has been individually verified.
+
+---
+
+### Phase 3 — Privacy Policy and Terms of Service
+
+**Status:** Pending
+
+#### Objective
+
+Complete the existing legal pages with researched and appropriate content.
+
+#### Tasks
+
+- [ ] Inspect existing legal pages.
+- [ ] Research relevant general website provisions.
+- [ ] Inspect actual website data collection and processing behavior.
+- [ ] Identify company-specific information requiring confirmation.
+- [ ] Draft Privacy Policy content.
+- [ ] Draft Terms of Service content.
+- [ ] Review factual and legal assumptions.
+- [ ] Obtain company approval for company-specific provisions.
+- [ ] Integrate approved content.
+- [ ] Verify layout, accessibility and navigation.
+- [ ] Record any outstanding legal review requirements.
+
+#### Acceptance Criteria
+
+- Both pages contain complete draft content appropriate to the verified website behavior.
+- Unverified legal or company-specific claims are not presented as facts.
+- Both pages are accessible and responsive.
+- Outstanding legal approval requirements are documented.
+
+---
+
+### Phase 4 — Competitor Research and Design Enhancement
+
+**Status:** Pending
+
+#### Objective
+
+Evaluate further design improvements after enhancing the existing website sections.
+
+#### Tasks
+
+- [ ] Conduct a detailed visual inspection of Helix.
+- [ ] Investigate its section layouts and content presentation.
+- [ ] Investigate animations, transitions and interactions.
+- [ ] Evaluate responsive design patterns.
+- [ ] Review relevant secondary references.
+- [ ] Identify improvements suitable for BHA Tech.
+- [ ] Evaluate expected value, complexity and performance impact.
+- [ ] Create HTML prototypes for selected improvements.
+- [ ] Discuss and approve proposed changes.
+- [ ] Implement only approved enhancements.
+- [ ] Verify consistency with BHA Tech's identity.
+
+#### Acceptance Criteria
+
+- Relevant research findings are documented.
+- Selected enhancements provide identifiable value.
+- BHA Tech retains its independent visual identity.
+- No unnecessary animation or architectural complexity is introduced.
+- All implemented visual enhancements are approved and verified.
+
+---
+
+### Phase 5 — Additional Section Evaluation
+
+**Status:** Pending
+
+#### Objective
+
+Determine whether the enhanced website requires additional content or sections.
+
+#### Tasks
+
+- [ ] Review the enhanced website as a complete experience.
+- [ ] Identify remaining customer information gaps.
+- [ ] Evaluate potential additional sections.
+- [ ] Assess content duplication and implementation complexity.
+- [ ] Determine the expected value of each proposed section.
+- [ ] Research and draft content for selected additions.
+- [ ] Create HTML prototypes where appropriate.
+- [ ] Obtain approval for selected additions.
+- [ ] Implement and verify approved sections.
+- [ ] Update navigation and footer links where necessary.
+
+#### Acceptance Criteria
+
+- Every additional section has a justified purpose.
+- Unnecessary sections are excluded.
+- New content does not duplicate existing information.
+- Approved additions are consistent with the website's design and content strategy.
+
+This phase may conclude without implementing additional sections.
+
+---
+
+### Phase 6 — Responsiveness, Accessibility and Performance
+
+**Status:** Pending
+
+#### Objective
+
+Conduct comprehensive quality verification and resolve remaining public website issues.
+
+Quality checks must also take place throughout earlier implementation phases.
+
+#### Responsiveness
+
+- [ ] Verify mobile layouts.
+- [ ] Verify tablet layouts.
+- [ ] Verify desktop and wide-screen layouts.
+- [ ] Verify navigation and mobile menu behavior.
+- [ ] Verify typography, spacing and content wrapping.
+- [ ] Verify product gallery and team presentation.
+- [ ] Verify service disclosures and process layout.
+- [ ] Verify contact and legal page layouts.
+- [ ] Resolve unintended horizontal overflow.
+
+#### Accessibility
+
+- [ ] Verify keyboard navigation.
+- [ ] Verify visible focus indicators.
+- [ ] Review semantic HTML and heading hierarchy.
+- [ ] Verify interactive component accessibility.
+- [ ] Review text and interface contrast.
+- [ ] Verify reduced-motion behavior.
+- [ ] Verify form labels, validation and feedback.
+- [ ] Verify image alternative text.
+- [ ] Review accessibility in both themes.
+
+#### Performance
+
+- [ ] Measure initial loading performance.
+- [ ] Review JavaScript bundle impact.
+- [ ] Review image and artwork asset sizes.
+- [ ] Review Three.js loading behavior.
+- [ ] Review GSAP animation performance.
+- [ ] Verify offscreen and hidden-tab animation behavior.
+- [ ] Evaluate performance on lower-powered devices.
+- [ ] Investigate and resolve identified performance bottlenecks.
+- [ ] Compare results against the established baseline.
+
+#### SEO and Functional Verification
+
+- [ ] Review page titles and descriptions.
+- [ ] Review semantic content structure.
+- [ ] Verify public website links.
+- [ ] Verify inquiry form behavior.
+- [ ] Verify theme switching and persistence.
+- [ ] Verify direct section navigation.
+- [ ] Review browser console errors.
+- [ ] Run relevant automated checks.
+- [ ] Verify that unrelated application functionality remains intact.
+
+#### Acceptance Criteria
+
+- The public website is usable across representative screen sizes.
+- No known critical accessibility issues remain.
+- Animations do not prevent access to essential content.
+- Performance results are measured and documented.
+- Identified performance regressions are resolved or explicitly accepted.
+- Existing functional contracts are preserved.
+
+---
+
+### Phase 7 — Arabic Localization
+
+**Status:** Pending
+
+#### Objective
+
+Introduce a complete Arabic website experience after the primary enhancements are complete.
+
+#### Tasks
+
+- [ ] Inspect the final English content and component structure.
+- [ ] Evaluate localization implementation approaches.
+- [ ] Research Arabic software company copywriting.
+- [ ] Draft and review Arabic content.
+- [ ] Establish appropriate Arabic typography.
+- [ ] Implement approved localization architecture.
+- [ ] Implement right-to-left layout support.
+- [ ] Implement language switching.
+- [ ] Decide the default website language.
+- [ ] Localize navigation and all public website sections.
+- [ ] Localize contact form labels and feedback.
+- [ ] Localize legal pages with appropriate review.
+- [ ] Verify animations and interactions in both directions.
+- [ ] Verify responsiveness and accessibility in both languages.
+- [ ] Review language-specific SEO requirements.
+
+#### Acceptance Criteria
+
+- English and Arabic public website experiences are complete.
+- Arabic content is professionally adapted rather than mechanically translated.
+- Right-to-left layouts behave correctly.
+- Language switching works consistently.
+- Both languages preserve the approved visual identity and functionality.
+- The default language decision is documented.
+
+---
+
+### Phase 8 — Final Verification, Documentation and Approval
+
+**Status:** Pending
+
+#### Objective
+
+Complete final verification, consolidate design documentation and prepare the enhanced website for Bourhan's review.
+
+#### Tasks
+
+- [ ] Review all milestone requirements.
+- [ ] Verify completion of approved implementation phases.
+- [ ] Perform final functional regression testing.
+- [ ] Perform final responsive verification.
+- [ ] Perform final accessibility and performance verification.
+- [ ] Review English and Arabic content.
+- [ ] Review unresolved issues and accepted limitations.
+- [ ] Inspect the final implemented design architecture.
+- [ ] Create `docs/architecture/landing-page-design.md`.
+- [ ] Integrate all relevant information from the existing `DESIGN.md`.
+- [ ] Verify that existing technical artwork and interaction documentation is preserved.
+- [ ] Verify that the new design document reflects the implemented website.
+- [ ] Update documentation references.
+- [ ] Delete the original `DESIGN.md` after successful integration and verification.
+- [ ] Verify that `design/BHA-Studio.blend` remains unchanged.
+- [ ] Update relevant README documentation links.
+- [ ] Prepare the final milestone review.
+- [ ] Present the completed website to Bourhan.
+- [ ] Address approved review feedback.
+- [ ] Obtain final approval.
+
+#### Acceptance Criteria
+
+- All approved requirements are implemented and verified.
+- Outstanding issues and limitations are explicitly documented.
+- The permanent design architecture document accurately describes the completed website.
+- Relevant information from `DESIGN.md` is preserved.
+- The original Blender source remains unchanged.
+- Documentation references are valid.
+- Bourhan has reviewed the completed milestone.
+- No unauthorized push, merge or deployment has occurred.
+
+## 9. Acceptance Criteria
+
+The milestone is considered complete when:
+
+- The approved homepage structure is implemented.
+- Existing website sections contain enriched and approved content.
+- All meaningful design changes have received approval.
+- Product information accurately distinguishes actual products from illustrative examples.
+- The team presentation meets its approved design and interaction requirements.
+- Direct contact channels are presented appropriately.
+- Legal pages are completed to the approved extent, with any outstanding legal review requirements documented.
+- Additional sections are included only where justified and approved.
+- English and Arabic website experiences meet their approved requirements.
+- Responsive behavior is verified across representative devices.
+- Accessibility and performance have been evaluated and improved where necessary.
+- Existing application functionality is preserved.
+- Permanent design architecture documentation is complete.
+- Final review and approval have been obtained from Bourhan.
+
+Completion must be supported by verification evidence rather than implementation claims alone.
+
+## 10. Testing and Verification
+
+### 10.1 Automated Verification
+
+Use existing repository checks where relevant:
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm run test`
+- `npm run test:browser`
+- `npm run build`
+
+Run additional targeted checks when required by the implemented changes.
+
+Existing test commands and coverage must be inspected before relying on them.
+
+Add targeted regression tests for corrected behavior where appropriate.
+
+### 10.2 Manual Verification
+
+Manual verification must cover:
+
+- Navigation and section anchors.
+- Hero loading and artwork interactions.
+- Product gallery behavior.
+- Service disclosures.
+- Development process animations.
+- Team portrait interactions.
+- Direct contact links.
+- Inquiry form validation and feedback.
+- Legal page navigation.
+- Theme switching.
+- Language switching.
+- Responsive layouts.
+- Keyboard and touch interactions.
+- Reduced-motion behavior.
+
+### 10.3 Responsive Verification
+
+Test representative viewport widths, including:
+
+- 320px.
+- 375px.
+- 390px.
+- 768px.
+- 1024px.
+- 1440px.
+- Wider desktop displays where relevant.
+
+Viewport checks must be supplemented by intermediate-width testing and real-device verification where available.
+
+### 10.4 Performance Verification
+
+Performance improvements must be supported by measurements.
+
+Relevant indicators may include:
+
+- Largest Contentful Paint.
+- Interaction to Next Paint, where measurable.
+- Cumulative Layout Shift.
+- Total Blocking Time.
+- JavaScript bundle size.
+- Artwork and image asset sizes.
+- Animation runtime behavior.
+
+Establish a baseline before optimization and compare equivalent test conditions.
+
+Performance targets should be determined from applicable standards and actual baseline measurements rather than arbitrary scores.
+
+### 10.5 Verification Records
+
+For each completed phase, record:
+
+- Implemented changes.
+- Relevant files or components.
+- Automated checks performed.
+- Manual scenarios verified.
+- Results and evidence.
+- Known limitations.
+- Outstanding tasks.
+
+Failed, skipped or unavailable checks must be reported explicitly.
+
+## 11. Progress and Outstanding Tasks
+
+### 11.1 Phase Status
+
+| Phase | Description | Status |
+|---|---|---|
+| 1.0 | Repository and engineering preparation | Completed |
+| 1 | Baseline and structural improvements | Pending |
+| 2 | Existing section design and content enhancement | Pending |
+| 3 | Privacy Policy and Terms of Service | Pending |
+| 4 | Competitor research and design enhancement | Pending |
+| 5 | Additional section evaluation | Pending |
+| 6 | Responsiveness, accessibility and performance | Pending |
+| 7 | Arabic localization | Pending |
+| 8 | Final verification, documentation and approval | Pending |
+
+### 11.2 Status Definitions
+
+- **Pending:** Work has not started.
+- **In Progress:** Investigation, design or implementation is underway.
+- **Awaiting Approval:** A decision or design requires approval.
+- **Blocked:** Progress depends on an unresolved requirement or dependency.
+- **In Review:** Implementation is complete and undergoing verification.
+- **Completed:** Acceptance criteria are satisfied and verification is recorded.
+- **Deferred:** Work has been intentionally postponed.
+- **Not Applicable:** The task has been evaluated and is not required.
+
+### 11.3 Outstanding Decisions
+
+| Decision | Status |
+|---|---|
+| Final hero content | Pending |
+| Final Shabakat card presentation | Pending |
+| Additional Shabakat screenshots or demonstrations | Pending |
+| Enriched service descriptions | Pending |
+| Final development process content | Pending |
+| About Us content structure | Pending |
+| Unified team portrait design | Pending |
+| Official contact information | Pending confirmation |
+| Final contact channels | Pending |
+| Contact section layout | Pending |
+| Company-specific legal provisions | Pending confirmation |
+| Helix-inspired enhancements | Pending research |
+| Additional website sections | Deferred to Phase 5 |
+| Arabic localization approach | Deferred to Phase 7 |
+| Default website language | Deferred to Phase 7 |
+
+### 11.4 Known Dependencies and Limitations
+
+- Official contact information must be confirmed before publication.
+- Company-specific legal information must be confirmed.
+- Legal content requires appropriate review before publication.
+- Inquiry delivery is intentionally unavailable without a configured delivery endpoint. No email provider or backend contact implementation is included in this milestone.
+- Actual Shabakat screenshots and demonstrations depend on approved assets and verified product information.
+- Comprehensive responsive, accessibility and performance baselines remain to be established.
+- Detailed Helix visual research remains pending.
+
+### 11.5 Decision and Progress Log
+
+Maintain this section throughout development.
+
+Each meaningful entry should record:
+
+- Date.
+- Phase or section.
+- Decision or completed work.
+- Reason or supporting evidence.
+- Approval status.
+- Verification result.
+- Outstanding follow-up, if applicable.
+
+Initial milestone entry:
+
+- **Status:** Phase 1.0 completed on 2026-12-20; Phase 1 pending; no landing-page implementation started.
+- **Completed planning:** Initial website inspection, scope discussion, section ordering, enhancement requirements and documentation strategy.
+- **2026-12-20 — Phase 1.0:** Bourhan's revised workflow supersedes direct-`dev` work. Created local `abdallah-dev` and `chore/phase-1-0-repository-preparation` from the same verified base (commit `4a1ab6c`); preserved the Vite configuration change and uncommitted documentation relocation/milestone. Both relocated database files matched their tracked originals by SHA-256.
+- **2026-12-20 — Phase 1.0 completion:** Root `AGENTS.md` created, Cursor repository conventions aligned, milestone directory standardized and README references corrected. `npm run lint`, `npm run typecheck`, `npm test` (2/2), `npm run build` and Chrome Playwright suite (27/27) passed after local `npm run db:generate`. Existing trailing whitespace in the previously modified Vite config remains untouched. See Phase 1.0 verification record.
+- **2026-12-20 — Phase 1.0 rules correction and completion:** Evaluated all 16 Markab rule modules. Retained 12 applicable modules covering core behavior, development workflow, Git, coding standards, safety, testing, UI/UX, documentation, design decisions, TypeScript, workspaces, and project context. Excluded API contracts, authentication, backend, and database modules as outside assigned frontend and public website responsibilities. `AGENTS.md` routes frontend tasks, Cursor rules defer to that index, and README points to the rule modules. Git policy requires an isolated worktree for every implementation task unless the user explicitly authorizes otherwise. Verified internal Markdown links, coverage of all 16 Markab source modules, rule consistency, and whitespace with repository-local checks. Application validation was not rerun because this change is documentation-only. Phase 1 remains pending and has not started.
+- **Next action:** Final review and authorized Git integration into `abdallah-dev`, followed by Bourhan's review and any authorized integration into `dev` before Phase 1 begins.
+- **Authorization status:** No commit, push, pull request, merge or deployment authorized or performed.
+
+## 12. Final Review and Approval
+
+### 12.1 Permanent Documentation
+
+The following permanent design document will be created after the website enhancements are implemented and verified:
+
+`docs/architecture/landing-page-design.md`
+
+It will document:
+
+- Brand identity and design principles.
+- Visual identity and design tokens.
+- Typography.
+- Layout, spacing and responsive system.
+- Website information architecture.
+- Section design specifications.
+- Reusable UI components.
+- Artwork and asset management.
+- Animations and interactions.
+- Content principles.
+- Dark and light themes.
+- Accessibility.
+- Performance.
+- Localization and RTL support.
+- Design maintenance guidelines.
+
+The existing `DESIGN.md` must remain available throughout development.
+
+Its relevant content will be integrated into the permanent design architecture document. After verifying successful integration and updating references, the original `DESIGN.md` will be deleted.
+
+The original artwork source, `design/BHA-Studio.blend`, must remain unchanged.
+
+### 12.2 Final Review Deliverables
+
+The final review must include:
+
+- Summary of implemented enhancements.
+- Approved design and content decisions.
+- Responsive verification results.
+- Accessibility verification results.
+- Performance measurements.
+- Automated and manual testing results.
+- Known limitations.
+- Outstanding legal or operational requirements.
+- Final documentation references.
+- Any remaining recommendations.
+
+### 12.3 Approval
+
+| Review Item | Status |
+|---|---|
+| Requirements verification | Pending |
+| Design review | Pending |
+| Content review | Pending |
+| Functional verification | Pending |
+| Responsive verification | Pending |
+| Accessibility verification | Pending |
+| Performance verification | Pending |
+| Localization review | Pending |
+| Documentation review | Pending |
+| Bourhan's final approval | Pending |
+
+Bourhan reviews `abdallah-dev` and either requests further changes or approves its integration into shared `dev`. Pull requests are not required. Final milestone approval does not automatically authorize a commit, push, merge, production promotion or deployment; each protected operation requires the applicable explicit authorization.
