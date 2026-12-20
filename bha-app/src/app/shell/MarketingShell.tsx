@@ -9,10 +9,15 @@ import { SiteIntro } from "./components/SiteIntro";
 export function MarketingShell() {
   const siteRef = useRef<HTMLDivElement>(null);
   const { pathname, hash } = useLocation();
-  const [introActive, setIntroActive] = useState(
-    () =>
-      pathname === "/" && !hash && !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  const [introActive, setIntroActive] = useState(() => {
+    if (pathname !== "/" || hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return false;
+
+    const navigation = window.performance?.getEntriesByType?.("navigation")[0] as
+      | PerformanceNavigationTiming
+      | undefined;
+    return navigation?.type === "navigate";
+  });
   const finishIntro = useCallback(() => {
     const restoreFocus = document.activeElement?.closest(".site-intro");
     setIntroActive(false);

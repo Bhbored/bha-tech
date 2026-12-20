@@ -6,10 +6,10 @@
 |---|---|
 | Project | BHA Tech |
 | Milestone | 01 — Landing Page Enhancement |
-| Status | Phase 2.2 completed |
+| Status | Phase 2.2 and intro restoration completed. Phase 2.3 preparation |
 | Shared integration branch | `dev` (no direct implementation) |
 | Personal integration branch | `abdallah-dev` |
-| Current task branch | `feat/phase-2-products` |
+| Current task branch | `feat/phase-2-services` (preparation) |
 | Development environment | Localhost |
 | Primary scope | Public marketing website |
 | Initial language | English |
@@ -721,10 +721,20 @@ Each subsection must follow the research, prototype, approval, implementation an
 - **Approved description:** From everyday operations to ambitious digital products, we design and develop software around real business needs.
 - **CTA hierarchy:** Start a project → `#contact`, Explore our services → `#services`, Scroll to explore → `#products`. The desktop and mobile project CTAs match the hero. Desktop spacing tightens near the breakpoint so the longer label stays on one line. The logo, menu, theme switcher, section order and scroll behavior are preserved.
 - **Metadata:** BHA Tech — Software Development Company. Description: BHA Tech is a software development company in Lebanon. We turn business problems and ideas into custom software and digital products. Both initial HTML and the homepage route use the approved values.
-- **Intro:** Abdallah selected Option 3 — Seamless transition in `bha-intro-animation-v2.html`. The site uses its shared logo lockup in a scoped GSAP timeline. The centered logo holds for 312 ms, then moves into the navbar position by 1.3 s. The veil fades from 430 ms to 1.28 s. The counter and progress bar were removed. This supersedes the percentage-based description in DESIGN.md and the Phase 1 baseline, which describe the former behavior. A 3.2 s defensive timeout releases the page if the timeline stalls and is cleared on dismissal. Skip, Escape, reduced motion, direct hash bypass and focus restoration remain available. Resizing during the intro releases the page. The original layered art, motion, viewer and deferred Three.js loading remain in place.
+- **Historical Phase 2.1 intro (superseded by the restoration below):** Abdallah selected Option 3 — Seamless transition in `bha-intro-animation-v2.html`. The site uses its shared logo lockup in a scoped GSAP timeline. The centered logo holds for 312 ms, then moves into the navbar position by 1.3 s. The veil fades from 430 ms to 1.28 s. The counter and progress bar were removed. At the time, this superseded the percentage-based introduction. A 3.2 s defensive timeout releases the page if the timeline stalls and is cleared on dismissal. Skip, Escape, reduced motion, direct hash bypass and focus restoration remain available. Resizing during the intro releases the page. The original layered art, motion, viewer and deferred Three.js loading remain in place.
 - **Verification:** `npm run lint`, `npm run typecheck`, `npm test` (2 passed), and `VITE_API_BASE_URL= npm run build` passed. `PREVIEW_URL=http://127.0.0.1:5199 BROWSER_CHANNEL=chrome npm run test:browser` passed all 31 tests, including intro cleanup in both themes, CTA destinations, responsive layout and accessibility, and deferred viewer loading. The separate localhost server had inquiry delivery disabled.
 - **Visual evidence:** Production-preview screenshots and short WebM recordings are in `/tmp/bha-phase21-review/` for dark desktop (1440 px) and light mobile (390 px). In both recordings the moving lockup had the same width as the navbar lockup and landed within 1 CSS px of its center on the last sampled frame.
 - **Limitations:** Browser verification used headless Chrome. Physical devices, other browser engines, assistive technology and live inquiry delivery were not verified. Phase 2.2 verification is recorded below.
+
+##### Introduction restoration
+
+**Status:** Completed and visually accepted by Abdallah.
+
+- Bourhan requested the original introduction from `d5c5a58`. Restored `SiteIntro.tsx` and the intro-specific block of `shell.css` verbatim. The centered BHA mark, percentage and bar, overlay fade and staggered headline, copy, sculpture and navbar entrances use the original GSAP timeline, timing and easing. The percentage measures animation progress.
+- `MarketingShell.tsx` plays the intro only when mounted on a hashless homepage with motion enabled and a Navigation Timing entry of type `navigate`. Normal and hard reloads, history traversal, direct hashes and reduced motion bypass the overlay. An unavailable entry also bypasses it. New tabs can play the intro independently. Playback uses no storage.
+- The original Skip, Escape, 3.2-second fallback, focus restoration and GSAP cleanup remain in place. The approved copy, CTA destinations, metadata, navigation, theme, artwork and Products implementation remain intact.
+- Lint, typecheck, 2 unit tests, production build and the complete Chrome suite (40 tests) passed. Coverage includes the original counter and overlay, normal and cache-bypassing reloads, new tabs, direct hashes, section navigation, Skip and Escape, reduced motion, missing timing, a forced animation stall, focus restoration and the existing hero and Products checks.
+- Chrome recordings show the introduction and dismissal in both themes at 390 and 1440 px. Local evidence is in `/tmp/bha-intro-restoration-review/`. Physical devices and other browser engines were outside verification.
 
 #### Phase 2.2 — Our Products
 
@@ -1234,8 +1244,10 @@ Initial milestone entry:
 - **Phase 2.1 closure:** Lint, typecheck, 2 unit tests, build and 13 targeted Chrome intro and navigation tests passed after restoring the timeout. Abdallah authorized local integration into `abdallah-dev`.
 - **Phase 2.1 integration:** Local `abdallah-dev` fast-forwarded to `f2d9f78`. Verified there were no unique commits before deleting the local Phase 2.1 branch. Created `feat/phase-2-products` from that commit.
 - **Phase 2.2 closure:** Abdallah accepted the implementation and authorized local integration into `abdallah-dev`. Verify integration in Git history.
-- **Next action:** Restore the original introduction on a dedicated correction branch.
-- **Authorization status:** No commit, push, pull request, merge or deployment authorized or performed.
+- **Phase 2.2 integration:** Local `abdallah-dev` fast-forwarded to `f4bdaf0`. Verified a clean checkout and no unique commits before deleting local `feat/phase-2-products`. Created `fix/intro-animation-restoration` from the integrated commit.
+- **Intro closure:** Abdallah visually accepted the restored introduction and authorized local integration. The recorded 40-test Chrome run is the verification evidence. Confirm integration in Git history.
+- **Next action:** Review the Services baseline and discuss Phase 2.3 before approving implementation.
+- **Authorization status for intro closure:** Abdallah authorized the local commit, fast-forward into `abdallah-dev`, deletion of the merged local correction branch and creation of the Phase 2.3 branch. Pushes, remote branch changes, integration into shared `dev` or `main`, and deployment were outside this authorization.
 
 ## 12. Final Review and Approval
 
