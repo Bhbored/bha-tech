@@ -75,7 +75,22 @@ export const processSteps = [
 ] as const;
 
 export const team: readonly TeamMember[] = [
-  { name: "Bourhan", role: "Co-founder & developer", image: "/studio/b.webp" },
-  { name: "Abdallah", role: "Co-founder & developer", image: "/studio/a.webp" },
-  { name: "Anwar", role: "Co-founder & developer", image: "/studio/a.webp" },
+  {
+    name: "Bourhan",
+    role: "Co-founder & developer",
+    initialImage: "/studio/b.webp",
+    portrait: "/photos/bourhan.png",
+  },
+  {
+    name: "Abdallah",
+    role: "Co-founder & developer",
+    initialImage: "/studio/a.webp",
+    portrait: "/photos/abdallah.png",
+  },
+  {
+    name: "Anwar",
+    role: "Co-founder & developer",
+    initialImage: "/studio/a.webp",
+    portrait: "/photos/anwar.jpeg",
+  },
 ];

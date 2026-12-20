@@ -18,5 +18,6 @@ export type Service = {
 export type TeamMember = {
   name: string;
   role: string;
-  image: string;
+  initialImage: string;
+  portrait?: string;
 };
