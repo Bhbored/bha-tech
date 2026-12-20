@@ -35,7 +35,14 @@ export default defineConfig(({ mode }) => {
       environment: "node",
       include: ["tests/unit/**/*.test.ts"],
     },
-    server: { host: "127.0.0.1", strictPort: true, proxy: { "/api": backend } },
-    preview: { proxy: { "/api": backend } },
+server: {
+  host: "127.0.0.1",
+  strictPort: true,
+  allowedHosts: [
+    "transaction-belfast-notifications-cabinet.trycloudflare.com",
+  ],
+  proxy: { "/api": backend },
+},    
+preview: { proxy: { "/api": backend } },
   };
 });
