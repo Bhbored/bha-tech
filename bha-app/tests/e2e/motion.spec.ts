@@ -44,6 +44,22 @@ test("the product catalog distinguishes live products from concepts", async ({ p
     /Parcelway/,
   ]);
   await expect(section.getByText("Concept", { exact: false })).toHaveCount(2);
+  await expect(section.getByText("Live product", { exact: true })).toBeVisible();
+  await expect(section.getByRole("heading", {
+    name: "Electricity billing & customer management",
+  })).toBeVisible();
+  await expect(section.getByText(
+    "Manage subscribers, generate electricity bills, record payments, and track expenses in one platform built for local electricity providers and network operators.",
+    { exact: true },
+  )).toBeVisible();
+  await expect(section.locator(".product-detail:not([inert]) .product-features li")).toHaveText([
+    "Subscriber management",
+    "Electricity billing",
+    "Payments & invoices",
+    "Expense tracking",
+    "Pricing & billing plans",
+    "Dashboard & reports",
+  ]);
   await expect(section.locator("img, canvas")).toHaveCount(0);
   await expect(section.getByRole("link")).toHaveCount(1);
   await expect(section.getByRole("link", { name: "Explore Shabakat" })).toHaveAttribute(
@@ -105,3 +121,65 @@ test("a horizontal drag changes the product with reduced motion", async ({ page 
   await page.mouse.up();
   await expect(page.getByText("Team scheduling")).toBeVisible();
 });
+
+for (const theme of ["light", "dark"] as const) {
+  for (const width of [390, 1440]) {
+    test(`Shabakat CTA aligns without interaction and after product selection at ${width}px in ${theme} mode`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.addInitScript((value) => localStorage.setItem("bha-theme", value), theme);
+      const products = page.locator("#products");
+      const gallery = page.getByRole("region", { name: "Product gallery" });
+      const card = gallery.locator(".product-detail:not([inert])");
+      const cta = card.getByRole("link", { name: "Explore Shabakat" });
+      const current = gallery.locator("[aria-current=true]");
+
+      async function expectAligned() {
+        await expect(cta).toBeVisible();
+        await expect.poll(() => card.evaluate((detail) => {
+          const button = detail.querySelector("a")!;
+          const icon = detail.querySelector<SVGSVGElement>(".product-features li svg")!;
+          const path = icon.querySelector("path")!;
+          const stroke = parseFloat(getComputedStyle(path).strokeWidth);
+          const checkLeft = new DOMPoint(path.getBBox().x - stroke / 2, 0)
+            .matrixTransform(icon.getScreenCTM()!).x;
+          const contentLeft = detail.querySelector("h4")!.getBoundingClientRect().left;
+          const buttonLeft = button.getBoundingClientRect().left;
+          return Math.max(Math.abs(buttonLeft - checkLeft), Math.abs(buttonLeft - contentLeft));
+        })).toBeLessThan(0.5);
+        await expect(cta).not.toHaveAttribute("style", /transform/);
+      }
+
+      async function scrollAfterIntro() {
+        await expect(page.locator(".site-content")).not.toHaveAttribute("inert");
+        await products.evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
+        await expectAligned();
+      }
+
+      await page.goto("/");
+      await page.reload();
+      await scrollAfterIntro();
+
+      const cdp = await page.context().newCDPSession(page);
+      await Promise.all([
+        page.waitForEvent("domcontentloaded"),
+        cdp.send("Page.reload", { ignoreCache: true }),
+      ]);
+      await cdp.detach();
+      await scrollAfterIntro();
+
+      await page.goto("/#products");
+      await expectAligned();
+      await gallery.scrollIntoViewIfNeeded();
+      await expect(current).toHaveAttribute("title", "Shiftline", { timeout: 12000 });
+
+      await gallery.getByRole("button", { name: "Parcelway" }).click();
+      await expect(current).toHaveAttribute("title", "Parcelway");
+      await gallery.getByRole("button", { name: "Shabakat" }).click();
+      await expect(current).toHaveAttribute("title", "Shabakat");
+      await expectAligned();
+    });
+  }
+}

@@ -102,7 +102,7 @@ export function ProductDeck({ products }: { products: readonly Product[] }) {
                 </button>
               </h3>
               <span className="product-status mono-label">
-                {product.status === "available" ? "Available" : "Concept"}
+                {product.status === "available" ? "Live product" : "Concept"}
               </span>
             </div>
           ))}
@@ -171,20 +171,24 @@ export function ProductDeck({ products }: { products: readonly Product[] }) {
             <ul className="product-features">
               {product.features.map((feature) => (
                 <li key={feature}>
-                  <Check aria-hidden="true" size={16} />
+                  {/* The check stroke starts at x=3, including its rounded cap. */}
+                  <Check aria-hidden="true" size={16} viewBox="3 0 24 24" />
                   {feature}
                 </li>
               ))}
             </ul>
             {product.status === "available" && product.websiteUrl && (
-              <a
-                className="button-primary"
-                href={product.websiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Explore {product.name} <ArrowUpRight size={19} aria-hidden="true" />
-              </a>
+              // The entrance animates the wrapper so the link owns its hover transform.
+              <div>
+                <a
+                  className="button-primary"
+                  href={product.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Explore {product.name} <ArrowUpRight size={19} aria-hidden="true" />
+                </a>
+              </div>
             )}
           </article>
         ))}

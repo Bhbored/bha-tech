@@ -6,10 +6,10 @@
 |---|---|
 | Project | BHA Tech |
 | Milestone | 01 — Landing Page Enhancement |
-| Status | Phase 2.1 completed; Phase 2.2 follows |
+| Status | Phase 2.2 completed |
 | Shared integration branch | `dev` (no direct implementation) |
 | Personal integration branch | `abdallah-dev` |
-| Current task branch | `feat/phase-2-navigation-and-hero` |
+| Current task branch | `feat/phase-2-products` |
 | Development environment | Localhost |
 | Primary scope | Public marketing website |
 | Initial language | English |
@@ -724,18 +724,18 @@ Each subsection must follow the research, prototype, approval, implementation an
 - **Intro:** Abdallah selected Option 3 — Seamless transition in `bha-intro-animation-v2.html`. The site uses its shared logo lockup in a scoped GSAP timeline. The centered logo holds for 312 ms, then moves into the navbar position by 1.3 s. The veil fades from 430 ms to 1.28 s. The counter and progress bar were removed. This supersedes the percentage-based description in DESIGN.md and the Phase 1 baseline, which describe the former behavior. A 3.2 s defensive timeout releases the page if the timeline stalls and is cleared on dismissal. Skip, Escape, reduced motion, direct hash bypass and focus restoration remain available. Resizing during the intro releases the page. The original layered art, motion, viewer and deferred Three.js loading remain in place.
 - **Verification:** `npm run lint`, `npm run typecheck`, `npm test` (2 passed), and `VITE_API_BASE_URL= npm run build` passed. `PREVIEW_URL=http://127.0.0.1:5199 BROWSER_CHANNEL=chrome npm run test:browser` passed all 31 tests, including intro cleanup in both themes, CTA destinations, responsive layout and accessibility, and deferred viewer loading. The separate localhost server had inquiry delivery disabled.
 - **Visual evidence:** Production-preview screenshots and short WebM recordings are in `/tmp/bha-phase21-review/` for dark desktop (1440 px) and light mobile (390 px). In both recordings the moving lockup had the same width as the navbar lockup and landed within 1 CSS px of its center on the last sampled frame.
-- **Limitations:** Browser verification used headless Chrome. Physical devices, other browser engines, assistive technology and live inquiry delivery were not verified. Phase 2.2 remains pending.
+- **Limitations:** Browser verification used headless Chrome. Physical devices, other browser engines, assistive technology and live inquiry delivery were not verified. Phase 2.2 verification is recorded below.
 
 #### Phase 2.2 — Our Products
 
-- [ ] Review existing product cards and gallery behavior.
-- [ ] Improve typography, spacing and hierarchy.
-- [ ] Clarify Shiftline and Parcelway as illustrative examples.
-- [ ] Research and enrich Shabakat content.
-- [ ] Evaluate additional product presentation opportunities.
-- [ ] Prepare and review relevant HTML prototypes.
-- [ ] Implement approved enhancements.
-- [ ] Verify gallery interactions and responsive behavior.
+**Status:** Completed. Abdallah accepted the Products changes and final CTA alignment correction.
+
+- Shabakat now shows **Live product**, the approved electricity billing and customer management heading and description, and six approved features. Explore Shabakat keeps its destination at `https://shabakatlb.com`.
+- All three cards use a slightly larger identifier and orange accent, 16 px checklist text with 24 px line height, checks aligned to the first line, and larger status labels. Shiftline and Parcelway retain their existing concept status and copy. Selection panel, detail card, gallery motion, autoplay, swipe, controls and keyboard behavior use the existing implementation.
+- Lint, typecheck, 2 unit tests and the production build passed. The complete Chrome suite passed **31 tests** on a separate loopback server with inquiry delivery disabled. The catalog regression checks the approved Shabakat content, CTA destination and concept cards. Existing tests cover gallery controls, autoplay, swiping, keyboard input, reduced motion and wider landing-page behavior.
+- **CTA alignment correction:** The GSAP entrance and the button CSS transition both affected the link transform, leaving up to 22 px of horizontal offset after the card settled. Animate a wrapper and leave the link responsible for its hover transform. Lint, typecheck and the full Chrome suite passed after the fix (35 tests). The new matrix checks normal and cache-bypassing refresh, direct Products links, autoplay and manual selection in both themes at 390 and 1440 px.
+- Checked all three cards at 320, 390, 899, 900, 1024 and 1440 px in light and dark themes on the existing localhost server. Text fit, check icons aligned and the document had no horizontal overflow. Desktop and mobile screenshots from both themes are in `/tmp/bha-phase22-review/`.
+- Browser checks used headless Chrome and simulated viewports. The external CTA destination was checked from the rendered link. Physical devices, other browser engines and live inquiry delivery were outside verification. Product imagery, demonstrations, pages and Phase 2.3 remain outside this change.
 
 #### Phase 2.3 — Services
 
@@ -1157,7 +1157,7 @@ Failed, skipped or unavailable checks must be reported explicitly.
 |---|---|---|
 | 1.0 | Repository and engineering preparation | Completed |
 | 1 | Baseline and structural improvements | Completed |
-| 2 | Existing section design and content enhancement | In Progress (2.1 completed) |
+| 2 | Existing section design and content enhancement | In Progress (2.2 completed) |
 | 3 | Privacy Policy and Terms of Service | Pending |
 | 4 | Competitor research and design enhancement | Pending |
 | 5 | Additional section evaluation | Pending |
@@ -1232,7 +1232,9 @@ Initial milestone entry:
 - **Phase 1 closure:** Abdallah accepted the implementation and verification and authorized local integration into `abdallah-dev`. Confirm integration in Git history.
 - **Phase 2.1:** Abdallah approved the navigation and hero copy, CTA hierarchy, metadata and Option 3 Seamless intro. Implemented and verified on `feat/phase-2-navigation-and-hero`.
 - **Phase 2.1 closure:** Lint, typecheck, 2 unit tests, build and 13 targeted Chrome intro and navigation tests passed after restoring the timeout. Abdallah authorized local integration into `abdallah-dev`.
-- **Next action:** Implement Phase 2.2 on `feat/phase-2-products` after local integration.
+- **Phase 2.1 integration:** Local `abdallah-dev` fast-forwarded to `f2d9f78`. Verified there were no unique commits before deleting the local Phase 2.1 branch. Created `feat/phase-2-products` from that commit.
+- **Phase 2.2 closure:** Abdallah accepted the implementation and authorized local integration into `abdallah-dev`. Verify integration in Git history.
+- **Next action:** Restore the original introduction on a dedicated correction branch.
 - **Authorization status:** No commit, push, pull request, merge or deployment authorized or performed.
 
 ## 12. Final Review and Approval
