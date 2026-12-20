@@ -70,6 +70,11 @@ export function ServicesSection() {
             What we <br />
             build<span>.</span>
           </h2>
+          <p className="services-intro section-description">
+            From customer-facing websites to complex business systems, we design and develop
+            software that solves real problems, improves operations and supports your next stage
+            of growth.
+          </p>
           <svg className="services-graphic" viewBox="0 0 310 310" fill="none" aria-hidden="true">
             <g className="services-coil" transform="translate(155 155)">
               {contours}
@@ -78,7 +83,7 @@ export function ServicesSection() {
         </div>
         <div className="services-list">
           {services.map((service, index) => (
-            <details key={service.id} className="service-item" name="services">
+            <details key={service.id} className="service-item" name="services" open={index === 0}>
               <summary>
                 <span className="mono-label">0{index + 1}</span>
                 <h3>{service.title}</h3>
@@ -89,7 +94,7 @@ export function ServicesSection() {
               <div className="service-description">
                 <p>{service.description}</p>
                 <Link to="/#contact" state={{ inquiry: service.inquiry }} className="text-link">
-                  Discuss this service <ArrowUpRight size={16} aria-hidden="true" />
+                  Discuss your project <ArrowUpRight size={16} aria-hidden="true" />
                 </Link>
               </div>
             </details>

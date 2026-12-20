@@ -2,12 +2,15 @@ import { expect, test } from "@playwright/test";
 
 test("keyboard users can open a service and carry it through to an inquiry", async ({ page }) => {
   await page.goto("/#home");
-  const summary = page.locator("summary").filter({ hasText: "Websites and customer portals" });
+  const summary = page.locator("summary").filter({ hasText: "Websites & Customer Portals" });
   await summary.focus();
   await expect(summary).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(summary.locator("..")).not.toHaveAttribute("open");
+  await page.keyboard.press("Space");
+  await expect(summary.locator("..")).toHaveAttribute("open", "");
   await page.keyboard.press("Tab");
-  const link = page.getByRole("link", { name: "Discuss this service" });
+  const link = page.getByRole("link", { name: "Discuss your project" });
   await expect(link).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#contact$/);
@@ -18,23 +21,23 @@ test("services lead to the contact form", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const services = [
-    { label: "Websites and customer portals", value: "Web Application" },
-    { label: "Business software", value: "Custom Business System" },
-    { label: "SaaS products", value: "SaaS Development" },
-    { label: "Mobile apps", value: "Mobile Application" },
-    { label: "APIs and integrations", value: "API and System Integration" },
-    { label: "AI and automation", value: "AI Integration" },
-    { label: "Ongoing software care", value: "Maintenance and Support" },
+    { label: "Websites & Customer Portals", value: "Web Application" },
+    { label: "Custom Business Software", value: "Custom Business System" },
+    { label: "SaaS Product Development", value: "SaaS Development" },
+    { label: "Mobile App Development", value: "Mobile Application" },
+    { label: "APIs & System Integrations", value: "API and System Integration" },
+    { label: "AI & Workflow Automation", value: "AI Integration" },
+    { label: "Software Maintenance & Support", value: "Maintenance and Support" },
   ];
   await expect(page.locator("#services summary h3")).toHaveText(
     services.map(({ label }) => label),
   );
   for (const { label, value } of services) {
     const summary = page.locator("#services summary").filter({ hasText: label });
-    await summary.click();
     const disclosure = summary.locator("..");
+    if (await disclosure.getAttribute("open") === null) await summary.click();
     await expect(disclosure).toHaveAttribute("open", "");
-    await disclosure.getByRole("link", { name: "Discuss this service" }).click();
+    await disclosure.getByRole("link", { name: "Discuss your project" }).click();
     await expect(page.getByLabel("Service interested in")).toHaveValue(value);
   }
   await expect(page).toHaveURL(/#contact$/);

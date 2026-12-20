@@ -6,10 +6,10 @@
 |---|---|
 | Project | BHA Tech |
 | Milestone | 01 — Landing Page Enhancement |
-| Status | Phase 2.2 and intro restoration completed. Phase 2.3 preparation |
+| Status | Phase 2.3 completed; Phase 2.4 preparation |
 | Shared integration branch | `dev` (no direct implementation) |
 | Personal integration branch | `abdallah-dev` |
-| Current task branch | `feat/phase-2-services` (preparation) |
+| Current task branch | `feat/phase-2-how-we-work` (preparation) |
 | Development environment | Localhost |
 | Primary scope | Public marketing website |
 | Initial language | English |
@@ -749,14 +749,14 @@ Each subsection must follow the research, prototype, approval, implementation an
 
 #### Phase 2.3 — Services
 
-- [ ] Research customer needs for each existing service.
-- [ ] Draft customer-oriented service descriptions.
-- [ ] Review existing accordion and illustration behavior.
-- [ ] Evaluate content presentation improvements.
-- [ ] Prepare HTML prototypes for proposed visual changes.
-- [ ] Approve service content and design decisions.
-- [ ] Implement approved enhancements.
-- [ ] Verify interactions and responsiveness.
+**Status:** Completed. Abdallah accepted the visual implementation and functionality.
+
+- Abdallah approved the original “What we build.” heading, the supporting description, and all seven revised titles and descriptions. The approved copy is in `marketing.ts`. Service identifiers and inquiry values are unchanged. The contact form uses the new labels with the existing values.
+- The CTA is now **Discuss your project**, with 16 px text and the existing 44 px minimum interaction height. The desktop sticky heading and coil, mobile layout, row numbering, separators, fonts, colors and GSAP entrances remain in place.
+- Reproduced the original collapse at zero height with its native content visibility already hidden on the first frame. A double-click also selected text in a trigger. The corrected shared CSS transitions height and defers content hiding until the collapse completes. Pointer opening retains 320 ms with the existing ease curve. Pointer closing uses 400 ms with the same curve to provide a smoother exit while the description and CTA are progressively clipped. Keyboard focus and reduced motion bypass the animated height change. Selection is disabled on summaries only.
+- The first service starts expanded. Native named disclosures keep at most one open, allow the current service to close, and handle interrupted transitions without component state or timers.
+- Lint, typecheck, two unit tests, production build and the complete local Chrome suite (43 tests) passed. Regression tests cover all approved copy, keyboard interaction, default opening, exclusive disclosure, collapse frames, rapid changes, text selection and all seven contact mappings.
+- Chrome visual checks at 390, 768 and 1440 px in both themes showed readable wrapping and no horizontal overflow. Screenshots and desktop/mobile interaction recordings are under `/tmp/bha-phase23-review/`. Other browser engines, physical devices and assistive technology were outside this run. Phase 2.4 has not started.
 
 #### Phase 2.4 — How We Work
 
@@ -1167,7 +1167,7 @@ Failed, skipped or unavailable checks must be reported explicitly.
 |---|---|---|
 | 1.0 | Repository and engineering preparation | Completed |
 | 1 | Baseline and structural improvements | Completed |
-| 2 | Existing section design and content enhancement | In Progress (2.2 completed) |
+| 2 | Existing section design and content enhancement | In Progress (2.3 completed) |
 | 3 | Privacy Policy and Terms of Service | Pending |
 | 4 | Competitor research and design enhancement | Pending |
 | 5 | Additional section evaluation | Pending |
@@ -1246,7 +1246,9 @@ Initial milestone entry:
 - **Phase 2.2 closure:** Abdallah accepted the implementation and authorized local integration into `abdallah-dev`. Verify integration in Git history.
 - **Phase 2.2 integration:** Local `abdallah-dev` fast-forwarded to `f4bdaf0`. Verified a clean checkout and no unique commits before deleting local `feat/phase-2-products`. Created `fix/intro-animation-restoration` from the integrated commit.
 - **Intro closure:** Abdallah visually accepted the restored introduction and authorized local integration. The recorded 40-test Chrome run is the verification evidence. Confirm integration in Git history.
-- **Next action:** Review the Services baseline and discuss Phase 2.3 before approving implementation.
+- **Phase 2.3:** Abdallah approved the Services copy and interaction refinements. Implemented and verified on `feat/phase-2-services` from `6084848`.
+- **Phase 2.3 closure:** Abdallah accepted the visuals and functionality and authorized local integration into `abdallah-dev`. The 43 passing Chrome tests remain the verification evidence.
+- **Next action:** Review the How We Work baseline and discuss Phase 2.4 before implementation.
 - **Authorization status for intro closure:** Abdallah authorized the local commit, fast-forward into `abdallah-dev`, deletion of the merged local correction branch and creation of the Phase 2.3 branch. Pushes, remote branch changes, integration into shared `dev` or `main`, and deployment were outside this authorization.
 
 ## 12. Final Review and Approval

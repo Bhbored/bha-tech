@@ -3,51 +3,51 @@ import type { Service, TeamMember } from "../types/marketing";
 export const services: readonly Service[] = [
   {
     id: "web",
-    title: "Websites and customer portals",
+    title: "Websites & Customer Portals",
     description:
-      "Make it easier for customers to send an inquiry, book an appointment, or manage their account online.",
+      "Build a stronger digital presence with websites and customer portals that make it easier for people to discover your business, access your services, book appointments and manage their accounts online.",
     inquiry: "Web Application",
   },
   {
     id: "custom-systems",
-    title: "Business software",
+    title: "Custom Business Software",
     description:
-      "Track orders and stock, manage customer records, or see the numbers your team checks every day. We map how your team works before proposing a custom system.",
+      "Replace fragmented tools and manual processes with software built around how your business operates. Manage customers, inventory, orders and daily operations through a system tailored to your workflow.",
     inquiry: "Custom Business System",
   },
   {
     id: "saas",
-    title: "SaaS products",
+    title: "SaaS Product Development",
     description:
-      "Build a subscription product with customer onboarding, account management, billing, and permissions.",
+      "Turn your software idea into a subscription-based product. We develop SaaS platforms with customer onboarding, account management, billing and permissions, designed to evolve alongside your business.",
     inquiry: "SaaS Development",
   },
   {
     id: "mobile",
-    title: "Mobile apps",
+    title: "Mobile App Development",
     description:
-      "Let customers book from their phones or give field teams a way to record a visit and update the office on the spot.",
+      "Bring your services and operations closer to the people who use them. We build mobile applications that simplify customer interactions, support teams on the move and extend your business beyond the desktop.",
     inquiry: "Mobile Application",
   },
   {
     id: "integrations",
-    title: "APIs and integrations",
+    title: "APIs & System Integrations",
     description:
-      "Connect existing software to payment providers, accounting tools, and partner APIs so your team only has to enter each detail once.",
+      "Connect your software, payment providers, accounting tools and external platforms. Reduce duplicate work, keep information synchronized and make your systems work together.",
     inquiry: "API and System Integration",
   },
   {
     id: "ai",
-    title: "AI and automation",
+    title: "AI & Workflow Automation",
     description:
-      "Extract details from documents, draft reports, and route requests to the right person. Build in review steps where your team needs control.",
+      "Reduce repetitive work through intelligent automation. From document processing and report generation to automated workflows, we build solutions that save time while keeping your team in control.",
     inquiry: "AI Integration",
   },
   {
     id: "support",
-    title: "Ongoing software care",
+    title: "Software Maintenance & Support",
     description:
-      "Keep your software working as your business changes. We agree which fixes, updates, and improvements to handle after launch.",
+      "Keep your software reliable, secure and relevant beyond launch. We provide ongoing maintenance, bug fixes, updates and agreed improvements as your business and its requirements evolve.",
     inquiry: "Maintenance and Support",
   },
 ];

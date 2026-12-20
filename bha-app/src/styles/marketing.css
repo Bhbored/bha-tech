@@ -145,6 +145,10 @@
 .contact-section h2 {
   margin: 1.5rem 0 0 -0.045em;
 }
+.services-intro {
+  margin-top: 1.25rem;
+  max-width: 36ch;
+}
 .services-graphic {
   width: min(76%, 23rem);
   margin: 2rem 0 0 -3%;
@@ -166,6 +170,7 @@
   padding-block: clamp(1.4rem, 2.1cqi, 2.4rem);
   cursor: pointer;
   list-style: none;
+  user-select: none;
 }
 .service-item summary::-webkit-details-marker {
   display: none;
@@ -209,10 +214,11 @@
   interpolate-size: allow-keywords;
   block-size: 0;
   overflow: clip;
-  transition: block-size 0.32s;
+  transition: block-size 0.4s ease, content-visibility 0.4s allow-discrete;
 }
 .service-item[open]::details-content {
   block-size: auto;
+  transition-duration: 0.32s;
 }
 .service-item:has(:focus-visible)::details-content {
   transition-duration: 0s;
@@ -227,6 +233,7 @@
   line-height: 1.65;
 }
 .service-description .text-link {
+  font-size: 1rem;
   color: var(--color-accent);
   margin-top: 0.8rem;
 }
