@@ -77,7 +77,7 @@ test("process hash supports direct loads, legal links, history and keyboard cont
   await page.goto("/#process");
   await expect(page.locator("#process")).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Full name")).toBeFocused();
+  await expect(page.getByRole("button", { name: "Bourhan", exact: true })).toBeFocused();
 
   for (const path of ["/privacy", "/terms"]) {
     await page.goto(path);

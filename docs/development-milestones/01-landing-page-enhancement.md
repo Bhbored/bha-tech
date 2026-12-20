@@ -6,10 +6,10 @@
 |---|---|
 | Project | BHA Tech |
 | Milestone | 01 — Landing Page Enhancement |
-| Status | Phase 2.4 completed; Phase 2.5 preparation |
+| Status | Phase 2.5 completed; Phase 2.6 awaiting approval |
 | Shared integration branch | `dev` (no direct implementation) |
 | Personal integration branch | `abdallah-dev` |
-| Current task branch | `feat/phase-2-about` (preparation) |
+| Current task branch | `feat/phase-2-contact-footer` (preparation) |
 | Development environment | Localhost |
 | Primary scope | Public marketing website |
 | Initial language | English |
@@ -769,15 +769,35 @@ Each subsection must follow the research, prototype, approval, implementation an
 
 #### Phase 2.5 — About Us and Team
 
-- [ ] Research company positioning and relevant content.
-- [ ] Confirm company-specific information.
-- [ ] Draft and review About Us content.
-- [ ] Design the unified interactive team portrait presentation.
-- [ ] Create an interactive HTML prototype.
-- [ ] Review hover, touch and keyboard behavior.
-- [ ] Approve the final presentation.
-- [ ] Implement the approved content and design.
-- [ ] Verify responsiveness, accessibility and animation performance.
+**Design preparation:** Completed. Abdallah accepted the final standalone HTML prototype as a design reference.
+
+**Production implementation:** Completed. Abdallah accepted the final About section and refined carousel for integration. Abdallah’s final portrait remains an open asset item.
+
+**Final prototype:** `/home/ahdevworker03/Downloads/bha-about-design-concepts.html`
+
+**Approved decisions**
+
+- Use Concept A’s editorial composition as one unified About section, with the company introduction as the lead and Mission, Why BHA Tech, and Our Team as subordinate groups.
+- Preserve the exact approved customer-oriented copy in the prototype, the clear heading hierarchy, refined spacing, and subtle separators.
+- Use a rotating rectangular portrait carousel with perspective, a prominent active portrait, and two recessed secondary portraits. Preserve founder names and roles, and synchronize the active portrait with the member information.
+- Provide deliberate hover, touch, and keyboard controls, reduced-motion support, and dark and light themes. Keep operation user initiated.
+
+**Production requirements and refinements**
+
+- Refine the spacing and alignment for the actual site. Improve portrait proportions, secondary portrait visibility, rotation and transition quality, and composition across desktop, tablet, and mobile.
+- Improve accessibility and interaction behavior, including visible focus, keyboard navigation, touch targets, and motion preferences. Validate those behaviors in the production implementation.
+- Integrate with the existing BHA design tokens, typography, and component conventions. Use the prototype to guide the result while adapting it to the production layout.
+- **Pending asset:** Abdallah’s production portrait. The prototype uses a neutral placeholder. Preserve existing portraits until separately approved changes are available.
+- The standalone reference was checked in offline Chrome in both themes at 320, 390, 768, and 1440 px. Touch was simulated. These checks do not establish production verification.
+
+**Implementation**
+
+- The approved copy is rendered in one named About section. A shared editorial rail aligns the content groups on desktop. The rail stacks at narrower widths, and the customer benefits flow from two columns to one on mobile.
+- The founder carousel uses the original lazy-loaded portraits and the existing missing-photo fallback. CSS turns the three upright portraits around a shared vertical axis over 600 ms. A wider spread exposes more of the rear portraits than the prototype. The selected member, role and count update together. Pointer hover requires deliberate movement and a 240 ms dwell. Direct selection, arrows, keyboard and touch are available. Reduced motion disables the transition, and the carousel has no autoplay.
+- Verified desktop, tablet and mobile composition at 1440, 768 and 390 px in light and dark Chrome. Measured the active desktop portrait at about 318 px and the rear hit areas at 56 CSS px or wider in the sampled views. Frame sampling verified that portraits remained upright while rotating. Screenshots and an interaction recording are in `/tmp/bha-phase25-review/`.
+- Lint, typecheck, two unit tests, production build, and all 48 Chrome browser tests passed. The browser checks cover exact approved copy, direct About navigation, wraparound, member synchronization, hover, touch selection, keyboard, rapid turns, reduced motion, and responsive overflow. Tab from How We Work now reaches the founder controls before the contact form.
+- **Final carousel refinement:** Abdallah visually accepted the company introduction, Mission, Why BHA Tech, and editorial layout. The earlier straight-on rear portraits overlapped the foreground because their horizontal travel was limited by the circular radius and perspective. Widened the horizontal rotation path, counter-scaled portraits to preserve foreground dimensions, and added 11° of opposing rear yaw without tilting the portraits. Moved the caption closer and increased name prominence. The 600 ms transition and input behavior remain unchanged. At 390, 768, and 1440 px, both themes showed 59, 76–77, and 96–97 CSS px of exposed rear hit area respectively, without resting clipping or horizontal overflow. Frame sampling verified no roll during rotation. Lint, typecheck, 2 unit tests, build, and all 48 Chrome browser tests passed after refinement. Screenshots and recording are in `/tmp/bha-phase25-refinement/`.
+- Abdallah’s final portrait remains pending. Touch was simulated; physical devices, assistive technology and other browser engines were outside this run. Abdallah accepted the refined production design. The placeholder remains until the final portrait is supplied.
 
 #### Phase 2.6 — Contact Us
 
@@ -1167,7 +1187,7 @@ Failed, skipped or unavailable checks must be reported explicitly.
 |---|---|---|
 | 1.0 | Repository and engineering preparation | Completed |
 | 1 | Baseline and structural improvements | Completed |
-| 2 | Existing section design and content enhancement | In Progress (2.4 completed) |
+| 2 | Existing section design and content enhancement | In Progress (2.5 completed; Phase 2.6 awaiting approval) |
 | 3 | Privacy Policy and Terms of Service | Pending |
 | 4 | Competitor research and design enhancement | Pending |
 | 5 | Additional section evaluation | Pending |
@@ -1196,7 +1216,7 @@ Failed, skipped or unavailable checks must be reported explicitly.
 | Enriched service descriptions | Pending |
 | Final development process content | Pending |
 | About Us content structure | Pending |
-| Unified team portrait design | Pending |
+| Unified team portrait design | Implemented and visually accepted; Abdallah portrait pending |
 | Official contact information | Pending confirmation |
 | Final contact channels | Pending |
 | Contact section layout | Pending |
@@ -1250,7 +1270,10 @@ Initial milestone entry:
 - **Phase 2.3 closure:** Abdallah accepted the visuals and functionality and authorized local integration into `abdallah-dev`. The 43 passing Chrome tests remain the verification evidence.
 - **Phase 2.4:** Implemented Abdallah’s approved How We Work copy on `feat/phase-2-how-we-work` from `f71cae4`.
 - **Phase 2.4 closure:** Abdallah accepted the visuals and authorized local integration into `abdallah-dev`.
-- **Next action:** Review the About and Team baseline before approving Phase 2.5 implementation.
+- **Phase 2.5 design preparation:** Abdallah accepted the final Concept A prototype as a design reference. Production implementation remains pending explicit authorization.
+- **Phase 2.5 implementation:** Built the authorized editorial About section and founder carousel on `feat/phase-2-about`.
+- **Phase 2.5 closure:** Abdallah accepted the final visuals and authorized local integration and a non-force push of `abdallah-dev`. The closure rerun passed lint, typecheck, two unit tests, production build and all 48 Chrome browser tests, including both themes, responsive overflow, axe checks, carousel interaction and reduced motion.
+- **Next action:** Discuss Contact and Footer on `feat/phase-2-contact-footer`. Phase 2.6 implementation requires separate approval.
 - **Authorization status for intro closure:** Abdallah authorized the local commit, fast-forward into `abdallah-dev`, deletion of the merged local correction branch and creation of the Phase 2.3 branch. Pushes, remote branch changes, integration into shared `dev` or `main`, and deployment were outside this authorization.
 
 ## 12. Final Review and Approval

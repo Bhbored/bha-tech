@@ -95,7 +95,10 @@ test("the public site shows the current team and footer without portal links", a
   );
   await footer.getByRole("link", { name: "Return to the top" }).click();
   await expect(page).toHaveURL(/#home$/);
-  await expect(page.locator("#about h3")).toHaveText(["Bourhan", "Abdallah", "Anwar"]);
+  const team = page.getByRole("group", { name: "Founder portraits" });
+  for (const name of ["Bourhan", "Abdallah", "Anwar"]) {
+    await expect(team.getByRole("button", { name })).toHaveCount(1);
+  }
   await expect(
     page.locator('footer a[href*="shabakat"], a[href^="/login"], a[href^="/portal"]'),
   ).toHaveCount(0);
