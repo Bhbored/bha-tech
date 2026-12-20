@@ -6,10 +6,10 @@
 |---|---|
 | Project | BHA Tech |
 | Milestone | 01 — Landing Page Enhancement |
-| Status | Phase 1 completed; Phase 2.1 preparation |
+| Status | Phase 2.1 completed; Phase 2.2 follows |
 | Shared integration branch | `dev` (no direct implementation) |
 | Personal integration branch | `abdallah-dev` |
-| Current task branch | `chore/phase-1-landing-page-baseline` |
+| Current task branch | `feat/phase-2-navigation-and-hero` |
 | Development environment | Localhost |
 | Primary scope | Public marketing website |
 | Initial language | English |
@@ -715,13 +715,16 @@ Each subsection must follow the research, prototype, approval, implementation an
 
 #### Phase 2.1 — Navigation and Hero
 
-- [ ] Review navigation behavior and responsive presentation.
-- [ ] Research and review hero positioning and content.
-- [ ] Evaluate existing hero artwork interactions.
-- [ ] Review introductory animation and loading behavior.
-- [ ] Prepare HTML prototypes for meaningful visual changes.
-- [ ] Implement approved improvements.
-- [ ] Verify responsiveness, accessibility and performance.
+**Status:** Completed. Abdallah accepted the visual implementation. The defensive fallback was restored and regression checks passed.
+
+- **Approved headline:** We turn business problems into software.
+- **Approved description:** From everyday operations to ambitious digital products, we design and develop software around real business needs.
+- **CTA hierarchy:** Start a project → `#contact`, Explore our services → `#services`, Scroll to explore → `#products`. The desktop and mobile project CTAs match the hero. Desktop spacing tightens near the breakpoint so the longer label stays on one line. The logo, menu, theme switcher, section order and scroll behavior are preserved.
+- **Metadata:** BHA Tech — Software Development Company. Description: BHA Tech is a software development company in Lebanon. We turn business problems and ideas into custom software and digital products. Both initial HTML and the homepage route use the approved values.
+- **Intro:** Abdallah selected Option 3 — Seamless transition in `bha-intro-animation-v2.html`. The site uses its shared logo lockup in a scoped GSAP timeline. The centered logo holds for 312 ms, then moves into the navbar position by 1.3 s. The veil fades from 430 ms to 1.28 s. The counter and progress bar were removed. This supersedes the percentage-based description in DESIGN.md and the Phase 1 baseline, which describe the former behavior. A 3.2 s defensive timeout releases the page if the timeline stalls and is cleared on dismissal. Skip, Escape, reduced motion, direct hash bypass and focus restoration remain available. Resizing during the intro releases the page. The original layered art, motion, viewer and deferred Three.js loading remain in place.
+- **Verification:** `npm run lint`, `npm run typecheck`, `npm test` (2 passed), and `VITE_API_BASE_URL= npm run build` passed. `PREVIEW_URL=http://127.0.0.1:5199 BROWSER_CHANNEL=chrome npm run test:browser` passed all 31 tests, including intro cleanup in both themes, CTA destinations, responsive layout and accessibility, and deferred viewer loading. The separate localhost server had inquiry delivery disabled.
+- **Visual evidence:** Production-preview screenshots and short WebM recordings are in `/tmp/bha-phase21-review/` for dark desktop (1440 px) and light mobile (390 px). In both recordings the moving lockup had the same width as the navbar lockup and landed within 1 CSS px of its center on the last sampled frame.
+- **Limitations:** Browser verification used headless Chrome. Physical devices, other browser engines, assistive technology and live inquiry delivery were not verified. Phase 2.2 remains pending.
 
 #### Phase 2.2 — Our Products
 
@@ -1154,7 +1157,7 @@ Failed, skipped or unavailable checks must be reported explicitly.
 |---|---|---|
 | 1.0 | Repository and engineering preparation | Completed |
 | 1 | Baseline and structural improvements | Completed |
-| 2 | Existing section design and content enhancement | Pending |
+| 2 | Existing section design and content enhancement | In Progress (2.1 completed) |
 | 3 | Privacy Policy and Terms of Service | Pending |
 | 4 | Competitor research and design enhancement | Pending |
 | 5 | Additional section evaluation | Pending |
@@ -1177,7 +1180,7 @@ Failed, skipped or unavailable checks must be reported explicitly.
 
 | Decision | Status |
 |---|---|
-| Final hero content | Pending |
+| Final hero content | Approved and implemented in Phase 2.1 |
 | Final Shabakat card presentation | Pending |
 | Additional Shabakat screenshots or demonstrations | Pending |
 | Enriched service descriptions | Pending |
@@ -1227,7 +1230,9 @@ Initial milestone entry:
 - **2026-12-20 — Phase 1 setup:** Initial repository preparation used the existing checkout. Verified that local `abdallah-dev` contains `fdec292` and `78a78c3` with all 12 rule modules and this milestone. Abdallah approved the branch-only workflow for this repository. Created `chore/phase-1-landing-page-baseline` at `78a78c3`. A read-only remote check found both the previous task branch and remote `abdallah-dev` at `78a78c3`. No remote changes were made during this baseline. The authorization and actor for the earlier remote `abdallah-dev` update could not be established.
 - **2026-12-20 — Phase 1 implementation:** Abdallah accepted the baseline and approved the structural changes. Implemented and verified on `chore/phase-1-landing-page-baseline`.
 - **Phase 1 closure:** Abdallah accepted the implementation and verification and authorized local integration into `abdallah-dev`. Confirm integration in Git history.
-- **Next action:** Prepare Phase 2.1 on `feat/phase-2-navigation-and-hero` and discuss navigation and hero design and content before implementation.
+- **Phase 2.1:** Abdallah approved the navigation and hero copy, CTA hierarchy, metadata and Option 3 Seamless intro. Implemented and verified on `feat/phase-2-navigation-and-hero`.
+- **Phase 2.1 closure:** Lint, typecheck, 2 unit tests, build and 13 targeted Chrome intro and navigation tests passed after restoring the timeout. Abdallah authorized local integration into `abdallah-dev`.
+- **Next action:** Implement Phase 2.2 on `feat/phase-2-products` after local integration.
 - **Authorization status:** No commit, push, pull request, merge or deployment authorized or performed.
 
 ## 12. Final Review and Approval

@@ -16,31 +16,31 @@ export function HeroSection() {
             <p className="section-kicker">Software development studio</p>
             <h1>
               <span className="hero-line">
-                <span>We build</span>
+                <span>We turn business</span>
               </span>{" "}
               <span className="hero-line">
-                <span>business</span>
+                <span>problems into</span>
               </span>{" "}
               <span className="hero-line">
                 <span>software.</span>
               </span>
             </h1>
             <p className="hero-description">
-              Custom websites, customer portals, and business tools for growing businesses.
+              From everyday operations to ambitious digital products, we design and develop software around real business needs.
             </p>
             <div className="hero-actions">
               <Link to="/#contact" className="button-primary">
                 Start a project <ArrowUpRight size={19} aria-hidden="true" />
               </Link>
-              <Link to="/#products" className="button-outline">
-                Our products <ArrowDown size={17} aria-hidden="true" />
+              <Link to="/#services" className="button-outline">
+                Explore our services <ArrowDown size={17} aria-hidden="true" />
               </Link>
             </div>
           </div>
           <CoreArtwork paused={paused || viewerOpen} />
         </div>
         <div className="hero-bottom">
-          <Link to="/#about" className="scroll-cue mono-label">
+          <Link to="/#products" className="scroll-cue mono-label">
             <span>
               <ArrowDown size={15} aria-hidden="true" />
             </span>

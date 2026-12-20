@@ -1,20 +1,31 @@
 import { expect, test } from "@playwright/test";
 
-test("the introduction counts to 100 and releases the page", async ({
-  page,
-}, testInfo) => {
-  await page.goto("/");
-  const progress = page.getByRole("progressbar", {
-    name: "Introduction progress",
+for (const [theme, width] of [["dark", 1440], ["light", 390]] as const) {
+  test(`the seamless introduction releases the ${theme} layout`, async ({ page }, testInfo) => {
+    await page.addInitScript((value) => localStorage.setItem("bha-theme", value), theme);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const intro = page.locator(".site-intro");
+    await expect(intro).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect(intro.getByRole("progressbar")).toHaveCount(0);
+    await expect(page.locator(".site-content")).toHaveAttribute("inert", "");
+    expect(await page.locator(".intro-center").innerHTML()).toBe(
+      await page.locator(".site-header .brand-logo").innerHTML(),
+    );
+    await expect(page.locator(".site-header .brand-logo")).toBeHidden();
+    const logoWidths = await page.locator(".intro-center, .site-header .brand-logo").evaluateAll(
+      (logos) => logos.map((logo) => (logo as HTMLElement).offsetWidth),
+    );
+    expect(logoWidths).toHaveLength(2);
+    expect(logoWidths[0]).toBe(logoWidths[1]);
+    await expect(intro).toHaveCount(0);
+    await expect(page.locator(".site-header .brand-logo")).toBeVisible();
+    await expect(page.locator(".site-content")).not.toHaveAttribute("inert");
+    await expect(page.locator("html")).not.toHaveAttribute("data-intro");
+    await page.screenshot({ path: testInfo.outputPath("hero.png") });
   });
-  await expect(progress).toBeVisible();
-  await expect(page.locator(".site-content")).toHaveAttribute("inert", "");
-  await page.screenshot({ path: testInfo.outputPath("intro.png") });
-  await expect(progress).toHaveAttribute("aria-valuenow", "100");
-  await expect(page.locator(".site-intro")).toHaveCount(0);
-  await expect(page.locator(".site-content")).not.toHaveAttribute("inert");
-  await expect(page.locator("html")).not.toHaveAttribute("data-intro");
-});
+}
 
 test("Skip and Escape dismiss the introduction", async ({ page }) => {
   await page.goto("/");

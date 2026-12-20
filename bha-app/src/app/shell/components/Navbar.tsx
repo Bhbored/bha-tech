@@ -126,7 +126,7 @@ export function Navbar() {
             {theme === "light" ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
           </button>
           <Link to={hrefFor("contact")} className="nav-project-link">
-            Let’s talk <ArrowUpRight size={17} aria-hidden="true" />
+            Start a project <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
           <button
             ref={menuButtonRef}

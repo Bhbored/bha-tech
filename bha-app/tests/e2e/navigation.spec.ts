@@ -44,7 +44,7 @@ test("homepage, desktop and footer follow the approved order and links focus eve
 test("Tab continues at the chosen section after keyboard navigation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const start = page.getByRole("link", { name: "Start a project", exact: true }).first();
+  const start = page.locator("#home").getByRole("link", { name: "Start a project", exact: true });
   await start.press("Enter");
   await expect(page.locator("#contact")).toBeFocused();
   await page.keyboard.press("Tab");
@@ -104,4 +104,42 @@ test("scrolling activates How We Work without changing the URL hash", async ({ p
     await expect(page.locator(`[data-nav-link="${id}"]`)).toHaveAttribute("aria-current", "location");
   }
   await expect(page).toHaveURL(/\/$/);
+});
+
+test("hero copy, metadata and CTA destinations match the approved content", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const hero = page.locator("#home");
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveText(
+    "We turn business problems into software.",
+  );
+  await expect(hero.locator(".hero-description")).toHaveText(
+    "From everyday operations to ambitious digital products, we design and develop software around real business needs.",
+  );
+  await expect(page).toHaveTitle("BHA Tech — Software Development Company");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    "BHA Tech is a software development company in Lebanon. We turn business problems and ideas into custom software and digital products.",
+  );
+  for (const [label, id] of [
+    ["Start a project", "contact"],
+    ["Explore our services", "services"],
+    ["Scroll to explore", "products"],
+  ]) {
+    const link = hero.getByRole("link", { name: label, exact: true });
+    await expect(link).toHaveAttribute("href", `/#${id}`);
+    await link.press("Enter");
+    await expect(page.locator(`#${id}`)).toBeFocused();
+  }
+  const project = page.getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Start a project", exact: true });
+  await expect(project).toHaveAttribute("href", "/#contact");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const mobileProject = page.getByRole("navigation", { name: "Mobile navigation" })
+    .getByRole("link", { name: "Start a project", exact: true });
+  await expect(mobileProject).toHaveAttribute("href", "/#contact");
+  await mobileProject.press("Enter");
+  await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toHaveCount(0);
+  await expect(page.locator("#contact")).toBeFocused();
 });
