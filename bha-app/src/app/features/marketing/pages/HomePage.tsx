@@ -10,8 +10,8 @@ export function HomePage() {
   return (
     <>
       <PageMeta
-        title="BHA Tech | Software development studio in Lebanon"
-        description="BHA Tech is an independent software studio in Lebanon building custom business systems, SaaS platforms, and mobile apps."
+        title="BHA Tech | Software for growing businesses"
+        description="BHA Tech builds custom websites, customer portals, and business software for growing businesses. Based in Lebanon."
       />
       <HeroSection />
       <AboutSection />

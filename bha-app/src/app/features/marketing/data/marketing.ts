@@ -2,31 +2,31 @@ import type { Service, TeamMember } from "../types/marketing";
 
 export const services: readonly Service[] = [
   {
-    id: "custom-systems",
-    title: "Business systems",
+    id: "web",
+    title: "Websites and customer portals",
     description:
-      "Replace scattered spreadsheets with one system for approvals, operations, and reports. We map how the work moves between people before we design a screen.",
+      "Make it easier for customers to send an inquiry, book an appointment, or manage their account online.",
+    inquiry: "Web Application",
+  },
+  {
+    id: "custom-systems",
+    title: "Business software",
+    description:
+      "Track orders and stock, manage customer records, or see the numbers your team checks every day. We map how your team works before proposing a custom system.",
     inquiry: "Custom Business System",
   },
   {
     id: "saas",
     title: "SaaS products",
     description:
-      "We build subscription products from the first working prototype to launch, including onboarding, account management, billing, and permissions.",
+      "Build a subscription product with customer onboarding, account management, billing, and permissions.",
     inquiry: "SaaS Development",
-  },
-  {
-    id: "web",
-    title: "Web applications",
-    description:
-      "Give customers a self-service portal or put the numbers your team checks every morning in one responsive dashboard.",
-    inquiry: "Web Application",
   },
   {
     id: "mobile",
     title: "Mobile apps",
     description:
-      "Let customers book from their phones or give field teams a way to record a visit, capture details, and update the office on the spot.",
+      "Let customers book from their phones or give field teams a way to record a visit and update the office on the spot.",
     inquiry: "Mobile Application",
   },
   {
@@ -40,14 +40,14 @@ export const services: readonly Service[] = [
     id: "ai",
     title: "AI and automation",
     description:
-      "Extract details from documents, draft reports, and route requests to the right person. We build in review steps where your team needs control.",
+      "Extract details from documents, draft reports, and route requests to the right person. Build in review steps where your team needs control.",
     inquiry: "AI Integration",
   },
   {
     id: "support",
-    title: "Ongoing support",
+    title: "Ongoing software care",
     description:
-      "We monitor the software, fix problems, and use feedback from the people who rely on it to plan the next release.",
+      "Keep your software working as your business changes. We agree which fixes, updates, and improvements to handle after launch.",
     inquiry: "Maintenance and Support",
   },
 ];
@@ -56,25 +56,41 @@ export const processSteps = [
   {
     title: "Discover",
     description:
-      "Show us a day in the life of your team. We’ll map the work and find what slows it down.",
+      "Walk us through how your team handles the work today. We'll identify the tasks that cost you time.",
   },
   {
     title: "Plan",
     description:
-      "Together we choose the first features, sketch the screens, and agree on a release plan.",
+      "We propose what to build first and agree on what the project will cover before development starts.",
   },
   {
     title: "Build",
-    description: "Try working versions as we build. Your feedback shapes each release.",
+    description:
+      "Try working versions with your team. We test the workflows and fix issues before launch.",
   },
   {
-    title: "Improve",
-    description: "After launch, we watch how the product performs and refine it with your team.",
+    title: "Launch and support",
+    description: "We launch the software and handle the updates and fixes we agreed to cover.",
   },
 ] as const;
 
 export const team: readonly TeamMember[] = [
-  { name: "Bourhan", role: "Co-founder & developer", image: "/studio/b.webp" },
-  { name: "Abdallah", role: "Co-founder & developer", image: "/studio/a.webp" },
-  { name: "Anwar", role: "Co-founder & developer", image: "/studio/a.webp" },
+  {
+    name: "Bourhan",
+    role: "Co-founder & developer",
+    initialImage: "/studio/b.webp",
+    portrait: "/photos/bourhan.png",
+  },
+  {
+    name: "Abdallah",
+    role: "Co-founder & developer",
+    initialImage: "/studio/a.webp",
+    portrait: "/photos/abdallah.png",
+  },
+  {
+    name: "Anwar",
+    role: "Co-founder & developer",
+    initialImage: "/studio/a.webp",
+    portrait: "/photos/anwar.jpeg",
+  },
 ];

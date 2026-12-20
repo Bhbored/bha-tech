@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("keyboard users can open a service and carry it through to an inquiry", async ({ page }) => {
   await page.goto("/#home");
-  const summary = page.locator("summary").filter({ hasText: "Web applications" });
+  const summary = page.locator("summary").filter({ hasText: "Websites and customer portals" });
   await summary.focus();
   await expect(summary).toBeFocused();
   await page.keyboard.press("Enter");
@@ -17,13 +17,33 @@ test("keyboard users can open a service and carry it through to an inquiry", asy
 test("services lead to the contact form", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  for (const summary of await page.locator("summary").all()) {
+  const services = [
+    { label: "Websites and customer portals", value: "Web Application" },
+    { label: "Business software", value: "Custom Business System" },
+    { label: "SaaS products", value: "SaaS Development" },
+    { label: "Mobile apps", value: "Mobile Application" },
+    { label: "APIs and integrations", value: "API and System Integration" },
+    { label: "AI and automation", value: "AI Integration" },
+    { label: "Ongoing software care", value: "Maintenance and Support" },
+  ];
+  await expect(page.locator("#services summary h3")).toHaveText(
+    services.map(({ label }) => label),
+  );
+  for (const { label, value } of services) {
+    const summary = page.locator("#services summary").filter({ hasText: label });
     await summary.click();
-    await expect(summary.locator("..")).toHaveAttribute("open", "");
+    const disclosure = summary.locator("..");
+    await expect(disclosure).toHaveAttribute("open", "");
+    await disclosure.getByRole("link", { name: "Discuss this service" }).click();
+    await expect(page.getByLabel("Service interested in")).toHaveValue(value);
   }
-  await page.getByRole("link", { name: "Discuss this service" }).last().click();
   await expect(page).toHaveURL(/#contact$/);
-  await expect(page.getByLabel("Service interested in")).toHaveValue("Maintenance and Support");
+  await expect(page.locator("#contact-service option")).toHaveText([
+    "Select a service",
+    ...services.map(({ label }) => label),
+    "Partnership",
+    "Other",
+  ]);
   await page.getByLabel("Full name").fill("Test Visitor");
   await page.getByLabel("Email address").fill("visitor@example.com");
   await page.getByLabel("Service interested in").selectOption("Web Application");

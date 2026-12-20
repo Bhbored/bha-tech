@@ -1,12 +1,33 @@
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { team } from "../data/marketing";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const statement = "You work directly with the people who write the code.";
+const statement = "Give the busywork to software.";
+
+function MemberPortrait({ src }: { src?: string }) {
+  const [ready, setReady] = useState(false);
+
+  return (
+    <div className="member-frame">
+      {!ready && <span className="member-placeholder">Photo pending</span>}
+      {src && (
+        <img
+          className="member-portrait"
+          src={src}
+          alt=""
+          loading="lazy"
+          onLoad={({ currentTarget }) => setReady(currentTarget.naturalWidth > 1)}
+          onError={() => setReady(false)}
+          style={{ visibility: ready ? "visible" : "hidden" }}
+        />
+      )}
+    </div>
+  );
+}
 
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -26,7 +47,7 @@ export function AboutSection() {
             scrub: 0.45,
           },
         });
-        gsap.from(".member img", {
+        gsap.from(".member-initial", {
           yPercent: 35,
           rotation: -24,
           opacity: 0,
@@ -59,15 +80,24 @@ export function AboutSection() {
               ))}
             </h2>
             <p className="section-description">
-              We’re three co-founders based in Lebanon. We sit down with your team to understand how
-              the business runs, then build the tools you need and stay involved after launch.
+              We connect your tools so your team only has to enter things once.
             </p>
           </div>
         </div>
         <ul className="team" aria-label="Meet the team">
           {team.map((member) => (
             <li key={member.name} className="member">
-              <img src={member.image} alt="" width="320" height="320" loading="lazy" />
+              <div className="member-art" aria-hidden="true">
+                <MemberPortrait key={member.portrait} src={member.portrait} />
+                <img
+                  className="member-initial"
+                  src={member.initialImage}
+                  alt=""
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                />
+              </div>
               <div>
                 <h3>{member.name}</h3>
                 <p>{member.role}</p>

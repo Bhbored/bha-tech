@@ -21,31 +21,74 @@
 }
 .about-intro .section-description {
   margin-top: 1.75rem;
-  max-width: 38em;
+  max-width: 36em;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+  line-height: 1.48;
+  letter-spacing: 0;
 }
 .team {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 3cqi, 3rem);
   margin-top: clamp(3.25rem, 6.5cqi, 7rem);
 }
 .member {
-  display: flex;
-  align-items: center;
-  gap: clamp(1rem, 1.5cqi, 1.85rem);
+  display: grid;
+  gap: 1.3rem;
+  align-content: start;
 }
-.member + .member {
-  border-left: 1px solid var(--color-line);
-  padding-left: clamp(1rem, 3.75cqi, 5.5rem);
+.member-art {
+  position: relative;
+  isolation: isolate;
+  padding: 0 0.7rem 0.7rem 0;
 }
-.member img {
-  width: clamp(4.5rem, 8cqi, 8rem);
+.member-frame {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: linear-gradient(145deg, var(--color-surface), var(--color-background));
+}
+.member-frame::after {
+  position: absolute;
+  inset: 0.45rem;
+  content: "";
+  border: 1px solid var(--color-line);
+  border-radius: 0.7rem;
+  pointer-events: none;
+}
+.member-portrait {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+.member-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+.member-initial {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 42%;
+  max-width: 9rem;
+  filter: drop-shadow(0 10px 12px #0005);
   transition:
     scale 0.5s,
     rotate 0.5s;
 }
-.member:hover img {
-  scale: 1.15;
-  rotate: -8deg;
+.member:hover .member-initial {
+  scale: 1.07;
+  rotate: -5deg;
 }
 .member h3 {
   margin-bottom: 0.52rem;
@@ -61,14 +104,6 @@
     grid-template-columns: 1fr;
     gap: 1.65rem;
   }
-  .member {
-    gap: 0.8rem;
-    flex-direction: column;
-    text-align: center;
-  }
-  .member + .member {
-    padding-left: 0;
-  }
 }
 @container page (max-width: 599px) {
   .about-statement {
@@ -79,13 +114,18 @@
     margin-top: 2.25rem;
   }
   .member {
-    flex-direction: row;
-    text-align: left;
-    gap: 1.5rem;
-    padding-block: 1rem;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 0.9rem;
+    padding-block: 0.75rem;
+  }
+  .member-art {
+    padding: 0 0.4rem 0.4rem 0;
+  }
+  .member-placeholder {
+    font-size: 0.65rem;
   }
   .member + .member {
-    border-left: none;
     border-top: 1px solid var(--color-line);
   }
 }

@@ -19,15 +19,14 @@ export function HeroSection() {
                 <span>We build</span>
               </span>{" "}
               <span className="hero-line">
-                <span>digital</span>
+                <span>business</span>
               </span>{" "}
               <span className="hero-line">
-                <span>products.</span>
+                <span>software.</span>
               </span>
             </h1>
             <p className="hero-description">
-              Custom software, SaaS platforms, and mobile apps designed around the way your business
-              works.
+              Custom websites, customer portals, and business tools for growing businesses.
             </p>
             <div className="hero-actions">
               <Link to="/#contact" className="button-primary">
