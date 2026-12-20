@@ -6,7 +6,11 @@ import { isContactApiConfigured } from "../api/contact";
 import { services } from "../data/marketing";
 import type { ContactFormData } from "../types/contact";
 
-const serviceOptions = [...services.map((service) => service.inquiry), "Partnership", "Other"];
+const serviceOptions = [
+  ...services.map(({ inquiry, title }) => ({ value: inquiry, label: title })),
+  { value: "Partnership", label: "Partnership" },
+  { value: "Other", label: "Other" },
+];
 
 const fields = [
   { name: "fullName", label: "Full name", type: "text", autoComplete: "name", required: true },
@@ -48,7 +52,7 @@ export function ContactForm() {
   const [edited, setEdited] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    if (serviceOptions.includes(state?.inquiry)) {
+    if (serviceOptions.some(({ value }) => value === state?.inquiry)) {
       setValues((previous) => ({ ...previous, service: state.inquiry }));
       setEdited((previous) => new Set(previous).add("service"));
     }
@@ -115,8 +119,10 @@ export function ContactForm() {
           <div className="choice-field">
             <select required {...field("service")}>
               <option value="">Select a service</option>
-              {serviceOptions.map((option) => (
-                <option key={option}>{option}</option>
+              {serviceOptions.map(({ value, label }) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
               ))}
             </select>
             <ChevronDown size={17} aria-hidden="true" />

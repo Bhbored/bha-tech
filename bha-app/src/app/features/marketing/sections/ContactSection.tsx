@@ -54,8 +54,8 @@ export function ContactSection() {
             Let’s build <span>together.</span>
           </h2>
           <p className="section-description">
-            Tell us who will use your product and what you want them to be able to do. A rough idea
-            is enough to get started.
+            Tell us which task takes too much time and how your team handles it today. We can help
+            you choose a practical first step.
           </p>
           <div className="contact-flight" aria-hidden="true">
             <svg viewBox="0 0 420 230" fill="none">
