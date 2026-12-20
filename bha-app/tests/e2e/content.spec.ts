@@ -115,3 +115,26 @@ test("submit displays field errors and keeps the visitor's entries", async ({ pa
   await page.getByLabel("Email address").fill("visitor@example.com");
   await expect(page.getByText("Please enter a valid email address.")).toHaveCount(0);
 });
+
+test("How We Work shows the approved four stages on a direct visit", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#process");
+  const process = page.locator("#process");
+  await expect(process).toBeFocused();
+  await expect(process.locator(".section-kicker")).toHaveText("Our process");
+  await expect(process.getByRole("heading", { level: 2 })).toHaveText("How we work.");
+  await expect(process.getByRole("heading", { level: 3 })).toHaveText([
+    "Discover", "Plan", "Build", "Deliver",
+  ]);
+  const descriptions = process.locator(".process-track li p");
+  await expect(descriptions).toHaveText([
+    "We start by understanding your business, goals and challenges. Together, we identify what the software needs to solve and what success looks like.",
+    "We turn your requirements into a clear development plan, defining the solution, project scope, priorities and milestones before development begins.",
+    "We design, develop and test your software in stages, sharing working versions and incorporating your feedback throughout development.",
+    "We prepare your software for launch, support the transition into everyday use and provide agreed maintenance and improvements as your needs evolve.",
+  ]);
+  for (const description of await descriptions.all()) {
+    await expect(description).toHaveCSS("opacity", "1");
+    await expect(description).toHaveCSS("transform", "none");
+  }
+});

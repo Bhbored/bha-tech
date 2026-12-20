@@ -35,6 +35,17 @@ for (const theme of ["light", "dark"] as const) {
       }
       for (const id of ["products", "services", "process", "about", "contact"]) {
         await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+        if (id === "process") {
+          await page.evaluate(() => document.fonts.ready);
+          const lines = await page.locator("#process .process-track h3").evaluateAll((headings) =>
+            headings.map((heading) => {
+              const range = document.createRange();
+              range.selectNodeContents(heading);
+              return range.getClientRects().length;
+            }),
+          );
+          expect(lines).toEqual([1, 1, 1, 1]);
+        }
         expect(
           await page.evaluate(
             () => document.documentElement.scrollWidth <= innerWidth,

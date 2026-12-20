@@ -56,21 +56,22 @@ export const processSteps = [
   {
     title: "Discover",
     description:
-      "Walk us through how your team handles the work today. We'll identify the tasks that cost you time.",
+      "We start by understanding your business, goals and challenges. Together, we identify what the software needs to solve and what success looks like.",
   },
   {
     title: "Plan",
     description:
-      "We propose what to build first and agree on what the project will cover before development starts.",
+      "We turn your requirements into a clear development plan, defining the solution, project scope, priorities and milestones before development begins.",
   },
   {
     title: "Build",
     description:
-      "Try working versions with your team. We test the workflows and fix issues before launch.",
+      "We design, develop and test your software in stages, sharing working versions and incorporating your feedback throughout development.",
   },
   {
-    title: "Launch and support",
-    description: "We launch the software and handle the updates and fixes we agreed to cover.",
+    title: "Deliver",
+    description:
+      "We prepare your software for launch, support the transition into everyday use and provide agreed maintenance and improvements as your needs evolve.",
   },
 ] as const;
 

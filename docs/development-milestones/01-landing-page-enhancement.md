@@ -6,10 +6,10 @@
 |---|---|
 | Project | BHA Tech |
 | Milestone | 01 — Landing Page Enhancement |
-| Status | Phase 2.3 completed; Phase 2.4 preparation |
+| Status | Phase 2.4 completed; Phase 2.5 preparation |
 | Shared integration branch | `dev` (no direct implementation) |
 | Personal integration branch | `abdallah-dev` |
-| Current task branch | `feat/phase-2-how-we-work` (preparation) |
+| Current task branch | `feat/phase-2-about` (preparation) |
 | Development environment | Localhost |
 | Primary scope | Public marketing website |
 | Initial language | English |
@@ -760,12 +760,12 @@ Each subsection must follow the research, prototype, approval, implementation an
 
 #### Phase 2.4 — How We Work
 
-- [ ] Research and enrich the four process stages.
-- [ ] Review animation timing and content visibility.
-- [ ] Evaluate responsive timeline behavior.
-- [ ] Prepare HTML prototypes if visual changes are proposed.
-- [ ] Implement approved enhancements.
-- [ ] Verify navigation and section behavior.
+**Status:** Completed. Abdallah visually accepted the updated timeline. The recorded verification includes all 44 passing Chrome tests.
+
+- Abdallah approved a copy-only update. The four stage titles are Discover, Plan, Build and Deliver. The exact approved descriptions are in `marketing.ts`. “Our process” and “How we work.” remain the kicker and heading, with no additional section description.
+- Timeline markup, styling, responsive grid, numbering, connecting lines, GSAP reveal, reduced motion and navigation were preserved.
+- Lint, typecheck, 2 unit tests, the production build and all 44 Chrome browser tests passed. The suite asserts the exact copy, direct hash focus, reduced-motion rendering and single-line headings at nine viewport widths from 320 to 1440 px in both themes.
+- The localhost visual review verified the scroll reveal, single-line headings, wrapping and no horizontal overflow at 390, 768 and 1440 px in both themes. Screenshots are in `/tmp/bha-phase24-review/`. Physical devices and other browser engines were outside this run.
 
 #### Phase 2.5 — About Us and Team
 
@@ -1167,7 +1167,7 @@ Failed, skipped or unavailable checks must be reported explicitly.
 |---|---|---|
 | 1.0 | Repository and engineering preparation | Completed |
 | 1 | Baseline and structural improvements | Completed |
-| 2 | Existing section design and content enhancement | In Progress (2.3 completed) |
+| 2 | Existing section design and content enhancement | In Progress (2.4 completed) |
 | 3 | Privacy Policy and Terms of Service | Pending |
 | 4 | Competitor research and design enhancement | Pending |
 | 5 | Additional section evaluation | Pending |
@@ -1248,7 +1248,9 @@ Initial milestone entry:
 - **Intro closure:** Abdallah visually accepted the restored introduction and authorized local integration. The recorded 40-test Chrome run is the verification evidence. Confirm integration in Git history.
 - **Phase 2.3:** Abdallah approved the Services copy and interaction refinements. Implemented and verified on `feat/phase-2-services` from `6084848`.
 - **Phase 2.3 closure:** Abdallah accepted the visuals and functionality and authorized local integration into `abdallah-dev`. The 43 passing Chrome tests remain the verification evidence.
-- **Next action:** Review the How We Work baseline and discuss Phase 2.4 before implementation.
+- **Phase 2.4:** Implemented Abdallah’s approved How We Work copy on `feat/phase-2-how-we-work` from `f71cae4`.
+- **Phase 2.4 closure:** Abdallah accepted the visuals and authorized local integration into `abdallah-dev`.
+- **Next action:** Review the About and Team baseline before approving Phase 2.5 implementation.
 - **Authorization status for intro closure:** Abdallah authorized the local commit, fast-forward into `abdallah-dev`, deletion of the merged local correction branch and creation of the Phase 2.3 branch. Pushes, remote branch changes, integration into shared `dev` or `main`, and deployment were outside this authorization.
 
 ## 12. Final Review and Approval
