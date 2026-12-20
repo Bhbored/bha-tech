@@ -6,10 +6,10 @@
 |---|---|
 | Project | BHA Tech |
 | Milestone | 01 — Landing Page Enhancement |
-| Status | Phase 1.0 completed; Phase 1 pending |
+| Status | Phase 1 completed; Phase 2.1 preparation |
 | Shared integration branch | `dev` (no direct implementation) |
 | Personal integration branch | `abdallah-dev` |
-| Current task branch | `chore/phase-1-0-repository-preparation` |
+| Current task branch | `chore/phase-1-landing-page-baseline` |
 | Development environment | Localhost |
 | Primary scope | Public marketing website |
 | Initial language | English |
@@ -80,7 +80,7 @@ Any requirement outside this scope must be discussed and approved separately.
 - `dev` is Bourhan's shared integration branch; direct implementation there is forbidden.
 - `abdallah-dev` is Abdallah's personal integration branch, created from `dev`.
 - Create a separate task branch from `abdallah-dev` for each coherent task; keep implementation there.
-- Use an isolated Git worktree for every implementation task unless the user explicitly authorizes a task-specific exception. Report isolation blockers and pause until an exception is authorized.
+- Use dedicated branches from `abdallah-dev` in the existing checkout. Follow the [Git workflow](../rules/git.md).
 - Verified task changes may be integrated into `abdallah-dev` only after authorization.
 - Bourhan reviews `abdallah-dev`, requests changes or approves integration into `dev`; pull requests are not required.
 - Development and verification take place locally; do not push, commit, merge or deploy without separate explicit approval for the relevant action.
@@ -635,7 +635,7 @@ Work happens on task branches. Following authorized local integration, Bourhan r
 
 ### Phase 1 — Baseline and Structural Improvements
 
-**Status:** Pending
+**Status:** Completed. Abdallah accepted the implementation and verification.
 
 #### Objective
 
@@ -643,25 +643,63 @@ Establish a reliable baseline and implement the agreed homepage structure.
 
 #### Tasks
 
-- [ ] Inspect the current public website implementation.
-- [ ] Verify the local working branch and repository status.
-- [ ] Review existing marketing components, styles and assets.
-- [ ] Establish desktop, tablet and mobile baseline observations.
-- [ ] Review existing dark and light themes.
-- [ ] Establish initial accessibility and performance observations.
-- [ ] Move About Us before Contact Us.
-- [ ] Update the navigation order.
-- [ ] Add How We Work to the navigation.
-- [ ] Verify section anchors and active-section behavior.
-- [ ] Verify that structural changes do not introduce regressions.
+- [x] Inspect the current public website implementation.
+- [x] Verify the local working branch and repository status.
+- [x] Review existing marketing components, styles and assets.
+- [x] Establish desktop, tablet and mobile baseline observations.
+- [x] Review existing dark and light themes.
+- [x] Establish initial accessibility and performance observations.
+- [x] Move About Us before Contact Us.
+- [x] Update the navigation order.
+- [x] Add How We Work to the navigation.
+- [x] Verify section anchors and active-section behavior.
+- [x] Verify that structural changes do not introduce regressions.
 
 #### Acceptance Criteria
 
-- Homepage sections follow the agreed order.
-- Navigation reflects the new structure.
-- Section links and scrolling behavior work correctly.
-- Existing functionality remains intact.
-- Baseline observations are documented.
+- [x] Homepage sections follow the agreed order.
+- [x] Navigation reflects the new structure.
+- [x] Section links and scrolling behavior work correctly.
+- [x] Existing functionality remains intact.
+- [x] Baseline observations are documented.
+
+
+#### Verified baseline for review
+
+Source baseline is commit `78a78c3`. The public routes `/`, `/privacy`, and `/terms` use `MarketingShell` via `AppRoutes.tsx`. The shell owns the header, footer, intro, hash scrolling and back-to-top behavior. `HomePage.tsx` composes sections from `features/marketing/sections`. Typed content is in `features/marketing/data/{marketing,products}.ts`. Feature components and hooks own the gallery, contact form and artwork. React Router owns routes, GSAP owns motion, and Three.js powers the optional viewer. Keep this work in `bha-app`, preserving `bha-shared` contracts and the separate server and portal boundaries. Public CSS is split across `theme.css`, `shell.css`, `marketing.css`, `hero.css`, `viewer.css`, `product.css` and `legal.css`. Theme tokens sit under the marketing shell. Geist and JetBrains Mono are self-hosted. Blender artwork is maintained separately from the WebP renders and GLB shipped to browsers.
+
+| Area and classification | Evidence, impact and recommended phase |
+|---|---|
+| Structure and navigation — confirmed gap against approved order, medium | `HomePage.tsx` renders Hero → About → Products → Services → How We Work → Contact. Header and footer share `shell/navigation.ts`. How We Work has no entry or anchor in `ProcessSection.tsx`, so it cannot be selected or tracked by the navbar today. Phase 1 should close this gap. |
+| Anchors and keyboard — verified baseline | `Navbar.tsx` derives active state from the ordered DOM sections marked `data-nav-section` on scroll and resize. `HashScrollManager.tsx` focuses the target and scrolls it into view after the mobile menu releases the page. Browser tests verified keyboard navigation, menu closure and back-to-top behavior. Direct `/#services` focused Services and set the current link in all 12 preview runs. Preserve this behavior in Phase 1. |
+| Responsive, themes and accessibility — verified within coverage | Headless Chrome production preview at 320, 375, 390, 768, 1024 and 1440 CSS px, height 900, both actual themes, reduced motion. Document scroll width matched viewport width in all 12 runs. Browser tests separately verified saved theme across reload, mobile keyboard operation, desktop focus, zoom reflow and axe in both themes. These checks do not certify every control, clipping condition, contrast pairing or assistive technology. Carry device and broader accessibility coverage into Phase 6. |
+| Hero and intro — verified behavior and performance opportunity, medium | `SiteIntro.tsx` animates a timed counter, independent of network progress, with a 3.2 s fallback. Skip, Escape, direct hashes and reduced motion are covered. `CoreArtwork.tsx` keeps motion pausable, uses intersection visibility and reverts GSAP media contexts. `CoreViewer.tsx` imports the scene on demand and releases it on close. Three.js controls, focus restoration and failed-model fallback passed browser tests. Measure perceived blocking and low-power devices in Phases 2.1 and 6. |
+| Product, services and process — verified behavior | `ProductDeck.tsx` and `useProductGallery.ts` provide autoplay, pause, dots and swipe. Tests covered these and verified live versus illustrative products. Services disclosures passed keyboard and preselection checks. `ProcessSection.tsx` uses a once-only GSAP scroll trigger for the ordered track and a reduced-motion condition. Its full visual animation was inspected in source. Preserve interactions in Phase 1 and revisit presentation in Phase 2. |
+| Team, contact and legal — verified behavior and expected limitations | Team details and public footer links passed browser checks. Portraits are lazy loaded by `AboutSection.tsx`. Validation, retained input and service preselection passed. `api/contact.ts` requires `VITE_API_BASE_URL` and actual delivery is intentionally outside this baseline. No real inquiry was sent. Privacy and Terms routes passed direct navigation. They remain drafts for Phase 3. |
+| Transfer size — measured optimization candidates, medium | Production build reports entry JS 373.04 kB / 113.40 kB gzip, GSAP 112.78 / 44.34, CSS 52.31 / 12.28, and the optional scene plus Three.js chunks 641.89 / 161.34 combined. Three eager hero WebPs total 435,686 bytes. The GLB is 753,132 bytes and stayed unloaded in the preview matrix. Bourhan’s lazy PNG is 1,535,566 bytes. Prioritize measuring the intro, eager imagery and portrait transfer on constrained devices in Phase 6. Size identifies likely costs and does not establish a production bottleneck. |
+
+#### Verification evidence
+
+- `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` completed successfully. Vitest passed 2 tests in one file. The build transformed 1,722 modules.
+- Default `BROWSER_CHANNEL=chrome npm run test:browser` could not start its configured server in the sandbox. Retried using `PREVIEW_URL=http://127.0.0.1:5194 BROWSER_CHANNEL=chrome npm run test:browser` on a dedicated Vite instance with contact delivery disabled. **27 passed**. Portal cases used mocked responses and exercised no persistent data.
+- Headless Chrome production preview on loopback, fresh contexts, no CPU or bandwidth throttling, direct Services hash and reduced motion. DOMContentLoaded was 40–56 ms and load event 40–56 ms across the 12 samples. These are local navigation timings, not field metrics, LCP or normal intro duration.
+- Supporting full-page screenshots are local temporary files at `/tmp/bha-phase1-{dark,light}-{375,1440}.png`. Physical devices, touch hardware, assistive technology and production network performance remain unverified.
+
+#### Approved structural approach
+
+1. In `HomePage.tsx`, move About immediately after How We Work and before Contact. Keep the existing section components, ids and content.
+2. In `ProcessSection.tsx`, add a unique `process` id, `data-nav-section`, and `tabIndex={-1}`, matching its siblings. In `shell/navigation.ts`, reorder entries to Home, Products, Services, How We Work, About, Contact. The header and footer derive links from this list. Review the extra item at the desktop breakpoint and in the mobile menu before changing layout.
+3. Update navigation expectations in `navigation.spec.ts` and any affected footer expectations in `content.spec.ts`. Verify all old hashes plus the new hash, direct loads and navigation from both legal pages, keyboard focus and the next Tab stop, Escape and mobile closure, scroll-based current state, reduced motion and back/forward history. Recheck both themes at 320 px and around 1024 px for wrapping, clipping and header overlap. Verify existing gallery, services, team, viewer, form and legal behavior using the browser suite.
+
+
+#### Structural implementation and verification
+
+- The homepage now follows Home (hero), Products, Services, How We Work, About, Contact. How We Work uses the focusable `#process` anchor and the same scroll tracking convention as the other sections. Desktop and mobile headers and the footer use the shared navigation list. The footer continues to provide Home via its existing Back to top link. The added item required no CSS changes.
+- `npm run lint`, `npm run typecheck`, `npm test` (2 passed), and `VITE_API_BASE_URL= npm run build` passed.
+- `PREVIEW_URL=http://127.0.0.1:5197 BROWSER_CHANNEL=chrome npm run test:browser -- --output=/tmp/bha-phase1-final-browser-artifacts` passed all 29 tests. The initial browser run passed 28 of 29. Its mobile order assertion also selected the separate project CTA. Scope was corrected to section links before rerunning the complete suite.
+- Regression coverage verifies homepage and navigation order, existing hashes, direct `/#process`, navigation from Privacy and Terms, back and forward history, focus and the subsequent Tab, scroll-based current state, mobile menu closure and Escape, reduced motion, and existing interactions. Both themes passed desktop axe scans and the viewport matrix at 320, 375, 390, 600, 768, 1023, 1024, 1025 and 1440 px. It checks document overflow and desktop header spacing and link wrapping.
+- Reviewed production preview screenshots of the light header at 1024 px and the open dark mobile menu at 375 px. Links were visible, in order and free of overlap in the captures. Evidence is in `/tmp/bha-phase1-implemented-light-1024.png` and `/tmp/bha-phase1-implemented-dark-375.png`.
+- Physical devices, other browsers and assistive technology were outside this run. Inquiry delivery was disabled for local verification. Baseline findings assigned to later phases remain open.
 
 ---
 
@@ -1115,7 +1153,7 @@ Failed, skipped or unavailable checks must be reported explicitly.
 | Phase | Description | Status |
 |---|---|---|
 | 1.0 | Repository and engineering preparation | Completed |
-| 1 | Baseline and structural improvements | Pending |
+| 1 | Baseline and structural improvements | Completed |
 | 2 | Existing section design and content enhancement | Pending |
 | 3 | Privacy Policy and Terms of Service | Pending |
 | 4 | Competitor research and design enhancement | Pending |
@@ -1185,8 +1223,11 @@ Initial milestone entry:
 - **Completed planning:** Initial website inspection, scope discussion, section ordering, enhancement requirements and documentation strategy.
 - **2026-12-20 — Phase 1.0:** Bourhan's revised workflow supersedes direct-`dev` work. Created local `abdallah-dev` and `chore/phase-1-0-repository-preparation` from the same verified base (commit `4a1ab6c`); preserved the Vite configuration change and uncommitted documentation relocation/milestone. Both relocated database files matched their tracked originals by SHA-256.
 - **2026-12-20 — Phase 1.0 completion:** Root `AGENTS.md` created, Cursor repository conventions aligned, milestone directory standardized and README references corrected. `npm run lint`, `npm run typecheck`, `npm test` (2/2), `npm run build` and Chrome Playwright suite (27/27) passed after local `npm run db:generate`. Existing trailing whitespace in the previously modified Vite config remains untouched. See Phase 1.0 verification record.
-- **2026-12-20 — Phase 1.0 rules correction and completion:** Evaluated all 16 Markab rule modules. Retained 12 applicable modules covering core behavior, development workflow, Git, coding standards, safety, testing, UI/UX, documentation, design decisions, TypeScript, workspaces, and project context. Excluded API contracts, authentication, backend, and database modules as outside assigned frontend and public website responsibilities. `AGENTS.md` routes frontend tasks, Cursor rules defer to that index, and README points to the rule modules. Git policy requires an isolated worktree for every implementation task unless the user explicitly authorizes otherwise. Verified internal Markdown links, coverage of all 16 Markab source modules, rule consistency, and whitespace with repository-local checks. Application validation was not rerun because this change is documentation-only. Phase 1 remains pending and has not started.
-- **Next action:** Final review and authorized Git integration into `abdallah-dev`, followed by Bourhan's review and any authorized integration into `dev` before Phase 1 begins.
+- **2026-12-20 — Phase 1.0 rules correction and completion:** Evaluated all 16 Markab rule modules. Retained 12 applicable modules covering core behavior, development workflow, Git, coding standards, safety, testing, UI/UX, documentation, design decisions, TypeScript, workspaces, and project context. Excluded API contracts, authentication, backend, and database modules as outside assigned frontend and public website responsibilities. `AGENTS.md` routes frontend tasks, Cursor rules defer to that index, and README points to the rule modules. Verified internal Markdown links, coverage of all 16 Markab source modules, rule consistency, and whitespace with repository-local checks. Application validation was not rerun because this change is documentation-only. Phase 1 remains pending and has not started.
+- **2026-12-20 — Phase 1 setup:** Initial repository preparation used the existing checkout. Verified that local `abdallah-dev` contains `fdec292` and `78a78c3` with all 12 rule modules and this milestone. Abdallah approved the branch-only workflow for this repository. Created `chore/phase-1-landing-page-baseline` at `78a78c3`. A read-only remote check found both the previous task branch and remote `abdallah-dev` at `78a78c3`. No remote changes were made during this baseline. The authorization and actor for the earlier remote `abdallah-dev` update could not be established.
+- **2026-12-20 — Phase 1 implementation:** Abdallah accepted the baseline and approved the structural changes. Implemented and verified on `chore/phase-1-landing-page-baseline`.
+- **Phase 1 closure:** Abdallah accepted the implementation and verification and authorized local integration into `abdallah-dev`. Confirm integration in Git history.
+- **Next action:** Prepare Phase 2.1 on `feat/phase-2-navigation-and-hero` and discuss navigation and hero design and content before implementation.
 - **Authorization status:** No commit, push, pull request, merge or deployment authorized or performed.
 
 ## 12. Final Review and Approval

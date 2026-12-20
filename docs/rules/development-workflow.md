@@ -3,7 +3,7 @@
 ## Define the work
 
 - Identify the user outcome, approved scope, affected workspaces, and acceptance criteria. Read the active milestone and the architecture and contracts relevant to the task. Use implementation and tests to establish current behavior.
-- Check branch, base, worktree status, and overlapping edits using the [Git rules](git.md). Keep one coherent task on the assigned task branch.
+- Check branch, base, checkout status, and overlapping edits using the [Git rules](git.md). Keep one coherent task on the assigned task branch.
 - For defects, reproduce the reported behavior where possible and trace the root cause before fixing it. Record any limits on reproduction.
 - Discuss material design, content, architecture, dependency, or behavior decisions and obtain the applicable approval before implementing them. Meaningful public site visual changes require approval of an interactive HTML/CSS/JS prototype.
 

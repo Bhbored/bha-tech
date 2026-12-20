@@ -1,10 +1,8 @@
 # Git workflow
 
-## Worktree isolation
+## Checkout
 
-- Use an isolated Git worktree for every implementation task. The only exception is explicit user authorization for that specific task to use an existing checkout.
-- If an isolated worktree cannot be created or used, report the blocker and pause implementation until the user authorizes a task-specific exception. Do not silently bypass isolation.
-- When an exception is authorized, preserve and inspect all pre-existing changes before editing.
+- Use the existing local checkout for dedicated task branches. Do not create additional Git worktrees for this repository.
 
 ## Branches and review
 

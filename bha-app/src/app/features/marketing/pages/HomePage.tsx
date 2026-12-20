@@ -14,10 +14,10 @@ export function HomePage() {
         description="BHA Tech builds custom websites, customer portals, and business software for growing businesses. Based in Lebanon."
       />
       <HeroSection />
-      <AboutSection />
       <ProductSection />
       <ServicesSection />
       <ProcessSection />
+      <AboutSection />
       <ContactSection />
     </>
   );

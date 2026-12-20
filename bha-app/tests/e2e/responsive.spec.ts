@@ -11,11 +11,29 @@ for (const theme of ["light", "dark"] as const) {
       theme,
     );
     await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const width of [320, 390, 600, 768, 1024, 1440]) {
+    for (const width of [320, 375, 390, 600, 768, 1023, 1024, 1025, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      for (const id of ["about", "products", "services", "contact"]) {
+      if (width >= 1024) {
+        await expect(page.locator(".desktop-navigation")).toBeVisible();
+        const fits = await page.locator(".site-nav").evaluate((nav) => {
+          const brand = nav.querySelector(".brand-logo")!.getBoundingClientRect();
+          const menu = nav.querySelector(".desktop-navigation")!.getBoundingClientRect();
+          const actions = nav.querySelector(".nav-actions")!.getBoundingClientRect();
+          return brand.left >= 0 && actions.right <= innerWidth
+            && brand.right <= menu.left && menu.right <= actions.left
+            && [...nav.querySelectorAll(".desktop-navigation a")].every((link) => {
+              const range = document.createRange();
+              range.selectNodeContents(link);
+              return range.getClientRects().length === 1;
+            });
+        });
+        expect(fits).toBe(true);
+      } else {
+        await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+      }
+      for (const id of ["products", "services", "process", "about", "contact"]) {
         await page.locator(`#${id}`).scrollIntoViewIfNeeded();
         expect(
           await page.evaluate(

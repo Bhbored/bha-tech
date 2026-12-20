@@ -40,7 +40,13 @@ export function ProcessSection() {
   );
 
   return (
-    <section ref={root} className="process-section section-space">
+    <section
+      ref={root}
+      id="process"
+      data-nav-section="process"
+      tabIndex={-1}
+      className="process-section section-space"
+    >
       <div className="container-shell">
         <p className="section-kicker">Our process</p>
         <h2 className="display-heading">
