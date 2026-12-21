@@ -132,7 +132,10 @@ html.light .marketing-shell {
   text-transform: uppercase;
 }
 :where(.marketing-shell) .section-kicker {
-  font-size: 0.77rem;
+  font-family: var(--font-marketing);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   display: inline-flex;
   align-items: center;
   gap: 0.85rem;

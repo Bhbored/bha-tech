@@ -311,12 +311,6 @@ html[data-intro] {
   width: fit-content;
   overflow-wrap: anywhere;
 }
-.footer-connect li {
-  border-top: 1px solid var(--color-line);
-}
-.footer-connect li:last-child {
-  border-bottom: 1px solid var(--color-line);
-}
 .footer-connect li a {
   width: 100%;
   gap: 0.75rem;
@@ -373,7 +367,6 @@ html[data-intro] {
   transition: background-color 180ms ease, color 180ms ease;
 }
 .site-footer .footer-connect a:is(:hover, :focus-visible) {
-  background-color: color-mix(in srgb, var(--color-foreground) 5%, transparent);
   text-decoration: none;
 }
 .footer-top nav a {
@@ -435,6 +428,11 @@ html[data-intro] {
     justify-content: center;
     flex-wrap: wrap;
     gap: 0.1rem 0.5rem;
+    padding-block: 0.65rem;
+  }
+  .footer-connect svg {
+    width: 21px;
+    height: 21px;
   }
   .footer-connect-title {
     justify-content: center;
@@ -463,12 +461,6 @@ html[data-intro] {
   }
   .footer-top nav a:last-child {
     grid-column: 1 / -1;
-  }
-  .footer-connect li {
-    border: 0;
-  }
-  .footer-connect li:last-child {
-    border-bottom: 0;
   }
   .footer-bottom {
     display: grid;

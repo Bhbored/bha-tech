@@ -887,6 +887,12 @@ Chrome checked all three products, alignment, single-line email and overflow at 
 
 Abdallah clarified that the three Connect titles themselves should center on narrow mobile. The title blocks now center above their details, with icons aligned to a common left edge. A focused regression checks title centers at 320, 360, 390 and 430 px in both themes. All 14 focused Footer hover and alignment checks pass.
 
+#### Section label and Footer refinement — visual review pending
+
+Shared marketing section kickers now use Geist at 14 px, semibold, with reduced tracking. The individual product identifier uses the same rule. Footer Connect separators and hover backgrounds were removed. On smaller layouts the icon remains alongside the centered title and the detail sits below, with larger icons and added vertical spacing. Destinations and title hover and focus styling are preserved.
+
+Lint, workspace typecheck, two unit tests, production build, all 71 Chrome tests and `git diff --check` passed. The responsive suite covers both themes and the nine requested widths, and the Footer suite exercises hover and keyboard focus. Simulated Chrome Footer screenshots at 390, 768 and 1440 px in both themes are under `artifacts/playwright/footer-legal-Footer-and-legal-drafts-fit-in-{dark,light}-mode/`. Physical device verification and final visual review remain pending.
+
 #### Separate development tooling investigation — Cloudflare Quick Tunnel
 
 **Observed.** Restarting Quick Tunnel generates a new hostname and currently requires a manual update to Vite's `allowedHosts` configuration. The earlier repository preparation record also flagged possible exposure through Vite's `/api` proxy.
