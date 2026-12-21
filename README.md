@@ -19,6 +19,12 @@ Use Node.js 24, npm, and PostgreSQL. Run commands from the repository root.
 
 Vite proxies /api to the Express server on port 4300. npm run dev:app and npm run dev:server start the processes individually. The public contact form uses VITE_API_BASE_URL when configured.
 
+For a temporary frontend design preview, install `cloudflared` and run `npm run dev:tunnel`. The command starts a Cloudflare Quick Tunnel and Vite, then prints the generated HTTPS preview URL. The hostname is authorized for that run only; no tracked configuration changes are needed when it changes. Stop both managed processes with Ctrl+C. The Quick Tunnel URL is public to anyone who has it.
+
+Tunnel mode disables Vite’s local `/api` proxy. The public URL still serves the Vite dev app, including client routes such as `/login` and `/portal`, frontend modules, and development assets. Vite limits file access to the app, shared workspace, and dependencies, and applies its standard sensitive file deny rules. Values exposed to browser code, including `VITE_*` variables and any configured external API URL, can still be visible or used by visitors. Use a checkout and environment suitable for sharing. A preview containing only the public marketing pages would require a separate entry point or build.
+
+The runner holds the loopback port from startup until cloudflared exits. The tunnel defaults to port 5174 so normal development can run alongside it on port 5173. To use another free port, run `BHA_TUNNEL_PORT=5175 npm run dev:tunnel`. Keep `cloudflared` on PATH and check its connection logs if the URL fails. Stop older manually started tunnels separately, since they may still forward to a Vite instance with the API proxy enabled.
+
 ## Development and repository instructions
 
 Read [AGENTS.md](AGENTS.md) for the central repository instruction index and task routing. Detailed engineering and Git rules are in [docs/rules](docs/rules/). [Cursor repository rules](.cursor/rules/repository.mdc) contains concise editor conventions. Use the [public website validation guide](VALIDATION.md) for existing verification coverage.

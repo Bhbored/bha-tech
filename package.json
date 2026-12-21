@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n app,server \"npm run dev:app\" \"npm run dev:server\"",
+    "dev:tunnel": "node scripts/dev-tunnel.mjs",
     "dev:app": "npm run dev -w bha-app",
     "dev:server": "npm run dev -w bha-server",
     "start": "npm run start -w bha-server",
@@ -13,6 +14,7 @@
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces",
     "test": "vitest run --root bha-app",
+    "test:dev-tunnel": "vitest run --root bha-app tests/unit/devTunnel.test.ts",
     "test:browser": "npm run test:browser -w bha-app",
     "test:integration": "npm run test:integration -w bha-server",
     "db:generate": "npm run db:generate -w bha-server",
