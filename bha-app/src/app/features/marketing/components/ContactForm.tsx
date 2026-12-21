@@ -3,6 +3,7 @@ import { AlertCircle, ArrowUpRight, ChevronDown, CheckCircle2, LoaderCircle } fr
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { isContactApiConfigured } from "../api/contact";
+import { contactEmailUrl, contactWhatsAppUrl } from "../data/contactChannels";
 import { services } from "../data/marketing";
 import type { ContactFormData } from "../types/contact";
 
@@ -50,6 +51,7 @@ export function ContactForm() {
   const [result, action, pending] = useActionState(contactAction, {});
   const [values, setValues] = useState(empty);
   const [edited, setEdited] = useState<Set<string>>(new Set());
+  const available = isContactApiConfigured();
 
   useEffect(() => {
     if (serviceOptions.some(({ value }) => value === state?.inquiry)) {
@@ -94,13 +96,21 @@ export function ContactForm() {
   }
 
   return (
-    <form ref={form} className="inquiry-form" noValidate action={action} aria-busy={pending}>
+    <form ref={form} className="inquiry-form" aria-labelledby="inquiry-heading" noValidate action={action} aria-busy={pending}>
+      <h3 id="inquiry-heading">Tell us about your project.</h3>
+      {!available && (
+        <p id="contact-unavailable" className="form-unavailable" role="status">
+          Online inquiry submission is temporarily unavailable. Please{" "}
+          <a href={contactEmailUrl}>email us</a> or{" "}
+          <a href={contactWhatsAppUrl}>chat on WhatsApp</a>.
+        </p>
+      )}
       <fieldset disabled={pending} className="form-grid">
         {fields.map(({ name, label, type, autoComplete, required }) => (
           <div key={name}>
             <label htmlFor={`contact-${name}`}>
               {label}
-              {required ? <span aria-hidden="true"> *</span> : null}
+              {!required && <span className="form-optional"> (optional)</span>}
             </label>
             <input
               type={type}
@@ -114,7 +124,7 @@ export function ContactForm() {
         ))}
         <div>
           <label htmlFor="contact-service">
-            Service interested in <span aria-hidden="true">*</span>
+            Interested in
           </label>
           <div className="choice-field">
             <select required {...field("service")}>
@@ -131,7 +141,7 @@ export function ContactForm() {
         </div>
         <div>
           <label htmlFor="contact-projectType">
-            Estimated project type <span aria-hidden="true">*</span>
+            Project type
           </label>
           <div className="choice-field">
             <select required {...field("projectType")}>
@@ -148,28 +158,24 @@ export function ContactForm() {
         </div>
         <div className="form-message">
           <label htmlFor="contact-message">
-            Message <span aria-hidden="true">*</span>
+            Tell us about your project
           </label>
           <textarea
             rows={4}
             required
-            placeholder="We need a faster way to track orders…"
+            placeholder="Tell us about your idea, business needs or the problem you want to solve."
             {...field("message")}
           />
           <FieldError id="error-message" message={error("message")} />
         </div>
       </fieldset>
       <label className="form-consent">
-        <input type="checkbox" disabled={pending} required {...field("consent")} />I agree that BHA
-        Tech may use these details to respond to my inquiry.
+        <input type="checkbox" disabled={pending} required {...field("consent")} />
+        <span>
+          I agree that BHA Tech may use these details to respond to my inquiry.
+        </span>
       </label>
       <FieldError id="error-consent" message={error("consent")} />
-      {!isContactApiConfigured() && !result.message && (
-        <p className="form-status" role="status">
-          <AlertCircle size={18} aria-hidden="true" />
-          Online inquiry submission is temporarily unavailable. Please check back soon.
-        </p>
-      )}
       {result.received && !edited.size && (
         <p className="form-status text-success" role="status">
           <CheckCircle2 size={18} aria-hidden="true" /> Your message was received. We will get back
@@ -181,14 +187,19 @@ export function ContactForm() {
           <AlertCircle size={18} aria-hidden="true" /> {result.message}
         </p>
       )}
-      <button type="submit" className="button-primary" disabled={pending}>
+      <button
+        type="submit"
+        className="button-primary"
+        disabled={!available || pending}
+        aria-describedby={available ? undefined : "contact-unavailable"}
+      >
         {pending ? (
           <>
             <LoaderCircle aria-hidden="true" className="animate-spin" size={18} /> Sending…
           </>
         ) : (
           <>
-            Send Inquiry <ArrowUpRight size={19} aria-hidden="true" />
+            Send Inquiry {available && <ArrowUpRight size={19} aria-hidden="true" />}
           </>
         )}
       </button>

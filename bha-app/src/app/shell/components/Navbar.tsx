@@ -1,5 +1,5 @@
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTheme } from "@/app/providers/useTheme";
 import { Logo } from "@/app/shared/components/Logo";
@@ -32,7 +32,7 @@ export function Navbar() {
       else if (Math.abs(travel) > 14) setCompact(travel > 0);
       previous = current;
       const active = sections.find(
-        (section) => section.getBoundingClientRect().top < window.innerHeight * 0.35,
+        (section) => section.getBoundingClientRect().top <= (headerRef.current?.firstElementChild?.getBoundingClientRect().bottom ?? 0) + 28,
       );
       setActiveSection(active?.dataset.navSection ?? "home");
       frame = 0;
@@ -50,7 +50,7 @@ export function Navbar() {
     };
   }, [pathname]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     const content = document.querySelectorAll<HTMLElement>("main, footer");
     document.body.style.overflow = "hidden";
@@ -141,16 +141,20 @@ export function Navbar() {
           </button>
         </div>
       </nav>
-      {open && (
-        <nav id="mobile-menu" className="mobile-nav-panel" aria-label="Mobile navigation">
-          <div className="container-shell">
-            {links}
-            <Link to={hrefFor("contact")} className="button-primary">
-              Start a project <ArrowUpRight size={18} aria-hidden="true" />
-            </Link>
-          </div>
-        </nav>
-      )}
+      <nav
+        id="mobile-menu"
+        className="mobile-nav-panel"
+        aria-label="Mobile navigation"
+        inert={!open}
+        aria-hidden={!open}
+      >
+        <div className="container-shell">
+          {links}
+          <Link to={hrefFor("contact")} className="button-primary">
+            Start a project <ArrowUpRight size={18} aria-hidden="true" />
+          </Link>
+        </div>
+      </nav>
     </header>
   );
 }

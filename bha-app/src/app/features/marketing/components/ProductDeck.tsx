@@ -2,7 +2,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Pause, Play } from "lucide-react";
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { useProductGallery } from "../hooks/useProductGallery";
 import type { Product } from "../types/marketing";
 
@@ -12,6 +12,7 @@ export function ProductDeck({ products }: { products: readonly Product[] }) {
   const count = products.length;
   const gallery = useProductGallery(count);
   const { root: deck, index, direction, select, playing, reduced } = gallery;
+  const previousPanel = useRef<HTMLElement | null>(null);
   const detailsId = useId();
   const current = products[index];
   const first = Math.max(0, Math.min(index - 1, count - 3));
@@ -36,7 +37,18 @@ export function ProductDeck({ products }: { products: readonly Product[] }) {
 
   useGSAP(
     () => {
+      const previous = previousPanel.current;
+      previousPanel.current = deck.current?.querySelector(".product-detail:not([inert])") ?? null;
       if (!current || reduced) return;
+      // Only stacked layouts take inactive panels out of the grid.
+      if (previous?.inert && getComputedStyle(previous).position === "absolute") {
+        gsap.from(".product-stage", {
+          height: previous.offsetHeight,
+          duration: 0.45,
+          ease: "power3.out",
+          clearProps: "height",
+        });
+      }
       gsap
         .timeline({ defaults: { ease: "power3.out" } })
         .from(".product-detail:not([inert])", {

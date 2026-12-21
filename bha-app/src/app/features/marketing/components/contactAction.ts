@@ -12,16 +12,13 @@ export async function contactAction(
   _previous: ContactState,
   form: FormData,
 ): Promise<ContactState> {
+  if (!isContactApiConfigured()) return {};
+
   const result = contactSchema.safeParse({
     ...Object.fromEntries(form),
     consent: form.has("consent"),
   });
   if (!result.success) return { errors: result.error.flatten().fieldErrors };
-  if (!isContactApiConfigured()) {
-    return {
-      message: "Online inquiry submission is temporarily unavailable. Please try again later.",
-    };
-  }
   try {
     await submitContactForm(result.data);
     return { received: true };

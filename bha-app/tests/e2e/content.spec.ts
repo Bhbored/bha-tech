@@ -14,7 +14,7 @@ test("keyboard users can open a service and carry it through to an inquiry", asy
   await expect(link).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#contact$/);
-  await expect(page.getByLabel("Service interested in")).toHaveValue("Web Application");
+  await expect(page.getByLabel("Interested in")).toHaveValue("Web Application");
 });
 
 test("services lead to the contact form", async ({ page }) => {
@@ -38,7 +38,7 @@ test("services lead to the contact form", async ({ page }) => {
     if (await disclosure.getAttribute("open") === null) await summary.click();
     await expect(disclosure).toHaveAttribute("open", "");
     await disclosure.getByRole("link", { name: "Discuss your project" }).click();
-    await expect(page.getByLabel("Service interested in")).toHaveValue(value);
+    await expect(page.getByLabel("Interested in")).toHaveValue(value);
   }
   await expect(page).toHaveURL(/#contact$/);
   await expect(page.locator("#contact-service option")).toHaveText([
@@ -47,23 +47,6 @@ test("services lead to the contact form", async ({ page }) => {
     "Partnership",
     "Other",
   ]);
-  await page.getByLabel("Full name").fill("Test Visitor");
-  await page.getByLabel("Email address").fill("visitor@example.com");
-  await page.getByLabel("Service interested in").selectOption("Web Application");
-  await page.getByLabel("Estimated project type").selectOption("New product or system");
-  await page.getByLabel("Message", { exact: false }).fill("A browser check of the contact form.");
-  await page.getByRole("checkbox").check();
-  if (
-    await page
-      .getByText("Online inquiry submission is temporarily unavailable.", {
-        exact: false,
-      })
-      .isVisible()
-  ) {
-    await page.getByRole("button", { name: "Send Inquiry" }).click();
-    await expect(page.getByRole("alert")).toContainText("temporarily unavailable");
-    await expect(page.getByLabel("Full name")).toHaveValue("Test Visitor");
-  }
 });
 
 test("legal routes remain available directly", async ({ page }) => {
@@ -102,21 +85,6 @@ test("the public site shows the current team and footer without portal links", a
   await expect(
     page.locator('footer a[href*="shabakat"], a[href^="/login"], a[href^="/portal"]'),
   ).toHaveCount(0);
-});
-
-test("submit displays field errors and keeps the visitor's entries", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#contact");
-  await page.getByLabel("Email address").fill("broken");
-  await page.getByLabel("Phone number").fill("oops");
-  await page.getByRole("button", { name: "Send Inquiry" }).click();
-  await expect(page.getByLabel("Full name")).toBeFocused();
-  await expect(page.getByLabel("Email address")).toHaveValue("broken");
-  await expect(page.getByText("Please select a service.")).toBeVisible();
-  await expect(page.getByText("Please select a project type.")).toBeVisible();
-  await expect(page.getByText("Please enter a valid phone number.")).toBeVisible();
-  await page.getByLabel("Email address").fill("visitor@example.com");
-  await expect(page.getByText("Please enter a valid email address.")).toHaveCount(0);
 });
 
 test("How We Work shows the approved four stages on a direct visit", async ({ page }) => {

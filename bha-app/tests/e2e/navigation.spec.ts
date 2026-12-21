@@ -35,7 +35,7 @@ test("homepage, desktop and footer follow the approved order and links focus eve
   await expect(page.getByRole("navigation", { name: "Explore BHA Tech" }).getByRole("link"))
     .toHaveText(labels.slice(1));
   for (const id of ids) {
-    await page.locator(`[data-nav-link="${id}"]`).click();
+    await page.locator(`.desktop-navigation [data-nav-link="${id}"]`).click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
     await expect(page.locator(`#${id}`)).toBeFocused();
   }
@@ -48,7 +48,7 @@ test("Tab continues at the chosen section after keyboard navigation", async ({ p
   await start.press("Enter");
   await expect(page.locator("#contact")).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Full name")).toBeFocused();
+  await expect(page.getByRole("link", { name: "Email us bourhan@bhatech-solutions.com" })).toBeFocused();
   await page.getByRole("link", { name: "Home", exact: true }).press("Enter");
   await expect(page.locator("#home")).toBeFocused();
   await page.keyboard.press("Tab");
@@ -82,7 +82,7 @@ test("process hash supports direct loads, legal links, history and keyboard cont
   for (const path of ["/privacy", "/terms"]) {
     await page.goto(path);
     const link = path === "/privacy"
-      ? page.locator('[data-nav-link="process"]')
+      ? page.locator('.desktop-navigation [data-nav-link="process"]')
       : page.getByRole("navigation", { name: "Explore BHA Tech" }).getByRole("link", { name: "How We Work" });
     await link.press("Enter");
     await expect(page).toHaveURL(/\/#process$/);
@@ -101,7 +101,7 @@ test("scrolling activates How We Work without changing the URL hash", async ({ p
     await page.locator(`#${id}`).evaluate((section) => {
       window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top - 90, behavior: "instant" });
     });
-    await expect(page.locator(`[data-nav-link="${id}"]`)).toHaveAttribute("aria-current", "location");
+    await expect(page.locator(`.desktop-navigation [data-nav-link="${id}"]`)).toHaveAttribute("aria-current", "location");
   }
   await expect(page).toHaveURL(/\/$/);
 });
@@ -142,4 +142,29 @@ test("hero copy, metadata and CTA destinations match the approved content", asyn
   await mobileProject.press("Enter");
   await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toHaveCount(0);
   await expect(page.locator("#contact")).toBeFocused();
+});
+
+test("mobile section links settle below the header from home and legal routes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [path, mode] of [
+    ["/#home", "no-preference"], ["/privacy", "no-preference"], ["/terms", "reduce"],
+  ] as const) {
+    await page.emulateMedia({ reducedMotion: mode });
+    await page.goto(path);
+    await page.getByRole("button", { name: "Open menu" }).press("Enter");
+    const menu = page.getByRole("navigation", { name: "Mobile navigation" });
+    await menu.getByRole("link", { name: "Contact", exact: true }).press("Enter");
+    await expect(page).toHaveURL(/\/#contact$/);
+    await expect(menu).toHaveCount(0);
+    await expect(page.locator("main")).not.toHaveAttribute("inert");
+    const contact = page.locator("#contact");
+    await expect(contact).toBeFocused();
+    await expect.poll(() => contact.evaluate((section) => {
+      const header = document.querySelector(".site-header")!;
+      return Math.abs(section.getBoundingClientRect().top - header.getBoundingClientRect().bottom);
+    })).toBeLessThan(3);
+    await expect(contact).toHaveCSS("outline-style", "none");
+    await page.getByRole("button", { name: "Open menu" }).press("Enter");
+    await expect(menu.getByRole("link", { name: "Contact", exact: true })).toHaveAttribute("aria-current", "location");
+  }
 });

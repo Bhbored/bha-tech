@@ -88,6 +88,7 @@ test.describe("touch interaction", () => {
   test("tapping an exposed portrait selects it with no transition in reduced motion", async ({ page }) => {
     await page.goto("/#about");
     const team = carousel(page);
+    await expect(page.locator("#about")).toBeFocused();
     await team.locator(".portrait-stage").scrollIntoViewIfNeeded();
     await expect(team.locator(".portrait-wheel")).toHaveCSS("transition-property", "none");
     const target = team.getByRole("button", { name: "Abdallah", exact: true });

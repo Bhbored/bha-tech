@@ -801,23 +801,97 @@ Each subsection must follow the research, prototype, approval, implementation an
 
 #### Phase 2.6 — Contact Us
 
-- [ ] Confirm available official contact information.
-- [ ] Evaluate useful communication channels.
-- [ ] Review the existing inquiry form and submission behavior.
-- [ ] Design the direct-contact and inquiry-form layout.
-- [ ] Review required-field indicators and validation feedback.
-- [ ] Create and approve an interactive HTML prototype.
-- [ ] Implement approved contact enhancements.
-- [ ] Verify contact links, form behavior and responsiveness.
+- [x] Confirm available official contact information.
+- [x] Evaluate useful communication channels.
+- [x] Review the existing inquiry form and submission behavior.
+- [x] Design the direct-contact and inquiry-form layout.
+- [x] Refine the About-to-Contact transition using the measured baseline.
+- [x] Review required-field indicators and validation feedback.
+- [x] Abdallah approved direct implementation and waived the standalone prototype.
+- [x] Implement approved contact enhancements.
+- [x] Verify contact links, form behavior and responsiveness.
+
+**Baseline before implementation approval**
+
+> Refine the About-to-Contact transition in the Contact prototype. Both sections use `.section-space` and share the page background without a boundary rule. Chrome measured 72 px of padding on each side at 390 and 768 px (144 px combined) and about 118 px on each side at 1440 px (236 px combined), in both themes. Other major transitions use the existing `--color-line` border and/or a surface change. Evaluate one subtle 1 px Contact top rule using that token and a shorter Contact top inset, starting at half the shared section spacing. Preserve the approved About layout and Contact bottom spacing. Verify the scroll transition and `/#contact` in both themes before implementation approval.
+
+**Implementation**
+
+- The approved introduction leads to email and WhatsApp links. Their destinations are also available in the form notice. The desktop columns stack on smaller screens, and the decorative plane was removed to give the contact information priority.
+- With `VITE_API_BASE_URL` unset, the notice links to both direct channels and Send Inquiry is disabled. Entries remain editable. A configured base still uses the existing validation, service prefilling, consent, and `POST /api/contact` contract.
+- One 1 px `--color-line` border marks Contact. Its top padding is half the shared section spacing. About's bottom padding and Contact's bottom padding continue to use the shared spacing. This implements the transition discussed in the baseline above.
+
+**Verification**
+
+- Lint, workspace typecheck, 2 unit tests, production build with `VITE_API_BASE_URL` unset, and `git diff --check` passed. All 51 Chrome tests passed against the local production preview, with the configured contact case using a separate Vite instance and intercepted requests. Coverage includes exact links and copy, service prefilling, keyboard focus, validation announcements, disabled submission without a request, and mocked loading, failure, retry and success.
+- Both themes passed direct `/#contact` navigation and layout checks at 320, 390, 768 and 1440 px. Contact starts after the About section with a 1 px rule and 36 px of top padding at the first three widths, rising to about 59 px at 1440 px. About's bottom padding stayed at 72 px and about 118 px respectively. The Chrome suite also ran axe scans in both themes.
+- Desktop and mobile screenshots are in `/tmp/bha-phase26-review.igFYFa/`. Delivery verification used mock requests. Physical devices and screen readers were outside this run. Abdallah's visual review is pending.
+
+**Visual refinement**
+
+- The direct channels now have a group label, larger full-row links, a WhatsApp icon, and small diagonal arrows. The form has its own heading, explicit optional labels, aligned controls, clearer focus outlines, and a wider primary action when delivery is configured. The unavailable notice sits before the fields, with direct alternatives and a disabled send action.
+- Reviewed the refined composition in both themes at 390, 768, and 1440 px. The form stacks below the contact details at 390 and 768 px and sits alongside them at 1440 px. Screenshots are in `/tmp/bha-phase26-refined-review/`.
+- Lint, typecheck, 2 unit tests, production build, and `git diff --check` passed. The full Chrome run passed 48 cases and exposed three selectors that matched both the new form heading and the textarea. After scoping them to the textbox, all five Contact tests passed on the production preview before the full rerun was interrupted. The standalone Chrome Contact suite then passed all five cases. Requests used local mocks.
+
+**Approved Concept A**
+
+- Abdallah approved Concept A in `~/Downloads/bha-contact-design-concepts.html`. Production now uses two bordered, full-card contact links alongside the form, a rule beneath the form heading, and an inline availability message. The cards sit side by side at tablet width and stack on mobile. The About transition, approved destinations, and form delivery behavior are preserved.
+- Lint, workspace typecheck, 2 unit tests, the production build, all 51 Chrome tests, and `git diff --check` passed. Contact was reviewed at 390, 768, and 1440 px in both themes. Configured delivery used intercepted requests. Screenshots are in `/tmp/bha-concept-a-review.xYyxGe/`. Final visual review is pending.
 
 #### Phase 2.7 — Footer
 
-- [ ] Review existing footer content and design.
-- [ ] Update navigation links.
-- [ ] Add approved contact and social information.
-- [ ] Verify legal page links.
-- [ ] Implement approved visual improvements.
-- [ ] Verify responsiveness and theme consistency.
+- [x] Review existing footer content and design.
+- [x] Preserve the existing Explore links and destinations.
+- [x] Add approved contact and social information.
+- [x] Verify legal page links.
+- [x] Implement approved visual improvements.
+- [x] Verify responsiveness and theme consistency.
+
+Abdallah approved direct implementation. The upper footer groups BHA Tech, Explore, and Connect, with three desktop columns and reflow at smaller widths. Connect uses the shared email and WhatsApp details and the approved LinkedIn destination. The original wordmark, Back to top, copyright, and legal links are preserved.
+
+Chrome verified the footer at 390, 768 and 1440 px in both themes, the exact link destinations, keyboard focus, the legal links, and Back to top. Desktop and mobile screenshots are in `/tmp/bha-footer-legal-review.Cs3too/`.
+
+**Final design refinement.** Abdallah approved `~/Downloads/bha-footer-concepts.html` as the design reference. The production footer uses the reference’s editorial grouping with BHA section labels, a larger company statement, and icon-led contact rows. A ruled band frames the original vector wordmark, and Back to top sits with the legal links and copyright. The grid keeps three desktop columns, gives the company statement a full tablet row, and stacks the groups on mobile.
+
+Lint, workspace typecheck, 2 unit tests, production build, all 54 Chrome tests, and `git diff --check` passed. Footer checks verified link destinations, keyboard focus, legal navigation, Back to top, logo alignment, and reflow at 390, 768, and 1440 px in both themes. Screenshots are in `/tmp/bha-final-footer.9rUdcB/`. Verification used simulated Chrome viewports. Final visual review is pending.
+
+#### Pending refinements from Abdallah's visual review — 2026-12-21
+
+**Observed in desktop, tablet, and mobile review.** Orange horizontal rules appeared at the About–Contact and Contact–Footer transitions. The small editorial labels, product identifiers, and Footer communication text need more prominence. At smaller widths, editorial alignment varies by section, the Contact email wraps awkwardly, and the Footer groups and lower links need tighter alignment. Mobile menu dismissal, scrolling, and navigation state need further review.
+
+**Approved refinement direction.** Implementation awaits separate authorization.
+
+- **Design consistency.** Remove the orange rules at both transitions while preserving alternating section backgrounds and appropriate neutral separators. Trace the source of the orange lines, including whether they appear as part of keyboard focus, and preserve visible focus. Inspect shared components and CSS before slightly increasing the three-bar label sizes in Hero, Products, Services, Process, About and its subsections, Contact, and Footer. Slightly increase small product identifiers, including Shabakat.
+- **Footer communication rows.** Preserve the approved desktop composition. Slightly increase the Email, WhatsApp, and LinkedIn typography and ensure the entire row is clickable. On hover, turn the label orange while keeping contact details neutral. Remove unnecessary underlining and provide a subtle hover background, smooth transitions, and visible keyboard focus.
+- **Tablet and mobile alignment.** Review Products, Services, How We Work, About, Contact, and Footer individually. Center editorial headings, descriptions, and other suitable content while preserving the centered Hero. Keep form labels, input text, and functional controls left-aligned where appropriate. Scope alignment to individual sections and components.
+- **Mobile Contact.** Center the introduction and direct communication presentation. Keep the full email address on one line at standard mobile widths where practical. At narrower widths, allow a readable wrap that avoids horizontal overflow. Preserve functional form alignment.
+- **Mobile Footer.** Center the company, navigation, and communication groups. Remove redundant horizontal separators, refine communication typography and spacing, align the copyright and legal links, and integrate Back to top. Preserve the original oversized BHA TECH logo.
+
+**Pending navigation investigation.** Trace the mobile menu close, scroll, and focus sequence and determine how the active indicator is set. The target behavior is smooth menu dismissal and scrolling to the selected section, with the correct fixed-header offset and active indicator. Preserve URL hashes, focus behavior, and reduced-motion support. Verify navigation from the homepage and both legal pages.
+
+**Verification for eventual implementation.** Check both themes at 320, 360, 390, 430, 768, 1024, 1280, 1440, and 1920 CSS px. Cover navigation, typography, alignment, wrapping, hover, keyboard focus, accessibility, and horizontal overflow. Run lint, workspace typecheck, unit tests, production build, the Chrome browser suite, and `git diff --check`.
+
+**Implementation for final visual review.** Abdallah authorized the visual and responsive refinements. The About and Contact focus indication now appears on their headings. The neutral section borders and alternating surfaces are preserved. Shared kicker and product identifier sizes increased. Footer communication rows use larger type and a subtle interaction surface, with an accent label and neutral contact details. Scoped responsive rules center editorial content and the mobile Footer while preserving form and control alignment. The mobile menu animates out with its links inert, releases the page before moving focus, and uses a fixed-header scroll offset. The active indicator follows the section just below the header. Reduced motion continues to disable animation.
+
+**Verification results.** Lint, workspace typecheck, 2 unit tests, production build, all 55 Chrome tests, and `git diff --check` passed. Chrome checked both themes at all nine requested widths, including horizontal overflow, keyboard navigation, and desktop accessibility scans. Added regressions verify a single-line email address at 390 px and mobile navigation from the homepage, Privacy Policy, and Terms of Use, including focus, URL, header offset, and active indicator with motion enabled and reduced. Complete Contact and Footer screenshots at 390, 768, and 1440 px are in `/tmp/bha-final-landing.K6VEmu/`. Verification used simulated Chrome viewports. Abdallah's final visual review is pending.
+
+**Final visual acceptance and Footer adjustments — 2026-12-21.** Abdallah visually approved the landing page refinements. The Footer adds `@bhasolution` beneath LinkedIn in the same secondary-detail style as the other channels. Connect titles now use an animated orange underline consistent with Explore hover; secondary contact details stay neutral and unadorned. Entire rows remain clickable and keyboard-focusable. Lint, workspace typecheck, five targeted Chrome checks (including destinations, keyboard focus, and hover consistency at 390 and 1440 px in both themes), and `git diff --check` passed. The browser checks ran at simulated viewports.
+
+#### Final targeted refinements — awaiting Abdallah’s visual review
+
+- Contact links used rectangular corners and the email wrapped at 320 and 360 px. Both links now use the Hero CTA radius with content-sized padding. In narrow columns the detail spans the row beneath the icon, title and arrow.
+- Centering each Connect row independently staggered the icons and text. The centered list now aligns rows to a common start below 900 px. LinkedIn retains `@bhasolution`. Explore previously used a static underline. It now shares the animated underline with Connect titles while secondary details remain neutral.
+- Hidden grid panels stretched shorter products to Shabakat’s height despite zero minimum height. At 430 px Parcelway went from 609 to 353 px including borders. Below 900 px only the active panel sizes the grid. GSAP eases the stage from the outgoing height and clears the inline height afterward. Reduced motion skips the tween. Desktop sizing is unchanged.
+
+Chrome checked all three products, alignment, single-line email and overflow at 320, 360, 390, 430, 768, 1024 and 1440 px in both themes. Lint, workspace typecheck, two unit tests, production build and all 61 Chrome tests passed. After expanding hover and keyboard coverage, all 17 Footer/legal tests passed. `git diff --check` passed. Before and after screenshots from simulated Chrome viewports are in `/tmp/bha-target/`.
+
+Abdallah clarified that the three Connect titles themselves should center on narrow mobile. The title blocks now center above their details, with icons aligned to a common left edge. A focused regression checks title centers at 320, 360, 390 and 430 px in both themes. All 14 focused Footer hover and alignment checks pass.
+
+#### Separate development tooling investigation — Cloudflare Quick Tunnel
+
+**Observed.** Restarting Quick Tunnel generates a new hostname and currently requires a manual update to Vite's `allowedHosts` configuration. The earlier repository preparation record also flagged possible exposure through Vite's `/api` proxy.
+
+**Pending investigation.** Confirm the installed Vite version and its host validation behavior, including support for `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`. Evaluate passing only the exact generated hostname and how to integrate that into a maintainable development startup workflow. Assess whether a named Cloudflare Tunnel is feasible. Review the security implications of each approach, including forwarded paths and unintended API exposure. Keep host validation enabled and restrict the allowlist to specific hosts. No solution has been approved.
 
 #### Acceptance Criteria
 
@@ -832,9 +906,9 @@ Each subsection must follow the research, prototype, approval, implementation an
 
 ---
 
-### Phase 3 — Privacy Policy and Terms of Service
+### Phase 3 — Privacy Policy and Terms of Use
 
-**Status:** Pending
+**Status:** Drafts implemented locally. Company and professional legal review pending.
 
 #### Objective
 
@@ -842,17 +916,29 @@ Complete the existing legal pages with researched and appropriate content.
 
 #### Tasks
 
-- [ ] Inspect existing legal pages.
-- [ ] Research relevant general website provisions.
-- [ ] Inspect actual website data collection and processing behavior.
-- [ ] Identify company-specific information requiring confirmation.
-- [ ] Draft Privacy Policy content.
-- [ ] Draft Terms of Service content.
-- [ ] Review factual and legal assumptions.
+- [x] Inspect existing legal pages.
+- [x] Research relevant general website provisions.
+- [x] Inspect website behavior in the repository.
+- [x] Identify company-specific information requiring confirmation.
+- [x] Draft Privacy Policy content.
+- [x] Draft Terms of Use content.
+- [x] Review factual and legal assumptions for draft preparation.
 - [ ] Obtain company approval for company-specific provisions.
 - [ ] Integrate approved content.
-- [ ] Verify layout, accessibility and navigation.
-- [ ] Record any outstanding legal review requirements.
+- [x] Verify layout, accessibility and navigation.
+- [x] Record outstanding legal review requirements.
+
+#### Evidence and review questions
+
+- The public form collects name, email, service, project type, message and response consent, with optional phone and company. It holds draft entries in component state. An unconfigured build disables sending. A configured build posts validated information to its configured endpoint. The included Express server has no contact route. Confirm the deployed configuration, who handles direct inquiries, and any delivery provider, recipients and storage before enabling online submission.
+- The public app stores the theme in local storage under `bha-theme`. The finance portal sets its own session cookie on sign-in. No public analytics, tracking tags, or session storage usage was found in the reviewed source. Fonts and artwork are served with the app. Express is the documented serving arrangement and sets security headers. Confirm the live host, network intermediaries, region, request logs, analytics, cookies, mailbox and messaging practices, access safeguards, retention and deletion schedules, backups, and international transfers. Repository evidence alone does not establish live deployment behavior.
+- Articles 31 and 74 call for separate review. Article 31 addresses identification and related disclosures for electronic commerce. Article 74 refers professional online publishers to Article 31 identification details, so the absence of an online checkout does not settle the identification question. Confirm the operator’s legal name, legal form, representative, business address, registration and tax details where applicable, and whether other disclosures apply. [Lebanese National Human Rights Commission, Law No. 81/2018](https://nhrclb.org/archives/8228).
+- Articles 85–93 inform scope, purpose, notice at collection, retention, objection and security. Counsel should confirm the operator and recipients, the notice required under Article 88, and whether any notice belongs directly on the inquiry form before it is enabled. Confirm whether Article 94 exemptions apply or Article 95 declaration or Article 97 licensing steps are needed, with their records under Articles 96 and 98. An inquiry checkbox alone does not resolve those questions. [Law text in Arabic](https://nhrclb.org/archives/8228) · [English reference translation](https://smex.org/wp-content/uploads/2018/10/E-transaction-law-Lebanon-Official-Gazette-English.pdf).
+- Articles 99–102 address access, correction and related remedies, with specific exceptions in Articles 103–105. Articles 106–109 address enforcement. Confirm who receives and verifies rights requests, the applicability of Article 107’s ten-working-day provision, the escalation process, and current implementing requirements. Confirm rights to use and license website materials, any mandatory consumer terms, governing law and forum, warranties and liability wording, notice process, and the effective date. [Law text in Arabic](https://nhrclb.org/archives/8228) · [Council of Europe comparative study](https://rm.coe.int/3692-1-2-study-pdp-lebanon-coe-108-/1680a1caa2).
+
+#### Verification
+
+Both direct routes passed in Chrome at 390, 768 and 1440 px in both themes, including draft notices, numbered headings, contact links and layout without horizontal overflow. Lint, workspace typecheck, 2 unit tests, production build with inquiry delivery unconfigured, all 54 Chrome tests, and `git diff --check` passed for the combined work. The review folder `/tmp/bha-footer-legal-review.Cs3too/` contains screenshots and the complete rendered text of both drafts. Checks used simulated viewports and local infrastructure.
 
 #### Acceptance Criteria
 

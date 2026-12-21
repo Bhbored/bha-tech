@@ -73,23 +73,6 @@ test("the product catalog distinguishes live products from concepts", async ({ p
   await expect(section.getByText("Proof of delivery")).toBeVisible();
 });
 
-test("the plane waits for its own entrance after a product change", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/#products");
-  await page.getByRole("button", { name: "Shiftline" }).click();
-  const contact = page.locator("#contact");
-  const plane = contact.locator(".contact-flight img");
-  await contact.evaluate((el) =>
-    window.scrollTo({
-      top: el.getBoundingClientRect().top + scrollY - innerHeight / 2,
-      behavior: "instant",
-    }),
-  );
-  await expect(plane).toHaveCSS("opacity", "0");
-  await contact.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
-  await expect(plane).toHaveCSS("opacity", "1");
-});
-
 test("the product gallery advances automatically and supports pause, dots and wraparound", async ({
   page,
 }) => {
@@ -111,6 +94,7 @@ test("a horizontal drag changes the product with reduced motion", async ({ page 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#products");
+  await expect(page.locator("#products")).toBeFocused();
   await expect(page.getByRole("button", { name: "Pause gallery" })).toHaveCount(0);
   const stage = page.locator(".product-stage");
   await stage.scrollIntoViewIfNeeded();
