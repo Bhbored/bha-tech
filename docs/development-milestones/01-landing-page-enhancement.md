@@ -1419,4 +1419,14 @@ The final review must include:
 | Documentation review | Pending |
 | Bourhan's final approval | Pending |
 
+### 12.4 Social sharing brand assets — 2026-12-21
+
+- Replaced the legacy blue Apple touch image with a 180 × 180 dark icon using the exact BHA mark paths from the shared logo component, the current foreground color and orange insert. Updated the SVG favicon and PNG fallback to use the complete BHA mark with the same palette.
+- Added `bha-app/public/og-image.png` at 1200 × 630 (32 KB). It uses the current BHA mark geometry, TECH wordmark, `#09090b` background, `#ff6025` accent and generous margins. No new logo or site section was introduced.
+- Added static Open Graph and Twitter Card fields to `bha-app/index.html`; retained the approved page title and description. The image path is root-relative so the request remains on the production or Quick Tunnel host.
+- **Crawler limitation:** No verified production hostname is present in this checkout. WhatsApp's published guidance requires an absolute `og:image`, so root-relative metadata may not satisfy crawlers that enforce that requirement. Production-domain compliance remains open until a verified origin can be supplied. Existing platform previews may be cached.
+- **Manual preview verification:** Abdallah visually verified and approved the new WhatsApp link preview on 2026-12-21. The final preview used the current BHA mark and wordmark. Track a verified absolute production `og:image` origin in Phase 6 SEO; do not infer or invent the hostname.
+- **Verification:** Lint, workspace typecheck, 9 unit tests, production build and `git diff --check` passed. The initial HTML and PNG returned HTTP 200 from a local static production-build server and from a temporary public Quick Tunnel, with the expected metadata, content type and image dimensions. Vite's development server and repository tunnel runner both stopped with `EMFILE` while starting file watchers; the tunnel check therefore used the built static frontend. The tunnel and local server were stopped after verification.
+- The checkout was clean on `abdallah-dev` before branch creation, and its local upstream-tracking ref matched. A fresh remote fetch and `ls-remote` could not complete because GitHub DNS resolution was unavailable. The task branch was created from the locally matching `abdallah-dev` ref. No commit, merge, push or deployment is authorized by this entry.
+
 Bourhan reviews `abdallah-dev` and either requests further changes or approves its integration into shared `dev`. Pull requests are not required. Final milestone approval does not automatically authorize a commit, push, merge, production promotion or deployment; each protected operation requires the applicable explicit authorization.

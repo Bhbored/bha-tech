@@ -1,5 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 880">
   <rect width="880" height="880" rx="192" fill="#09090b"/>
-  <path transform="translate(128 152)" fill="#ff692e" fill-rule="evenodd"
-    d="M0 0h409c192 0 216 174 142 268 129 73 109 307-114 307H0V231h392c120 0 113-124 4-124H0ZM106 334v140h325c113 0 110-140-3-140Z"/>
+  <g transform="translate(92 304) scale(.372)">
+    <path fill="#f8f8f9" fill-rule="evenodd"
+      d="M0 0h409c192 0 216 174 142 268 129 73 109 307-114 307H0V231h392c120 0 113-124 4-124H0ZM106 334v140h325c113 0 110-140-3-140Z"/>
+    <path fill="#f8f8f9"
+      d="M663 0h111v226h342V0h112v416L1504 0l366 575h-152l-218-359-232 359h-152V325H774v250H663Z"/>
+    <path fill="#ff6025" d="M816 364h206L816 575Z"/>
+  </g>
 </svg>
