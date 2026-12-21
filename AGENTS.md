@@ -4,7 +4,7 @@ Use this file as the repository rule index. Follow applicable user instructions 
 
 ## Start here
 
-Read [Project context](docs/rules/project.md) and [Core behavior](docs/rules/core-behavior.md). Before editing, read [Development workflow](docs/rules/development-workflow.md), [Safety](docs/rules/safety.md), and [Git](docs/rules/git.md). The landing page milestone is [01 Landing Page Enhancement](docs/development-milestones/01-landing-page-enhancement.md).
+Read [Project context](docs/rules/project.md) and [Core behavior](docs/rules/core-behavior.md). Before editing, read [Development workflow](docs/rules/development-workflow.md), [Safety](docs/rules/safety.md), and [Git](docs/rules/git.md). The landing page milestone is [01 Landing Page Enhancement](docs/development-milestones/01-landing-page-enhancement.md). Public frontend design work must also consult the [Landing Page Design Architecture](docs/architecture/landing-page-design.md) for the implemented visual system and interaction patterns.
 
 ## Task routing
 

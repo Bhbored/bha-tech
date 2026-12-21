@@ -31,7 +31,7 @@ Read [AGENTS.md](AGENTS.md) for the central repository instruction index and tas
 
 Global `dev` is a shared integration branch; developers must not implement directly on it. Abdallah's personal integration branch is `abdallah-dev`. Create a dedicated task branch from `abdallah-dev` for each change, then verify locally. Bourhan reviews the integrated personal branch and requests changes or approves integration into global `dev`. Pull requests are not required; commits, pushes, merges and deployments require explicit authorization.
 
-The active public-site milestone is [Landing Page Enhancement](docs/development-milestones/01-landing-page-enhancement.md). The original site design reference remains [DESIGN.md](DESIGN.md) until the approved final design architecture replaces it.
+The active public-site milestone is [Landing Page Enhancement](docs/development-milestones/01-landing-page-enhancement.md). Consult the [Landing Page Design Architecture](docs/architecture/landing-page-design.md) before public frontend design work. [DESIGN.md](DESIGN.md) remains available until final Phase 8 consolidation.
 
 ## Database documentation
 

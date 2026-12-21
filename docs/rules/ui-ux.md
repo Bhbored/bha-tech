@@ -4,7 +4,8 @@ Apply these rules to public marketing and legal pages.
 
 ## Design direction and language
 
-- Read [DESIGN.md](../../DESIGN.md) before changing public website visual direction. Preserve its established brand and design language unless a change is approved.
+- Consult the [Landing Page Design Architecture](../architecture/landing-page-design.md) before public frontend design work. It documents the implemented identity, tokens, layout and interaction patterns.
+- Read [DESIGN.md](../../DESIGN.md) for legacy artwork details during Phase 8 consolidation. Preserve the established brand and design language unless a change is approved.
 - English is the current baseline. Arabic localization and RTL are a later milestone phase. Do not introduce unapproved language or directionality behavior.
 - Use verified company and product facts. Shabakat is an actual product. Shiftline and Parcelway are illustrative examples, not announced products.
 

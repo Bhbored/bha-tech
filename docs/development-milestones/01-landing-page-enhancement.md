@@ -6,10 +6,9 @@
 |---|---|
 | Project | BHA Tech |
 | Milestone | 01 — Landing Page Enhancement |
-| Status | Phase 2.5 completed; Phase 2.6 awaiting approval |
+| Status | Design architecture documentation complete and approved; Abdallah’s final portrait remains pending |
 | Shared integration branch | `dev` (no direct implementation) |
 | Personal integration branch | `abdallah-dev` |
-| Current task branch | `feat/phase-2-contact-footer` (preparation) |
 | Development environment | Localhost |
 | Primary scope | Public marketing website |
 | Initial language | English |
@@ -705,7 +704,7 @@ Source baseline is commit `78a78c3`. The public routes `/`, `/privacy`, and `/te
 
 ### Phase 2 — Existing Section Design and Content Enhancement
 
-**Status:** Pending
+**Status:** Phases 2.1–2.7 are implemented and Contact and Footer refinements are visually accepted. Abdallah’s final portrait remains a pending asset.
 
 #### Objective
 
@@ -836,7 +835,7 @@ Each subsection must follow the research, prototype, approval, implementation an
 **Approved Concept A**
 
 - Abdallah approved Concept A in `~/Downloads/bha-contact-design-concepts.html`. Production now uses two bordered, full-card contact links alongside the form, a rule beneath the form heading, and an inline availability message. The cards sit side by side at tablet width and stack on mobile. The About transition, approved destinations, and form delivery behavior are preserved.
-- Lint, workspace typecheck, 2 unit tests, the production build, all 51 Chrome tests, and `git diff --check` passed. Contact was reviewed at 390, 768, and 1440 px in both themes. Configured delivery used intercepted requests. Screenshots are in `/tmp/bha-concept-a-review.xYyxGe/`. Final visual review is pending.
+- Lint, workspace typecheck, 2 unit tests, the production build, all 51 Chrome tests, and `git diff --check` passed. Contact was reviewed at 390, 768, and 1440 px in both themes. Configured delivery used intercepted requests. Screenshots are in `/tmp/bha-concept-a-review.xYyxGe/`. Abdallah’s visual review is recorded with the final Contact and Footer refinement acceptance.
 
 #### Phase 2.7 — Footer
 
@@ -853,7 +852,7 @@ Chrome verified the footer at 390, 768 and 1440 px in both themes, the exact lin
 
 **Final design refinement.** Abdallah approved `~/Downloads/bha-footer-concepts.html` as the design reference. The production footer uses the reference’s editorial grouping with BHA section labels, a larger company statement, and icon-led contact rows. A ruled band frames the original vector wordmark, and Back to top sits with the legal links and copyright. The grid keeps three desktop columns, gives the company statement a full tablet row, and stacks the groups on mobile.
 
-Lint, workspace typecheck, 2 unit tests, production build, all 54 Chrome tests, and `git diff --check` passed. Footer checks verified link destinations, keyboard focus, legal navigation, Back to top, logo alignment, and reflow at 390, 768, and 1440 px in both themes. Screenshots are in `/tmp/bha-final-footer.9rUdcB/`. Verification used simulated Chrome viewports. Final visual review is pending.
+Lint, workspace typecheck, 2 unit tests, production build, all 54 Chrome tests, and `git diff --check` passed. Footer checks verified link destinations, keyboard focus, legal navigation, Back to top, logo alignment, and reflow at 390, 768, and 1440 px in both themes. Screenshots are in `/tmp/bha-final-footer.9rUdcB/`. Verification used simulated Chrome viewports. Abdallah’s visual review is recorded with the final Contact and Footer refinement acceptance.
 
 #### Pending refinements from Abdallah's visual review — 2026-12-21
 
@@ -877,7 +876,7 @@ Lint, workspace typecheck, 2 unit tests, production build, all 54 Chrome tests, 
 
 **Final visual acceptance and Footer adjustments — 2026-12-21.** Abdallah visually approved the landing page refinements. The Footer adds `@bhasolution` beneath LinkedIn in the same secondary-detail style as the other channels. Connect titles now use an animated orange underline consistent with Explore hover; secondary contact details stay neutral and unadorned. Entire rows remain clickable and keyboard-focusable. Lint, workspace typecheck, five targeted Chrome checks (including destinations, keyboard focus, and hover consistency at 390 and 1440 px in both themes), and `git diff --check` passed. The browser checks ran at simulated viewports.
 
-#### Final targeted refinements — awaiting Abdallah’s visual review
+#### Final targeted refinements — visually accepted
 
 - Contact links used rectangular corners and the email wrapped at 320 and 360 px. Both links now use the Hero CTA radius with content-sized padding. In narrow columns the detail spans the row beneath the icon, title and arrow.
 - Centering each Connect row independently staggered the icons and text. The centered list now aligns rows to a common start below 900 px. LinkedIn retains `@bhasolution`. Explore previously used a static underline. It now shares the animated underline with Connect titles while secondary details remain neutral.
@@ -887,11 +886,11 @@ Chrome checked all three products, alignment, single-line email and overflow at 
 
 Abdallah clarified that the three Connect titles themselves should center on narrow mobile. The title blocks now center above their details, with icons aligned to a common left edge. A focused regression checks title centers at 320, 360, 390 and 430 px in both themes. All 14 focused Footer hover and alignment checks pass.
 
-#### Section label and Footer refinement — visual review pending
+#### Section label and Footer refinement — visually accepted
 
 Shared marketing section kickers now use Geist at 14 px, semibold, with reduced tracking. The individual product identifier uses the same rule. Footer Connect separators and hover backgrounds were removed. On smaller layouts the icon remains alongside the centered title and the detail sits below, with larger icons and added vertical spacing. Destinations and title hover and focus styling are preserved.
 
-Lint, workspace typecheck, two unit tests, production build, all 71 Chrome tests and `git diff --check` passed. The responsive suite covers both themes and the nine requested widths, and the Footer suite exercises hover and keyboard focus. Simulated Chrome Footer screenshots at 390, 768 and 1440 px in both themes are under `artifacts/playwright/footer-legal-Footer-and-legal-drafts-fit-in-{dark,light}-mode/`. Physical device verification and final visual review remain pending.
+Lint, workspace typecheck, two unit tests, production build, all 71 Chrome tests and `git diff --check` passed. The responsive suite covers both themes and the nine requested widths, and the Footer suite exercises hover and keyboard focus. Simulated Chrome Footer screenshots at 390, 768 and 1440 px in both themes are under `artifacts/playwright/footer-legal-Footer-and-legal-drafts-fit-in-{dark,light}-mode/`. Physical device verification remains pending. Abdallah visually accepted the refinements.
 
 #### Separate development tooling investigation — Cloudflare Quick Tunnel
 
@@ -1135,7 +1134,7 @@ Introduce a complete Arabic website experience after the primary enhancements ar
 
 ### Phase 8 — Final Verification, Documentation and Approval
 
-**Status:** Pending
+**Status:** Design architecture documentation complete and approved. Other Phase 8 final verification and approval items remain pending.
 
 #### Objective
 
@@ -1151,7 +1150,7 @@ Complete final verification, consolidate design documentation and prepare the en
 - [ ] Review English and Arabic content.
 - [ ] Review unresolved issues and accepted limitations.
 - [ ] Inspect the final implemented design architecture.
-- [ ] Create `docs/architecture/landing-page-design.md`.
+- [x] Create and verify the [living design architecture](../architecture/landing-page-design.md) against the implemented baseline.
 - [ ] Integrate all relevant information from the existing `DESIGN.md`.
 - [ ] Verify that existing technical artwork and interaction documentation is preserved.
 - [ ] Verify that the new design document reflects the implemented website.
@@ -1287,13 +1286,13 @@ Failed, skipped or unavailable checks must be reported explicitly.
 |---|---|---|
 | 1.0 | Repository and engineering preparation | Completed |
 | 1 | Baseline and structural improvements | Completed |
-| 2 | Existing section design and content enhancement | In Progress (2.5 completed; Phase 2.6 awaiting approval) |
-| 3 | Privacy Policy and Terms of Service | Pending |
+| 2 | Existing section design and content enhancement | Implemented (2.1–2.7); Contact and Footer refinements accepted; founder portrait pending |
+| 3 | Privacy Policy and Terms of Service | Drafts implemented; company and professional legal review pending |
 | 4 | Competitor research and design enhancement | Pending |
 | 5 | Additional section evaluation | Pending |
 | 6 | Responsiveness, accessibility and performance | Pending |
 | 7 | Arabic localization | Pending |
-| 8 | Final verification, documentation and approval | Pending |
+| 8 | Final verification, documentation and approval | Design architecture documentation complete and approved; other final verification items pending |
 
 ### 11.2 Status Definitions
 
@@ -1311,15 +1310,17 @@ Failed, skipped or unavailable checks must be reported explicitly.
 | Decision | Status |
 |---|---|
 | Final hero content | Approved and implemented in Phase 2.1 |
-| Final Shabakat card presentation | Pending |
+| Final Shabakat card presentation | Implemented and visually accepted in Phase 2.2 |
 | Additional Shabakat screenshots or demonstrations | Pending |
-| Enriched service descriptions | Pending |
-| Final development process content | Pending |
-| About Us content structure | Pending |
+| Enriched service descriptions | Implemented and accepted in Phase 2.3 |
+| Final development process content | Implemented and accepted in Phase 2.4 |
+| About Us content structure | Implemented and accepted in Phase 2.5 |
 | Unified team portrait design | Implemented and visually accepted; Abdallah portrait pending |
 | Official contact information | Pending confirmation |
-| Final contact channels | Pending |
-| Contact section layout | Pending |
+| Final contact channels | Email and WhatsApp implemented; official contact information confirmation remains open |
+| Contact section layout | Implemented and visually accepted |
+| Footer refinements | Implemented and visually accepted |
+| Abdallah’s final founder portrait | Pending asset |
 | Company-specific legal provisions | Pending confirmation |
 | Helix-inspired enhancements | Pending research |
 | Additional website sections | Deferred to Phase 5 |
@@ -1373,34 +1374,14 @@ Initial milestone entry:
 - **Phase 2.5 design preparation:** Abdallah accepted the final Concept A prototype as a design reference. Production implementation remains pending explicit authorization.
 - **Phase 2.5 implementation:** Built the authorized editorial About section and founder carousel on `feat/phase-2-about`.
 - **Phase 2.5 closure:** Abdallah accepted the final visuals and authorized local integration and a non-force push of `abdallah-dev`. The closure rerun passed lint, typecheck, two unit tests, production build and all 48 Chrome browser tests, including both themes, responsive overflow, axe checks, carousel interaction and reduced motion.
-- **Next action:** Discuss Contact and Footer on `feat/phase-2-contact-footer`. Phase 2.6 implementation requires separate approval.
+- **Next action at that time:** Contact and Footer discussion and Phase 2.6 approval were pending. Subsequent implementation and visual acceptance are recorded in the later Phase 2.6 and 2.7 entries.
 - **Authorization status for intro closure:** Abdallah authorized the local commit, fast-forward into `abdallah-dev`, deletion of the merged local correction branch and creation of the Phase 2.3 branch. Pushes, remote branch changes, integration into shared `dev` or `main`, and deployment were outside this authorization.
 
 ## 12. Final Review and Approval
 
 ### 12.1 Permanent Documentation
 
-The following permanent design document will be created after the website enhancements are implemented and verified:
-
-`docs/architecture/landing-page-design.md`
-
-It will document:
-
-- Brand identity and design principles.
-- Visual identity and design tokens.
-- Typography.
-- Layout, spacing and responsive system.
-- Website information architecture.
-- Section design specifications.
-- Reusable UI components.
-- Artwork and asset management.
-- Animations and interactions.
-- Content principles.
-- Dark and light themes.
-- Accessibility.
-- Performance.
-- Localization and RTL support.
-- Design maintenance guidelines.
+The approved [landing page design architecture](../architecture/landing-page-design.md) records the implemented public frontend, including identity, tokens, layout, components, artwork and motion, accessibility, maintenance and remaining work. Documentation verification is complete. The original `DESIGN.md` remains preserved for later Phase 8 consolidation.
 
 The existing `DESIGN.md` must remain available throughout development.
 
