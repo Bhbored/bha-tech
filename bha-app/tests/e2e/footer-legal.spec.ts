@@ -9,9 +9,7 @@ test.use({ reducedMotion: "reduce" });
 test("Footer exposes the approved destinations and supports keyboard navigation", async ({ page }) => {
   await page.goto("/#contact");
   const footer = page.getByRole("contentinfo");
-  await expect(footer.getByRole("region", { name: "BHA Tech" })).toBeVisible();
-  await expect(footer.getByRole("heading", { level: 2 })).toHaveText(["BHA Tech", "Explore", "Connect"]);
-  await expect(footer.getByText("Based in Lebanon.")).toBeVisible();
+  await expect(footer.getByText("BHA Tech, Lebanon")).toBeVisible();
   const explore = footer.getByRole("navigation", { name: "Explore BHA Tech" });
   const destinations = [
     ["Products", "products"], ["Services", "services"], ["How We Work", "process"],
@@ -20,11 +18,13 @@ test("Footer exposes the approved destinations and supports keyboard navigation"
   for (const [label, id] of destinations) {
     await expect(explore.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", `/#${id}`);
   }
-  const connect = footer.getByRole("region", { name: "Connect" });
+  const connect = footer.getByRole("list", { name: "Connect" });
   const contactLinks = connect.getByRole("link");
   await expect(contactLinks).toHaveCount(3);
-  for (const [index, href] of [email, whatsapp, "https://www.linkedin.com/company/bhasolution"].entries()) {
-    await expect(contactLinks.nth(index)).toHaveAttribute("href", href);
+  for (const [name, href] of [
+    ["Email", email], ["WhatsApp", whatsapp], ["LinkedIn", "https://www.linkedin.com/company/bhasolution"],
+  ]) {
+    await expect(connect.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
   }
   await explore.getByRole("link", { name: "Contact", exact: true }).focus();
   await page.keyboard.press("Tab");
@@ -40,52 +40,29 @@ test("Footer exposes the approved destinations and supports keyboard navigation"
 
 for (const theme of ["dark", "light"] as const) {
   for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
-    test(`Footer Connect titles match Explore hover in ${theme} mode at ${width}px`, async ({ page }) => {
+    test(`Footer icon links are large enough, focusable and react to hover in ${theme} mode at ${width}px`, async ({ page }) => {
       await page.addInitScript((value) => localStorage.setItem("bha-theme", value), theme);
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/#contact");
-
       const footer = page.getByRole("contentinfo");
-      const linkedin = footer.getByRole("link", { name: /LinkedIn @bhasolution/ });
-      await expect(linkedin).toHaveAttribute("href", "https://www.linkedin.com/company/bhasolution");
-      await expect(linkedin.getByText("@bhasolution")).toBeVisible();
-      if (width < 520) {
-        const rows = footer.locator(".footer-connect a");
-        const centers = await rows.locator(".footer-connect-title").evaluateAll((items) => items.map((item) => {
-          const rect = item.getBoundingClientRect();
-          return rect.left + rect.width / 2;
-        }));
-        const iconLefts = await rows.locator("svg").evaluateAll((items) => items.map((item) => item.getBoundingClientRect().left));
-        const detailCenters = await rows.locator(".footer-connect-detail").evaluateAll((items) => items.map((item) => {
-          const rect = item.getBoundingClientRect();
-          return rect.left + rect.width / 2;
-        }));
-        const pageCenter = await page.evaluate(() => innerWidth / 2);
-        expect(centers.every((center) => Math.abs(center - pageCenter) < 1)).toBe(true);
-        expect(Math.max(...iconLefts) - Math.min(...iconLefts)).toBeLessThan(20);
-        expect(detailCenters.every((center) => Math.abs(center - pageCenter) < 1)).toBe(true);
-      }
-
-      const exploreLink = footer.getByRole("navigation", { name: "Explore BHA Tech" }).getByRole("link", { name: "Products" });
-      await exploreLink.hover();
-      await expect.poll(() => exploreLink.evaluate((element) => getComputedStyle(element, "::after").transform)).toBe("matrix(1, 0, 0, 1, 0, 0)");
-      const exploreColor = await exploreLink.evaluate((element) => getComputedStyle(element).color);
-
       await footer.getByRole("navigation", { name: "Explore BHA Tech" }).getByRole("link").last().focus();
-      for (const row of await footer.locator(".footer-connect a").all()) {
-        const detail = row.locator(".footer-connect-detail");
-        const neutral = await detail.evaluate(element => getComputedStyle(element).color);
+      for (const link of await footer.locator(".footer-connect a").all()) {
+        const box = (await link.boundingBox())!;
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+        const neutral = await link.evaluate((element) => getComputedStyle(element).color);
         await page.keyboard.press("Tab");
-        await expect(row).toBeFocused();
-        await expect(row).toHaveCSS("outline-style", "solid");
-        await row.evaluate(element => element.blur());
-        await row.hover();
-        const title = row.locator("strong");
-        await expect(title).toHaveCSS("color", exploreColor);
-        await expect.poll(() => title.evaluate(element => getComputedStyle(element, "::after").transform)).toBe("matrix(1, 0, 0, 1, 0, 0)");
-        await expect(detail).toHaveCSS("color", neutral);
-        await expect(row).toHaveCSS("text-decoration-line", "none");
-        await expect(detail).toHaveCSS("text-decoration-line", "none");
+        await expect(link).toBeFocused();
+        await expect(link).toHaveCSS("outline-style", "solid");
+        await link.evaluate((element) => element.blur());
+        await link.hover();
+        await expect(link).not.toHaveCSS("color", neutral);
+      }
+      if (width < 768) {
+        const offset = await footer.locator(".footer-connect").evaluate((list) => {
+          const rect = list.getBoundingClientRect();
+          return Math.abs(rect.left + rect.width / 2 - document.documentElement.clientWidth / 2);
+        });
+        expect(offset).toBeLessThan(1);
       }
     });
   }
@@ -97,11 +74,9 @@ for (const theme of ["dark", "light"] as const) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/#contact");
       const footer = page.getByRole("contentinfo");
-      await expect(footer.locator(".footer-wordmark")).toBeVisible();
-      await expect(footer.locator(".footer-top")).toHaveCSS(
-        "grid-template-columns",
-        new RegExp(width === 1440 ? "^([\\d.]+px ){2}[\\d.]+px$" : width === 768 ? "^[\\d.]+px [\\d.]+px$" : "^[\\d.]+px$"),
-      );
+      const wordmark = footer.locator(".footer-wordmark");
+      await expect(wordmark).toBeVisible();
+      await expect(wordmark).toHaveCSS("color", await footer.evaluate(el => getComputedStyle(el).color));
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const marks = await footer.locator(".footer-wordmark svg").evaluateAll((logos) =>
         logos.map((logo) => ({ top: logo.getBoundingClientRect().top, height: logo.getBoundingClientRect().height })),
