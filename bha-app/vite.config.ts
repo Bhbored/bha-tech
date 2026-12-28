@@ -9,7 +9,6 @@ const envDirectory = fileURLToPath(new URL("../", import.meta.url));
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, envDirectory, "");
   const backend = `http://127.0.0.1:${env.PORT ?? "4300"}`;
-  const isQuickTunnel = process.env.BHA_QUICK_TUNNEL === "1";
   return {
     envDir: envDirectory,
     plugins: [react(), tailwindcss()],
@@ -39,14 +38,7 @@ export default defineConfig(({ mode }) => {
     server: {
       host: "127.0.0.1",
       strictPort: true,
-      proxy: isQuickTunnel ? undefined : { "/api": backend },
-      fs: isQuickTunnel ? {
-        allow: [
-          fileURLToPath(new URL("./", import.meta.url)),
-          fileURLToPath(new URL("../bha-shared/", import.meta.url)),
-          fileURLToPath(new URL("../node_modules/", import.meta.url)),
-        ],
-      } : undefined,
+      proxy: { "/api": backend },
     },
     preview: { proxy: { "/api": backend } },
   };

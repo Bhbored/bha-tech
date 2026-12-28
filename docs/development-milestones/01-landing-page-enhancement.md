@@ -79,7 +79,7 @@ Any requirement outside this scope must be discussed and approved separately.
 - `dev` is Bourhan's shared integration branch; direct implementation there is forbidden.
 - `abdallah-dev` is Abdallah's personal integration branch, created from `dev`.
 - Create a separate task branch from `abdallah-dev` for each coherent task; keep implementation there.
-- Use dedicated branches from `abdallah-dev` in the existing checkout. Follow the [Git workflow](../rules/git.md).
+- Use the existing checkout for task branches.
 - Verified task changes may be integrated into `abdallah-dev` only after authorization.
 - Bourhan reviews `abdallah-dev`, requests changes or approves integration into `dev`; pull requests are not required.
 - Development and verification take place locally; do not push, commit, merge or deploy without separate explicit approval for the relevant action.
@@ -893,6 +893,8 @@ Shared marketing section kickers now use Geist at 14 px, semibold, with reduced 
 Lint, workspace typecheck, two unit tests, production build, all 71 Chrome tests and `git diff --check` passed. The responsive suite covers both themes and the nine requested widths, and the Footer suite exercises hover and keyboard focus. Simulated Chrome Footer screenshots at 390, 768 and 1440 px in both themes are under `artifacts/playwright/footer-legal-Footer-and-legal-drafts-fit-in-{dark,light}-mode/`. Physical device verification remains pending. Abdallah visually accepted the refinements.
 
 #### Separate development tooling investigation — Cloudflare Quick Tunnel
+
+This is a historical record. The repository tunnel runner was removed. See the [README](../../README.md#start-locally) for the manual command.
 
 **Observed.** Restarting Quick Tunnel generates a new hostname and currently requires a manual update to Vite's `allowedHosts` configuration. The earlier repository preparation record also flagged possible exposure through Vite's `/api` proxy.
 

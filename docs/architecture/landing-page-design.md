@@ -90,7 +90,7 @@ Theme-specific colors apply to focus rings, borders, surfaces and feedback. The 
 
 ## 7. Design maintenance guidelines
 
-Start with the shell tokens, container and section utilities, shared button/link classes, brand lockup and existing section heading styles. Maintain the brand/accent distinction, themed surfaces, visual hierarchy and aligned gutters. Keep live product claims tied to the catalog and use the shared contact data for destinations. Preserve native interaction semantics, visible feedback, narrow-layout reflow and manual operation with reduced motion. Introduce a shared component when existing patterns cannot cover recurring needs. Follow repository design approval for meaningful visual changes, including an interactive prototype and approval, and verify changed behavior using the existing browser coverage. [UI and UX rules](../rules/ui-ux.md) · [Design decisions](../rules/design-decisions.md) · [Development workflow](../rules/development-workflow.md)
+Start with the shell tokens, container and section utilities, shared button/link classes, brand lockup and existing section heading styles. Maintain the brand/accent distinction, themed surfaces, visual hierarchy and aligned gutters. Keep live product claims tied to the catalog and use the shared contact data for destinations. Preserve native interaction semantics, visible feedback, narrow-layout reflow and manual operation with reduced motion. Introduce a shared component when existing patterns cannot cover recurring needs. Follow repository design approval for meaningful visual changes, including an interactive prototype and approval, and verify changed behavior using the existing browser coverage.
 
 ## 8. Current limitations and future evolution
 
