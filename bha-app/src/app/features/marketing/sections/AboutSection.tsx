@@ -1,28 +1,28 @@
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowDown } from "lucide-react";
 import { useRef } from "react";
-import { TeamCarousel } from "../components/TeamCarousel";
+import { Link } from "react-router-dom";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const statement = "Your ideas. Our engineering.";
-const benefits = [
+const principles = [
   {
     title: "Built around you.",
-    description: "Your business is unique. Your software should reflect your needs, priorities and the way you work.",
+    description: "Software shaped by how you already work.",
   },
   {
     title: "Clear communication.",
-    description: "Understand what we are building, why it matters and where your project stands throughout development.",
+    description: "You always know what we're building and what comes next.",
   },
   {
     title: "Quality that lasts.",
-    description: "We focus on reliable, secure and easy-to-use software that can evolve with your business.",
+    description: "Reliable, secure and easy to use, with room to grow.",
   },
   {
     title: "Beyond the launch.",
-    description: "We help you maintain and improve your software as your business grows, with support tailored to your needs.",
+    description: "We stay around to maintain it and make it better.",
   },
 ] as const;
 
@@ -33,16 +33,18 @@ export function AboutSection() {
     () => {
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".about-statement span", {
-          opacity: 0.36,
-          stagger: 0.08,
+        gsap.from(".about-ribbon", {
+          xPercent: 18,
+          rotate: -15,
           ease: "none",
-          scrollTrigger: {
-            trigger: ".about-statement",
-            start: "top 90%",
-            end: "bottom 65%",
-            scrub: 0.45,
-          },
+          scrollTrigger: { trigger: sectionRef.current, start: "top bottom", end: "bottom top", scrub: 0.5 },
+        });
+        gsap.from(".about-statement span", {
+          yPercent: 35,
+          duration: 0.8,
+          stagger: 0.12,
+          ease: "power3.out",
+          scrollTrigger: { trigger: ".about-statement", start: "top 85%", once: true },
         });
       });
       return () => media.revert();
@@ -59,55 +61,43 @@ export function AboutSection() {
       className="about-section section-space"
       aria-labelledby="about-title"
     >
-      <div className="container-shell about-editorial">
-        <div className="about-group about-intro">
-          <p className="section-kicker">About BHA Tech</p>
-          <div className="about-group-content">
-            <h2 id="about-title" className="about-statement display-heading">
-              {statement.split(" ").map((word, index) => (
-                <span key={index}>{word} </span>
-              ))}
-            </h2>
-            <p className="section-description">
-              We are a team of software developers based in Lebanon, working with businesses and
-              founders to turn their ideas, challenges and requirements into reliable digital solutions.
+      <div className="container-shell">
+        <svg className="about-ribbon" viewBox="0 0 480 360" fill="none" aria-hidden="true">
+          {Array.from({ length: 36 }, (_, index) => (
+            <rect
+              key={index}
+              x={index * 6}
+              y="64"
+              width="218"
+              height="218"
+              rx="50"
+              stroke="currentColor"
+              strokeWidth="2"
+              transform={`rotate(${index * 3} ${109 + index * 6} 173)`}
+            />
+          ))}
+        </svg>
+        <p className="section-kicker">About us</p>
+        <h2 id="about-title" className="about-statement">
+          <span>Your ideas.</span> <span>Our engineering.</span>
+        </h2>
+        <div className="about-body">
+          <div className="about-lead">
+            <p>
+              We&apos;re a small software team in Lebanon, building for businesses and founders.
             </p>
+            <Link to="/#team" className="text-link">
+              Meet the team <ArrowDown size={17} aria-hidden="true" />
+            </Link>
           </div>
-        </div>
-        <div className="about-group">
-          <p className="section-kicker">Our mission</p>
-          <div className="about-group-content">
-            <h3>Making software work for you.</h3>
-            <p className="section-description">
-              Our mission is to make software a practical advantage for businesses. Whether you are
-              improving an existing operation or bringing a new idea to market, we focus on building
-              solutions that make your work easier and help your business move forward.
-            </p>
-          </div>
-        </div>
-        <div className="about-group">
-          <p className="section-kicker">Why BHA Tech</p>
-          <div className="about-group-content">
-            <h3>A partner, not just a provider.</h3>
-            <ul className="about-benefits">
-              {benefits.map(({ title, description }) => (
-                <li key={title}>
-                  <h4>{title}</h4>
-                  <p>{description}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div className="about-group">
-          <p className="section-kicker">Our team</p>
-          <div className="about-group-content">
-            <h3>The people behind BHA.</h3>
-            <p className="section-description">
-              Meet the team behind our products, projects and engineering decisions.
-            </p>
-            <TeamCarousel />
-          </div>
+          <ul className="about-principles" role="list">
+            {principles.map(({ title, description }) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

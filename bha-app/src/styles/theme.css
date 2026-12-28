@@ -108,6 +108,18 @@ html.light .marketing-shell {
   --section-padding: clamp(4.5rem, 8.2cqi, 9rem);
   padding-block: var(--section-padding);
 }
+@container page (min-width: 1024px) {
+  .section-space {
+    --header-offset: 4.125rem;
+    --section-padding: clamp(1.75rem, 5.5svh, 5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    min-height: 100svh;
+    padding-block-start: calc(var(--header-offset) + var(--section-padding));
+    scroll-margin-top: -5.0625rem;
+  }
+}
 .marketing-shell :is(h1, h2, h3) {
   font-weight: 550;
   line-height: 1.05;
@@ -150,7 +162,7 @@ html.light .marketing-shell {
   margin-left: 0.18rem;
 }
 .display-heading {
-  font-size: clamp(2.65rem, 5.4cqi, 6.25rem);
+  font-size: clamp(2.65rem, min(5.4cqi, 10svh), 6.25rem);
 }
 .display-heading span {
   color: var(--brand);

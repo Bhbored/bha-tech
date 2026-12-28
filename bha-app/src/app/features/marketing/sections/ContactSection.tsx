@@ -1,3 +1,7 @@
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef } from "react";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { ContactForm } from "../components/ContactForm";
 import {
@@ -7,9 +11,36 @@ import {
   contactWhatsAppUrl,
 } from "../data/contactChannels";
 
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+
 export function ContactSection() {
+  const root = useRef<HTMLElement>(null);
+  useGSAP(() => {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from(".contact-plane", {
+        scrollTrigger: { trigger: "#contact-heading", start: "center 72%", once: true },
+        xPercent: -165,
+        yPercent: 85,
+        rotation: 28,
+        opacity: 0,
+        duration: 1.15,
+        ease: "power3.out",
+      });
+      gsap.from(".contact-channels li", {
+        scrollTrigger: { trigger: ".contact-channels", start: "top 85%", once: true },
+        y: 25,
+        stagger: .12,
+        duration: .65,
+        ease: "power3.out",
+      });
+    });
+    return () => media.revert();
+  }, { scope: root });
+
   return (
     <section
+      ref={root}
       id="contact"
       data-nav-section="contact"
       aria-labelledby="contact-heading"
@@ -21,10 +52,11 @@ export function ContactSection() {
           <p className="section-kicker">Contact us</p>
           <h2 id="contact-heading" className="display-heading">
             Let's build <span>together.</span>
+            <img className="contact-plane" src="/studio/plane.webp" alt="" loading="lazy" />
           </h2>
           <p className="section-description">
-            Have a project in mind, a business challenge to solve, or an idea you want to explore?
-            Tell us what you need, and we'll work with you to find the right solution.
+            Got a project, a problem or just an idea? Tell us about it and we'll figure out the
+            next step together.
           </p>
           <ul className="contact-channels" role="list">
             <li>

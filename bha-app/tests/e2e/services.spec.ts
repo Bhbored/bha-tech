@@ -3,31 +3,31 @@ import { expect, test } from "@playwright/test";
 const copy = [
   [
     "Websites & Customer Portals",
-    "Build a stronger digital presence with websites and customer portals that make it easier for people to discover your business, access your services, book appointments and manage their accounts online."
+    "A site your customers can find, understand and use. Take bookings, sell services and give clients an account of their own."
   ],
   [
     "Custom Business Software",
-    "Replace fragmented tools and manual processes with software built around how your business operates. Manage customers, inventory, orders and daily operations through a system tailored to your workflow."
+    "Replace the spreadsheets and disconnected tools. One system for customers, inventory, orders and the way your team works."
   ],
   [
     "SaaS Product Development",
-    "Turn your software idea into a subscription-based product. We develop SaaS platforms with customer onboarding, account management, billing and permissions, designed to evolve alongside your business."
+    "Turn your idea into a product people subscribe to, with sign-up, billing, accounts and permissions built in."
   ],
   [
     "Mobile App Development",
-    "Bring your services and operations closer to the people who use them. We build mobile applications that simplify customer interactions, support teams on the move and extend your business beyond the desktop."
+    "Put your service in your customers' pockets, or give your team what they need away from the desk."
   ],
   [
     "APIs & System Integrations",
-    "Connect your software, payment providers, accounting tools and external platforms. Reduce duplicate work, keep information synchronized and make your systems work together."
+    "Connect your payments, accounting and everyday tools so data moves by itself and nobody types it twice."
   ],
   [
     "AI & Workflow Automation",
-    "Reduce repetitive work through intelligent automation. From document processing and report generation to automated workflows, we build solutions that save time while keeping your team in control."
+    "Hand off the repetitive work, from reading documents to preparing reports, while your team keeps the final say."
   ],
   [
     "Software Maintenance & Support",
-    "Keep your software reliable, secure and relevant beyond launch. We provide ongoing maintenance, bug fixes, updates and agreed improvements as your business and its requirements evolve."
+    "Fixes, updates and improvements after launch, so your software stays secure and keeps up with your business."
   ]
 ];
 
@@ -38,7 +38,7 @@ test("approved Services copy and exclusive disclosures work with reduced motion"
   const rows = section.locator("details");
   await expect(section.getByRole("heading", { level: 2 })).toHaveText("What we build.");
   await expect(section.locator(".services-intro")).toHaveText(
-    "From customer-facing websites to complex business systems, we design and develop software that solves real problems, improves operations and supports your next stage of growth.",
+    "From a first website to the system that runs your whole operation.",
   );
   await expect(rows).toHaveCount(7);
   await expect(rows.nth(0)).toHaveAttribute("open", "");

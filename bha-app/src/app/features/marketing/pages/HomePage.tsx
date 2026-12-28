@@ -1,6 +1,7 @@
 import { PageMeta } from "@/app/shared/components/PageMeta";
 import { HeroSection } from "../sections/HeroSection";
 import { AboutSection } from "../sections/AboutSection";
+import { TeamSection } from "../sections/TeamSection";
 import { ProductSection } from "../sections/ProductSection";
 import { ServicesSection } from "../sections/ServicesSection";
 import { ProcessSection } from "../sections/ProcessSection";
@@ -18,6 +19,7 @@ export function HomePage() {
       <ServicesSection />
       <ProcessSection />
       <AboutSection />
+      <TeamSection />
       <ContactSection />
     </>
   );

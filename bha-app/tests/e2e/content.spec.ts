@@ -78,10 +78,7 @@ test("the public site shows the current team and footer without portal links", a
   );
   await footer.getByRole("link", { name: "Return to the top" }).click();
   await expect(page).toHaveURL(/#home$/);
-  const team = page.getByRole("group", { name: "Founder portraits" });
-  for (const name of ["Bourhan", "Abdallah", "Anwar"]) {
-    await expect(team.getByRole("button", { name })).toHaveCount(1);
-  }
+  await expect(page.locator("#team h3")).toHaveText(["Bourhan", "Abdallah", "Anwar"]);
   await expect(
     page.locator('footer a[href*="shabakat"], a[href^="/login"], a[href^="/portal"]'),
   ).toHaveCount(0);
@@ -99,10 +96,10 @@ test("How We Work shows the approved four stages on a direct visit", async ({ pa
   ]);
   const descriptions = process.locator(".process-track li p");
   await expect(descriptions).toHaveText([
-    "We start by understanding your business, goals and challenges. Together, we identify what the software needs to solve and what success looks like.",
-    "We turn your requirements into a clear development plan, defining the solution, project scope, priorities and milestones before development begins.",
-    "We design, develop and test your software in stages, sharing working versions and incorporating your feedback throughout development.",
-    "We prepare your software for launch, support the transition into everyday use and provide agreed maintenance and improvements as your needs evolve.",
+    "We learn how your business runs, what is slowing it down and what a good result looks like.",
+    "You get a clear scope, priorities and milestones before we write any code.",
+    "We build in stages and share working versions, so your feedback shapes the product early.",
+    "We launch it, help your team settle in and keep improving it as your needs change.",
   ]);
   for (const description of await descriptions.all()) {
     await expect(description).toHaveCSS("opacity", "1");

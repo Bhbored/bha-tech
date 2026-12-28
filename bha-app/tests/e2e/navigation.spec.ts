@@ -26,7 +26,7 @@ test("the navbar contracts and expands with scroll direction", async ({ page }, 
 test("homepage, desktop and footer follow the approved order and links focus every section", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const ids = ["home", "products", "services", "process", "about", "contact"];
+  const ids = ["home", "products", "services", "process", "about", "team", "contact"];
   const labels = ["Home", "Products", "Services", "How We Work", "About", "Contact"];
   expect(await page.locator("main [data-nav-section]").evaluateAll(
     (sections) => sections.map((section) => section.id),
@@ -34,7 +34,7 @@ test("homepage, desktop and footer follow the approved order and links focus eve
   await expect(page.locator(".desktop-navigation a")).toHaveText(labels);
   await expect(page.getByRole("navigation", { name: "Explore BHA Tech" }).getByRole("link"))
     .toHaveText(labels.slice(1));
-  for (const id of ids) {
+  for (const id of ids.filter((id) => id !== "team")) {
     await page.locator(`.desktop-navigation [data-nav-link="${id}"]`).click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
     await expect(page.locator(`#${id}`)).toBeFocused();
@@ -77,7 +77,7 @@ test("process hash supports direct loads, legal links, history and keyboard cont
   await page.goto("/#process");
   await expect(page.locator("#process")).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Bourhan", exact: true })).toBeFocused();
+  await expect(page.getByRole("link", { name: "Meet the team" })).toBeFocused();
 
   for (const path of ["/privacy", "/terms"]) {
     await page.goto(path);
@@ -114,7 +114,7 @@ test("hero copy, metadata and CTA destinations match the approved content", asyn
     "We turn business problems into software.",
   );
   await expect(hero.locator(".hero-description")).toHaveText(
-    "From everyday operations to ambitious digital products, we design and develop software around real business needs.",
+    "We design and build custom software around the way your business actually works.",
   );
   await expect(page).toHaveTitle("BHA Tech — Software Development Company");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(

@@ -5,49 +5,49 @@ export const services: readonly Service[] = [
     id: "web",
     title: "Websites & Customer Portals",
     description:
-      "Build a stronger digital presence with websites and customer portals that make it easier for people to discover your business, access your services, book appointments and manage their accounts online.",
+      "A site your customers can find, understand and use. Take bookings, sell services and give clients an account of their own.",
     inquiry: "Web Application",
   },
   {
     id: "custom-systems",
     title: "Custom Business Software",
     description:
-      "Replace fragmented tools and manual processes with software built around how your business operates. Manage customers, inventory, orders and daily operations through a system tailored to your workflow.",
+      "Replace the spreadsheets and disconnected tools. One system for customers, inventory, orders and the way your team works.",
     inquiry: "Custom Business System",
   },
   {
     id: "saas",
     title: "SaaS Product Development",
     description:
-      "Turn your software idea into a subscription-based product. We develop SaaS platforms with customer onboarding, account management, billing and permissions, designed to evolve alongside your business.",
+      "Turn your idea into a product people subscribe to, with sign-up, billing, accounts and permissions built in.",
     inquiry: "SaaS Development",
   },
   {
     id: "mobile",
     title: "Mobile App Development",
     description:
-      "Bring your services and operations closer to the people who use them. We build mobile applications that simplify customer interactions, support teams on the move and extend your business beyond the desktop.",
+      "Put your service in your customers' pockets, or give your team what they need away from the desk.",
     inquiry: "Mobile Application",
   },
   {
     id: "integrations",
     title: "APIs & System Integrations",
     description:
-      "Connect your software, payment providers, accounting tools and external platforms. Reduce duplicate work, keep information synchronized and make your systems work together.",
+      "Connect your payments, accounting and everyday tools so data moves by itself and nobody types it twice.",
     inquiry: "API and System Integration",
   },
   {
     id: "ai",
     title: "AI & Workflow Automation",
     description:
-      "Reduce repetitive work through intelligent automation. From document processing and report generation to automated workflows, we build solutions that save time while keeping your team in control.",
+      "Hand off the repetitive work, from reading documents to preparing reports, while your team keeps the final say.",
     inquiry: "AI Integration",
   },
   {
     id: "support",
     title: "Software Maintenance & Support",
     description:
-      "Keep your software reliable, secure and relevant beyond launch. We provide ongoing maintenance, bug fixes, updates and agreed improvements as your business and its requirements evolve.",
+      "Fixes, updates and improvements after launch, so your software stays secure and keeps up with your business.",
     inquiry: "Maintenance and Support",
   },
 ];
@@ -56,22 +56,22 @@ export const processSteps = [
   {
     title: "Discover",
     description:
-      "We start by understanding your business, goals and challenges. Together, we identify what the software needs to solve and what success looks like.",
+      "We learn how your business runs, what is slowing it down and what a good result looks like.",
   },
   {
     title: "Plan",
     description:
-      "We turn your requirements into a clear development plan, defining the solution, project scope, priorities and milestones before development begins.",
+      "You get a clear scope, priorities and milestones before we write any code.",
   },
   {
     title: "Build",
     description:
-      "We design, develop and test your software in stages, sharing working versions and incorporating your feedback throughout development.",
+      "We build in stages and share working versions, so your feedback shapes the product early.",
   },
   {
     title: "Deliver",
     description:
-      "We prepare your software for launch, support the transition into everyday use and provide agreed maintenance and improvements as your needs evolve.",
+      "We launch it, help your team settle in and keep improving it as your needs change.",
   },
 ] as const;
 
@@ -81,6 +81,7 @@ export const team: readonly TeamMember[] = [
     role: "Co-founder & developer",
     initialImage: "/studio/b.webp",
     portrait: "/photos/bourhan.png",
+    framing: { transform: "scale(1.75)", transformOrigin: "53% 14%" },
   },
   {
     name: "Abdallah",
@@ -93,5 +94,6 @@ export const team: readonly TeamMember[] = [
     role: "Co-founder & developer",
     initialImage: "/studio/a.webp",
     portrait: "/photos/anwar.jpeg",
+    framing: { transform: "scale(1.12)", transformOrigin: "60% 20%" },
   },
 ];

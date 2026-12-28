@@ -26,7 +26,7 @@ export function HeroSection() {
               </span>
             </h1>
             <p className="hero-description">
-              From everyday operations to ambitious digital products, we design and develop software around real business needs.
+              We design and build custom software around the way your business actually works.
             </p>
             <div className="hero-actions">
               <Link to="/#contact" className="button-primary">

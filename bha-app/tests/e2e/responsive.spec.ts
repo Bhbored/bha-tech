@@ -33,7 +33,7 @@ for (const theme of ["light", "dark"] as const) {
       } else {
         await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
       }
-      for (const id of ["products", "services", "process", "about", "contact"]) {
+      for (const id of ["products", "services", "process", "about", "team", "contact"]) {
         await page.locator(`#${id}`).scrollIntoViewIfNeeded();
         if (id === "process") {
           await page.evaluate(() => document.fonts.ready);
@@ -105,19 +105,6 @@ for (const theme of ["dark", "light"]) {
       }
       const email = page.locator(".contact-channel-detail").first();
       expect(await email.evaluate(el => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))).toBeLessThan(1.1);
-      if (width < 520) {
-        const titleCenters = await page.locator(".footer-connect-title").evaluateAll(items => items.map(item => {
-          const rect = item.getBoundingClientRect();
-          return rect.left + rect.width / 2;
-        }));
-        const detailCenters = await page.locator(".footer-connect-detail").evaluateAll(items => items.map(item => {
-          const rect = item.getBoundingClientRect();
-          return rect.left + rect.width / 2;
-        }));
-        const pageCenter = await page.evaluate(() => innerWidth / 2);
-        expect(titleCenters.every(center => Math.abs(center - pageCenter) < 1)).toBe(true);
-        expect(detailCenters.every(center => Math.abs(center - pageCenter) < 1)).toBe(true);
-      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     }
   });

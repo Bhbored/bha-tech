@@ -11,8 +11,8 @@
   display: grid;
   position: relative;
   grid-template-rows: 1fr auto;
-  min-height: min(100svh, 76rem);
-  padding-block: clamp(6rem, 8cqi, 9rem) clamp(1.25rem, 3.5svh, 3rem);
+  min-height: 100svh;
+  padding-block: clamp(4.5rem, min(8cqi, 11svh), 9rem) clamp(1.25rem, 3.5svh, 3rem);
 }
 .hero-composition {
   display: grid;
@@ -30,7 +30,7 @@
 }
 .hero-copy h1 {
   margin: clamp(1.25rem, 2.9svh, 2rem) 0 clamp(1.5rem, 3.4svh, 2.5rem) -0.05em;
-  font-size: clamp(5.25rem, min(8.75cqi, 13.8svh), 9.75rem);
+  font-size: clamp(3.5rem, min(5.4cqi, 12svh), 6rem);
   font-weight: 570;
   line-height: 0.935;
   letter-spacing: -0.048em;
@@ -231,7 +231,7 @@
     min-height: min(100svh, 91cqi);
   }
   .hero-copy h1 {
-    font-size: 8.7cqi;
+    font-size: 5.6cqi;
   }
   .hero-actions {
     gap: 0.65rem;

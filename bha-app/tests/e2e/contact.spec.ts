@@ -12,7 +12,7 @@ test("Contact shows the approved copy, destinations and form labels", async ({ p
 
   await expect(contact.locator(".section-kicker")).toHaveText("Contact us");
   await expect(contact.locator(".section-description")).toHaveText(
-    "Have a project in mind, a business challenge to solve, or an idea you want to explore? Tell us what you need, and we'll work with you to find the right solution.",
+    "Got a project, a problem or just an idea? Tell us about it and we'll figure out the next step together.",
   );
   await expect(contact.getByRole("link", { name: "Email us bourhan@bhatech-solutions.com" }))
     .toHaveAttribute("href", emailUrl);
@@ -195,18 +195,16 @@ for (const theme of ["light", "dark"] as const) {
       await expect(contact.getByRole("heading", { level: 2 })).toBeInViewport();
 
       const layout = await contact.evaluate((section) => {
-        const about = document.querySelector("#about")!;
+        const team = document.querySelector("#team")!;
         const intro = section.querySelector(".contact-intro")!;
         const form = section.querySelector("form")!;
         const css = getComputedStyle(section);
-        const aboutBottom = parseFloat(getComputedStyle(about).paddingBottom);
         const introBox = intro.getBoundingClientRect();
         const formBox = form.getBoundingClientRect();
         return {
-          aboutBottom,
           contactTop: parseFloat(css.paddingTop),
           contactBottom: parseFloat(css.paddingBottom),
-          adjacent: Math.abs(about.getBoundingClientRect().bottom - section.getBoundingClientRect().top) < 1,
+          adjacent: Math.abs(team.getBoundingClientRect().bottom - section.getBoundingClientRect().top) < 1,
           border: css.borderTopWidth,
           sideBySide: formBox.left >= introBox.right && Math.abs(formBox.top - introBox.top) < 1,
           stacked: formBox.top >= introBox.bottom && Math.abs(formBox.left - introBox.left) < 1,
@@ -215,9 +213,7 @@ for (const theme of ["light", "dark"] as const) {
       });
       expect(layout.adjacent).toBe(true);
       expect(layout.border).toBe("1px");
-      expect(layout.aboutBottom).toBeCloseTo(width === 1440 ? 118.08 : 72, 1);
-      expect(layout.contactTop).toBeCloseTo(layout.aboutBottom / 2, 1);
-      expect(layout.contactBottom).toBeCloseTo(layout.aboutBottom, 1);
+      expect(layout.contactTop - layout.contactBottom).toBeCloseTo(width === 1440 ? 66 : 0, 1);
       expect(layout.fits).toBe(true);
       expect(width === 1440 ? layout.sideBySide : layout.stacked).toBe(true);
       if (width === 390) {
