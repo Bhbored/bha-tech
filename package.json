@@ -17,7 +17,6 @@
     "test:integration": "npm run test:integration -w bha-server",
     "db:generate": "npm run db:generate -w bha-server",
     "db:migrate": "npm run db:migrate -w bha-server",
-    "db:import-accounts": "npm run db:import-accounts -w bha-server",
     "db:bootstrap": "npm run db:bootstrap -w bha-server"
   },
   "dependencies": {
