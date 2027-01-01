@@ -1,6 +1,6 @@
 # BHA Tech Landing Page Design Architecture
 
-This living reference describes the public frontend at the `d5b46aa` implementation baseline. Implementation links establish current behavior. The [landing page milestone](../development-milestones/01-landing-page-enhancement.md) records approved decisions, historical verification and future scope. [DESIGN.md](../../DESIGN.md) remains available for Phase 8 consolidation.
+This living reference describes the public frontend at the `d5b46aa` implementation baseline. Implementation links establish current behavior. The [landing page follow-up](../development-milestones/01-landing-page-enhancement.md) tracks open items. [DESIGN.md](../../DESIGN.md) provides additional design context.
 
 ## 1. Design identity
 
@@ -10,7 +10,7 @@ The shared vector BHA mark uses foreground color and a brand-orange insert. The 
 
 ### Content and copywriting principles
 
-Approved milestone requirements call for concise, clear language that visitors can scan easily, a professional tone that remains approachable, and precise service and product information. Prefer outcome focused descriptions of visitor value and verified company claims. A clear heading introduces each section, supporting copy supplies useful detail, and calls to action state the next step. Keep product labels and contact routes consistent across the page. Shiftline and Parcelway remain illustrative concepts, while Shabakat is the actual product. [Approved content requirements](../development-milestones/01-landing-page-enhancement.md)
+Approved milestone requirements call for concise, clear language that visitors can scan easily, a professional tone that remains approachable, and precise service and product information. Prefer outcome focused descriptions of visitor value and verified company claims. A clear heading introduces each section, supporting copy supplies useful detail, and calls to action state the next step. Keep product labels and contact routes consistent across the page. Shiftline and Parcelway remain illustrative concepts, while Shabakat is the actual product.
 
 ## 2. Design tokens
 
@@ -99,7 +99,7 @@ Start with the shell tokens, container and section utilities, shared button/link
 - **Arabic and RTL.** English is the current baseline. Phase 7 still needs typography selection, localized content and legal review, language switching and a default-language decision, direction-aware layouts and interactions, and language-specific SEO and accessibility verification.
 - **Performance and accessibility.** Phase 6 still calls for initial load and bundle measurements, artwork size and runtime review, Three.js and GSAP evaluation, and lower-powered-device testing. Existing simulations and axe scans leave physical touch, assistive technology, other browser engines and full contrast/semantic review open.
 
-[Milestone verification and remaining phases](../development-milestones/01-landing-page-enhancement.md)
+[Remaining landing page tasks](../development-milestones/01-landing-page-enhancement.md)
 
 ## 9. Social sharing and brand icons
 
