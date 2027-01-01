@@ -29,16 +29,16 @@ erDiagram
     }
 ```
 
-A financial month has separate optional references to the profiles that closed and reopened it. A transaction has separate optional references to its payer and beneficiary. Contact submissions have no foreign keys. Prisma tracks migration history separately in `_prisma_migrations`.
+A financial month has separate optional references to the profiles that closed and reopened it. A transaction has separate optional references to its payer and beneficiary. Contact submissions have no foreign keys. [Company portal records](../architecture/company-portal.md) adds project, customer, invoice, and allocation relationships. Prisma tracks migration history separately in `_prisma_migrations`.
 
 ## Enums
 
 | Enum | Values | Column |
 | --- | --- | --- |
-| `AppRole` | `cofounder`, `stakeholder`, `employee` | `profiles.role` |
+| `AppRole` | `admin`, `member` | `profiles.role` |
 | `MonthStatus` | `open`, `closed` | `financial_months.status` |
 | `TransactionStatus` | `draft`, `confirmed`, `cancelled` | `transactions.status` |
-| `TransactionType` | `expense`, `capital_contribution`, `reimbursement`, `withdrawal`, `settlement`, `income`, `adjustment` | `transactions.transaction_type` |
+| `TransactionType` | `expense`, `capital_contribution`, `reimbursement`, `withdrawal`, `settlement`, `income`, `adjustment`, `project_distribution`, `project_payout`, `funding_repayment` | `transactions.transaction_type` |
 
 ## Unique keys and indexes
 

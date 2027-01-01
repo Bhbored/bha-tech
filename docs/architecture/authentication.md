@@ -31,6 +31,6 @@ sequenceDiagram
 
 Sessions last eight hours. The browser holds the token in an HttpOnly cookie, and Express marks it Secure in production. Signing out deletes that session and clears the cookie. If someone opens the portal without a session, React sends them to sign-in. Protected API routes return `401` when the session is missing or invalid.
 
-Use `npm run db:bootstrap` to create the first cofounder in a fresh database. After that, cofounders can create accounts from the portal’s Users screen.
+Use `npm run db:bootstrap` to create the first admin in a fresh database. After that, the admin can create member accounts from the portal’s Users screen.
 
 [Session routes](../../bha-server/src/routes/session.ts) · [Session checks](../../bha-server/src/services/session.ts) · [Authorization](authorization.md)

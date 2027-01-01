@@ -31,4 +31,5 @@ Run these commands from the repository root.
 | --- | --- |
 | `npm run db:generate` | Generates the Prisma client from the schema. |
 | `npm run db:migrate` | Applies pending migrations to the database configured for the server. |
-| `npm run db:bootstrap` | Creates the first cofounder account using the `BOOTSTRAP_` settings. Run it only if the database has no cofounder. |
+| `npm run db:import-accounts` | Copies legacy login accounts to an empty migrated database and selects one admin. |
+| `npm run db:bootstrap` | Creates the first admin account using the `BOOTSTRAP_` settings. Run it only if the database has no admin. |

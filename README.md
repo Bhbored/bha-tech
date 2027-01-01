@@ -14,7 +14,7 @@ Use Node.js 24, npm, and PostgreSQL. Run commands from the repository root.
 
 1. Start PostgreSQL and create a database called bha. The default connection is postgresql://postgres:postgres@localhost:5432/bha?schema=public. Set DATABASE_URL in the root .env if your local PostgreSQL credentials differ.
 2. Run npm ci, npm run db:generate, and npm run db:migrate.
-3. To create the initial cofounder in a fresh database, copy .env.example to .env, fill in BOOTSTRAP_EMAIL, BOOTSTRAP_NAME, and BOOTSTRAP_PASSWORD, and run npm run db:bootstrap. Remove BOOTSTRAP_PASSWORD after setup.
+3. To create the initial admin in a fresh database, copy .env.example to .env, fill in BOOTSTRAP_EMAIL, BOOTSTRAP_NAME, and BOOTSTRAP_PASSWORD, and run npm run db:bootstrap. Remove BOOTSTRAP_PASSWORD after setup.
 4. Run npm run dev and open http://127.0.0.1:5173. The portal sign-in is at /login and the guarded finance area is at /portal.
 
 Vite proxies /api to the Express server on port 4300. npm run dev:app and npm run dev:server start the processes individually. The public contact form uses VITE_API_BASE_URL when configured.
@@ -39,6 +39,8 @@ Open public-site tasks are tracked in [Landing Page Follow-up](docs/development-
 - [Tables and column definitions](docs/db/tables.md)
 
 ## Production
+
+See the [company portal cutover guide](docs/architecture/company-portal.md) before moving the portal to a fresh database.
 
 See the [production hosting guide](docs/architecture/production-hosting.md) for deployment settings, database setup, and post-deployment checks.
 
