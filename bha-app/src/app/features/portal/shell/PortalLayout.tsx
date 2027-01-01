@@ -20,6 +20,7 @@ import type { UserRole } from 'bha-shared'
 
 const navItems = [
   { to: '/portal', end: true, label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/portal/projects', label: 'Projects', icon: ClipboardList },
   { to: '/portal/transactions', label: 'Transactions', icon: Receipt },
   { to: '/portal/stakeholders', label: 'Stakeholders', icon: Users },
   { to: '/portal/months', label: 'Months & Closing', icon: CalendarRange },
@@ -27,13 +28,13 @@ const navItems = [
     to: '/portal/users',
     label: 'Users',
     icon: UserPlus,
-    roles: ['cofounder'] as const satisfies readonly UserRole[],
+    roles: ['admin'] as const satisfies readonly UserRole[],
   },
   {
     to: '/portal/audit',
     label: 'Audit',
     icon: ScrollText,
-    roles: ['cofounder', 'employee'] as const satisfies readonly UserRole[],
+    roles: ['admin'] as const satisfies readonly UserRole[],
   },
 ]
 
@@ -54,7 +55,8 @@ export default function PortalLayout({ children }: { readonly children: ReactNod
 
   const navigation = (
     <nav className="space-y-1" aria-label="Portal">
-      {navItems.map((item) => {
+      {navItems.filter(item => session?.user?.hasFinanceAccess !== false ||
+        ['/portal', '/portal/projects'].includes(item.to)).map((item) => {
         const active = isActive(item.to, item.end)
         const link = (
           <Link

@@ -58,7 +58,7 @@ function emptyCreateForm(rows: Stakeholder[]): FormState {
 
 function toEditForm(row: Stakeholder): FormState {
   return {
-    profile_id: row.profile_id,
+    profile_id: row.profile_id ?? "",
     display_name: row.display_name,
     ownership_percentage: String(Number(row.ownership_percentage)),
     expense_share_percentage: String(Number(row.expense_share_percentage)),
@@ -71,7 +71,7 @@ function toEditForm(row: Stakeholder): FormState {
 export default function StakeholdersPage() {
   const role = useSession().data?.user?.role
   const stakeholdersQueryResult = useQuery(stakeholdersQuery(true))
-  const profilesQuery = useQuery({ queryKey: ['profiles', 'active'], queryFn: getActiveProfiles, enabled: role === 'cofounder' })
+  const profilesQuery = useQuery({ queryKey: ['profiles', 'active'], queryFn: getActiveProfiles, enabled: role === 'admin' })
   const rows = stakeholdersQueryResult.data ?? []
   const profiles = profilesQuery.data ?? []
   const loading = stakeholdersQueryResult.isPending
@@ -143,7 +143,7 @@ export default function StakeholdersPage() {
         }])
       } else {
         await create.mutateAsync({
-          profile_id: form.profile_id,
+          profile_id: form.profile_id || undefined,
           display_name: form.display_name.trim(),
           ownership_percentage: Number(form.ownership_percentage),
           expense_share_percentage: Number(form.expense_share_percentage),
@@ -185,7 +185,7 @@ export default function StakeholdersPage() {
         title="Stakeholders"
         description="Ownership and expense-share percentages used for shared expenses and monthly closings."
         action={
-          <RoleGuard allow={['cofounder']}>
+          <RoleGuard allow={['admin']}>
             <div className="flex flex-wrap gap-3">
               {!sharesComplete && rows.some((row) => row.is_active) ? (
                 <button
@@ -277,7 +277,7 @@ export default function StakeholdersPage() {
                       >
                         <PanelRight size={16} />
                       </button>
-                      <RoleGuard allow={['cofounder']}>
+                      <RoleGuard allow={['admin']}>
                         <button
                           type="button"
                           className={`${buttonGhostClass} px-3`}
@@ -334,9 +334,8 @@ export default function StakeholdersPage() {
       >
         <form id="stakeholder-form" className="grid gap-4" onSubmit={submit}>
           {mode === 'create' ? (
-            <Field label="Profile">
+            <Field label="Portal account (optional)">
               <select
-                required
                 className={controlClass}
                 value={form.profile_id}
                 onChange={(event) => {
@@ -348,7 +347,7 @@ export default function StakeholdersPage() {
                   }))
                 }}
               >
-                <option value="">Select profile</option>
+                <option value="">No portal account</option>
                 {availableProfiles.map((row) => (
                   <option key={row.id} value={row.id}>
                     {row.full_name} ({row.email})
@@ -438,7 +437,7 @@ export default function StakeholdersPage() {
         widthClassName="max-w-lg"
         footer={
           <div className="flex flex-wrap gap-3">
-            <RoleGuard allow={['cofounder']}>
+            <RoleGuard allow={['admin']}>
               {ledger ? (
                 <button
                   type="button"

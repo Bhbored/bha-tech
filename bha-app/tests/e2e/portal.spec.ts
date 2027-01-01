@@ -3,7 +3,7 @@ import type { Session } from "bha-shared";
 
 test("portal redirects signed-out users and returns them to the requested screen", async ({ page }) => {
   let session: Session = { user: null };
-  const employee = { id: "employee", name: "Test Employee", email: "employee@example.test", role: "employee" } as const;
+  const employee = { id: "employee", name: "Test Employee", email: "employee@example.test", role: "member" } as const;
 
   await page.route("**/api/auth/session", route => route.fulfill({ json: session }));
   await page.route("**/api/auth/login", async route => {
@@ -38,7 +38,7 @@ test("the internal sign-in page can be opened directly", async ({ page }) => {
 test("shared pagination navigates the audit log", async ({ page }) => {
   await page.route("**/api/auth/session", (route) =>
     route.fulfill({
-      json: { user: { id: "employee", name: "Employee", email: "employee@example.test", role: "employee" } },
+      json: { user: { id: "admin", name: "Admin", email: "admin@example.test", role: "admin" } },
     }),
   );
   await page.route("**/api/audit?*", (route) => {
@@ -69,4 +69,68 @@ test("shared pagination navigates the audit log", async ({ page }) => {
   await expect(next).toBeDisabled();
   await previous.click();
   await expect(page.getByText("transaction-page-1")).toBeVisible();
+});
+
+test("a stakeholder retains financial summaries while supporting project customers", async ({ page }) => {
+  await page.route("**/api/auth/session", route => route.fulfill({ json: {
+    user: { id: "member", name: "Team member", email: "member@example.test", role: "member", hasFinanceAccess: true },
+  } }));
+  const project = { id: "alpha", name: "Alpha", archived: false, dashboardUrl: null };
+  await page.route("**/api/projects", route => route.fulfill({ json: [project] }));
+  await page.route("**/api/projects/alpha", route => route.fulfill({ json: {
+    ...project, members: [{ profileId: "member", role: "customer_support", profile: { fullName: "Team member" } }],
+    customers: [], invoices: [], entries: [], canManageCustomers: true,
+    summary: { revenue: 10000, directCosts: 1000, overhead: 200, funding: 5000, fundingRepaid: 0, approved: 2000, paid: 500, outstanding: 0 },
+  } }));
+  await page.goto("/portal/projects");
+  await page.getByRole("link", { name: "Alpha" }).click();
+  await expect(page.getByRole("heading", { name: "Alpha" })).toBeVisible();
+  await expect(page.getByText("$100.00")).toBeVisible();
+  await expect(page.locator("summary").getByText("Add customer", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Finance entries" })).toHaveCount(0);
+});
+
+test("project finance identifies invoices and approvals and can pick an older company bill", async ({ page }) => {
+  const project = { id: "alpha", name: "Alpha", archived: false, dashboardUrl: null };
+  await page.route("**/api/auth/session", route => route.fulfill({ json: {
+    user: { id: "admin", name: "Admin", email: "admin@example.test", role: "admin" },
+  } }));
+  await page.route("**/api/projects", route => route.fulfill({ json: [project] }));
+  await page.route("**/api/projects/alpha", route => route.fulfill({ json: {
+    ...project, members: [], customers: [], entries: [], canManageCustomers: true, summary: null,
+    invoices: [
+      { id: "one", customerName: "North", number: "001", dueDate: "2027-01-01", outstandingCents: 1200 },
+      { id: "two", customerName: "South", number: "001", dueDate: "2027-01-01", outstandingCents: 900 },
+    ],
+    approvals: [
+      { id: "p1", beneficiaryName: "Ada", title: "December profit", remainingCents: 300 },
+      { id: "p2", beneficiaryName: "Sam", title: "December profit", remainingCents: 700 },
+    ],
+  } }));
+  for (const path of ["profiles", "stakeholders?*", "customers"]) {
+    await page.route("**/api/" + path, route => route.fulfill({ json: [] }));
+  }
+  await page.route("**/api/projects/alpha/overhead?page=*", route => {
+    const older = new URL(route.request().url()).searchParams.get("page") === "2";
+    return route.fulfill({ json: { totalPages: 2, data: [{
+      id: older ? "old" : "new", title: older ? "Older bill" : "New bill",
+      transactionDate: "2027-01-01", amountCents: 1500, allocatedCents: older ? 200 : 0,
+    }] } });
+  });
+  await page.route("**/api/projects/alpha/customers", route => route.fulfill({ status: 201, json: {} }));
+  await page.goto("/portal/projects/alpha");
+  await expect(page.getByText(/North .* Invoice 001/)).toBeVisible();
+  await page.getByText("Post a finance entry", { exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "Invoice", exact: true }).locator("option[value=two]")).toHaveText(/South .* 001 .* \$9.00/);
+  await page.getByLabel("Entry type").selectOption("project_payout");
+  await expect(page.getByRole("combobox", { name: "Approved distribution" }).locator("option[value=p2]")).toHaveText(/Sam .* December profit .* \$7.00 remaining/);
+  await page.getByText("Allocate a company bill", { exact: true }).click();
+  await page.getByRole("button", { name: "Next expenses" }).click();
+  await expect(page.getByRole("combobox", { name: "Company expense" }).locator("option[value=old]")).toHaveText(/Older bill .* \$2.00 assigned here/);
+  await page.locator("summary").getByText("Add customer", { exact: true }).click();
+  await page.getByLabel("Customer name").fill("East");
+  await page.getByRole("textbox", { name: "Source reference", exact: true }).fill("source-123");
+  const submitted = page.waitForRequest(request => request.method() === "POST" && request.url().endsWith("/projects/alpha/customers"));
+  await page.getByRole("button", { name: "Add customer", exact: true }).click();
+  expect((await submitted).postDataJSON()).toMatchObject({ sourceReference: "source-123" });
 });

@@ -1,3 +1,4 @@
+import { apiFetch } from '../shared/api/api'
 import { useQuery } from '@tanstack/react-query'
 import { usePortalMutation } from '@/app/features/portal/shared/api/query'
 import type { FormEvent } from 'react'
@@ -17,13 +18,13 @@ import { createAccount, listProfiles } from '@/app/features/portal/users/userSer
 import { formatDate, formatLabel } from 'bha-shared'
 import type { UserRole } from 'bha-shared'
 
-const roles: UserRole[] = ['cofounder', 'stakeholder', 'employee']
+const roles: UserRole[] = ['member']
 
 const emptyForm = {
   fullName: '',
   email: '',
   password: '',
-  role: 'employee' as UserRole,
+  role: 'member' as UserRole,
 }
 
 export default function UsersPage() {
@@ -33,6 +34,14 @@ export default function UsersPage() {
   const [form, setForm] = useState(emptyForm)
   const loading = profilesQuery.isPending
   const saving = create.isPending
+  const [nextAdmin, setNextAdmin] = useState('')
+  const [confirmAdmin, setConfirmAdmin] = useState(false)
+  const transfer = usePortalMutation((profileId: string) => apiFetch('/api/auth/admin', {
+    method: 'PUT', body: JSON.stringify({ profileId }),
+  }), ['profiles'])
+  const status = usePortalMutation((payload: { profileId: string; active: boolean }) => apiFetch('/api/auth/account-status', {
+    method: 'PUT', body: JSON.stringify(payload),
+  }), ['profiles'])
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -57,11 +66,11 @@ export default function UsersPage() {
 
   return (
     <RoleGuard
-      allow={['cofounder']}
+      allow={['admin']}
       fallback={
         <EmptyState
           title="Users restricted"
-          description="Only cofounders can create accounts and assign roles."
+          description="Only admins can create accounts and assign roles."
         />
       }
     >
@@ -69,7 +78,7 @@ export default function UsersPage() {
         <PageIntro
           kicker="Access"
           title="Users & roles"
-          description="Create portal accounts and assign cofounder, stakeholder, or employee roles."
+          description="Create member accounts. Transfer admin access separately."
         />
 
         {error || profilesQuery.error ? <ErrorBanner message={error || profilesQuery.error?.message || ""} /> : null}
@@ -79,6 +88,44 @@ export default function UsersPage() {
           </p>
         ) : null}
 
+        <Panel>
+          <h2 className="text-lg font-bold">Account access</h2>
+          <ul className="mt-3 space-y-3">
+            {profiles.filter(profile => profile.role === 'member').map(profile => (
+              <li key={profile.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span>{profile.full_name}</span>
+                <button className={buttonPrimaryClass} disabled={status.isPending} onClick={() => {
+                  status.mutate({ profileId: profile.id, active: !profile.is_active }, {
+                    onError: reason => setError(reason.message),
+                  })
+                }}>{profile.is_active ? 'Disable sign-in' : 'Enable sign-in'}</button>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+        <Panel>
+          <h2 className="text-lg font-bold">Transfer admin access</h2>
+          <form className="mt-4 grid gap-3" onSubmit={async event => {
+            event.preventDefault()
+            setError('')
+            try {
+              await transfer.mutateAsync(nextAdmin)
+              window.location.assign('/login')
+            } catch (reason) {
+              setError(reason instanceof Error ? reason.message : 'Unable to transfer access.')
+            }
+          }}>
+            <Field label="New admin">
+              <select className={controlClass} required value={nextAdmin} onChange={event => setNextAdmin(event.target.value)}>
+                <option value="">Select an account</option>
+                {profiles.filter(profile => profile.is_active && profile.role === 'member').map(profile =>
+                  <option key={profile.id} value={profile.id}>{profile.full_name}</option>)}
+              </select>
+            </Field>
+            <label><input type="checkbox" checked={confirmAdmin} onChange={event => setConfirmAdmin(event.target.checked)} required /> I understand my account will become a member.</label>
+            <button className={buttonPrimaryClass} disabled={transfer.isPending}>Transfer access</button>
+          </form>
+        </Panel>
         <Panel>
           <h2 className="text-lg font-bold">Create account</h2>
           <form className="mt-5 grid gap-4 md:grid-cols-2" onSubmit={submit}>

@@ -16,6 +16,17 @@ import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from 'bha-shared'
 import { DEFAULT_PAGE_SIZE } from 'bha-shared'
 import { formatDate, formatLabel } from 'bha-shared'
 
+function groupBy<T>(rows: T[], key: (value: T) => string) {
+  const groups = new Map<string, T[]>()
+  for (const row of rows) {
+    const name = key(row)
+    const group = groups.get(name)
+    if (group) group.push(row)
+    else groups.set(name, [row])
+  }
+  return Object.fromEntries(groups)
+}
+
 export default function AuditPage() {
   const [action, setAction] = useState('')
   const [entityType, setEntityType] = useState('')
@@ -33,11 +44,11 @@ export default function AuditPage() {
 
   return (
     <RoleGuard
-      allow={['cofounder', 'employee']}
+      allow={['admin']}
       fallback={
         <EmptyState
           title="Audit restricted"
-          description="Only cofounder and employee roles can review the audit trail."
+          description="Only admins can review the audit trail."
         />
       }
     >
@@ -91,26 +102,21 @@ export default function AuditPage() {
 
         {!loading && rows.length > 0 ? (
           <Panel className="overflow-x-auto p-0 sm:p-0">
-            <table className="min-w-full text-left text-sm">
-              <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
-                <tr>
-                  <th className="px-5 py-4 font-bold">When</th>
-                  <th className="px-5 py-4 font-bold">Action</th>
-                  <th className="px-5 py-4 font-bold">Entity</th>
-                  <th className="px-5 py-4 font-bold">Entity ID</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id} className="border-b border-line/70 hover:bg-background-soft">
-                    <td className="px-5 py-4 text-muted">{formatDate(row.created_at)}</td>
-                    <td className="px-5 py-4 font-bold capitalize">{formatLabel(row.action)}</td>
-                    <td className="px-5 py-4 capitalize text-muted">{formatLabel(row.entity_type)}</td>
-                    <td className="px-5 py-4 font-mono text-xs text-muted">{row.entity_id ?? '—'}</td>
-                  </tr>
+            {Object.entries(groupBy(rows, row => row.project_name ?? 'Company')).map(([scope, events]) =>
+              <details key={scope} open className="border-b border-line p-4">
+                <summary className="cursor-pointer font-semibold">{scope}</summary>
+                {Object.entries(groupBy(events, row => row.operation_id ?? row.id)).map(([operation, group]) => (
+                  <div key={operation} className="mt-3 border-l border-line pl-4">
+                    {group?.map(row => (
+                      <p key={row.id} className="py-1 text-sm">
+                        {formatDate(row.created_at)} ? {formatLabel(row.action)} ? {formatLabel(row.entity_type)}
+                        {row.entity_id && <span className="ml-2 font-mono text-xs text-muted">{row.entity_id}</span>}
+                      </p>
+                    ))}
+                  </div>
                 ))}
-              </tbody>
-            </table>
+              </details>
+            )}
             <Pagination
               currentPage={audit.data?.currentPage ?? page}
               pageSize={pageSize}

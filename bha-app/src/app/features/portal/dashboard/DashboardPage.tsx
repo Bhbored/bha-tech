@@ -1,3 +1,4 @@
+import { apiFetch } from '../shared/api/api'
 import { useQuery } from '@tanstack/react-query'
 import { Banknote, CircleAlert, PiggyBank, Wallet } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -24,6 +25,19 @@ import { describeBalance } from 'bha-shared'
 
 export default function DashboardPage() {
   const { data: session } = useSession()
+  if (session?.user?.hasFinanceAccess === false) {
+    return <div className="space-y-5">
+      <PageIntro kicker="Overview" title="Company portal" description="Find your assigned projects and their team." />
+      <Link to="/portal/projects" className={buttonPrimaryClass}>Open projects</Link>
+    </div>
+  }
+  return <FinanceDashboard />
+}
+
+function FinanceDashboard() {
+  const { data: session } = useSession()
+  const projects = useQuery({ queryKey: ['projects'], queryFn: () =>
+    apiFetch<{ id: string; name: string; archived: boolean }[]>('/api/projects') })
   const [preferredId, setPreferredId] = useState<string>()
   const months = useQuery(monthsQuery())
   const month = months.data?.find(row => row.id === preferredId) ?? months.data?.find(row => row.status === 'open') ?? months.data?.[0]
@@ -45,7 +59,7 @@ export default function DashboardPage() {
         title={`Welcome back, ${session?.user?.name ?? 'team'}.`}
         description="Track the open financial month, recent activity, and stakeholder balances from the finance API."
         action={
-          <RoleGuard allow={['cofounder']}>
+          <RoleGuard allow={['admin']}>
             <button
               type="button"
               className={buttonPrimaryClass}
@@ -58,6 +72,18 @@ export default function DashboardPage() {
         }
       />
 
+      <Panel>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-semibold">Active projects</h2>
+          <Link to="/portal/projects" className="text-accent">All projects</Link>
+        </div>
+        {projects.error && <ErrorBanner message={projects.error.message} />}
+        <div className="mt-3 flex flex-wrap gap-3">
+          {projects.data?.filter(project => !project.archived).map(project =>
+            <Link className="rounded border border-line px-3 py-2" key={project.id} to={'/portal/projects/' + project.id}>{project.name}</Link>)}
+          {projects.data && !projects.data.some(project => !project.archived) && <p className="text-muted">No active projects yet.</p>}
+        </div>
+      </Panel>
       {error ? <ErrorBanner message={error} /> : null}
       {loading ? <LoadingBlock label="Loading dashboard…" /> : null}
 

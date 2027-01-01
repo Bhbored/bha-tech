@@ -81,7 +81,7 @@ export default function MonthsPage() {
         title="Months & closing"
         description="Review activity for a period, check allocations, then lock drawers by closing the month."
         action={
-          <RoleGuard allow={['cofounder']}>
+          <RoleGuard allow={['admin']}>
             <button type="button" className={buttonPrimaryClass} disabled={busy} onClick={ensureCurrent}>
               {busy ? 'Working…' : 'Open current month'}
             </button>
@@ -148,7 +148,7 @@ export default function MonthsPage() {
                     <p className="mt-3 text-sm text-muted">Notes: {selected.closing_notes}</p>
                   ) : null}
                 </div>
-                <RoleGuard allow={['cofounder']}>
+                <RoleGuard allow={['admin']}>
                   {selected.status === 'open' ? (
                     <button
                       type="button"

@@ -158,9 +158,9 @@ export default function TransactionsPage() {
         description="Expenses, contributions, reimbursements, and adjustments for the selected financial month."
         action={
           <RoleGuard
-            allow={['cofounder', 'employee']}
+            allow={['admin']}
             fallback={
-              <p className="text-sm text-muted">Only cofounders and employees can add transactions.</p>
+              <p className="text-sm text-muted">Only admins can add transactions.</p>
             }
           >
             <div className="flex flex-col items-stretch gap-2 sm:items-end">
@@ -267,7 +267,7 @@ export default function TransactionsPage() {
                   </td>
                   <td className="px-5 py-4 capitalize text-muted">{row.status}</td>
                   <td className="px-5 py-4">
-                    <RoleGuard allow={['cofounder']}>
+                    <RoleGuard allow={['admin']}>
                       <button type="button" className={buttonGhostClass} onClick={() => void remove(row.id)}>
                         Delete
                       </button>
