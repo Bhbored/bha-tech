@@ -1,6 +1,6 @@
 {
   "name": "bha-server",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,6 +13,6 @@
     "db:bootstrap": "node --env-file-if-exists=../.env --import tsx src/bootstrap.ts"
   },
   "dependencies": {
-    "bha-shared": "0.1.0"
+    "bha-shared": "1.0.0"
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "bha-app",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,6 +11,6 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
-    "bha-shared": "0.1.0"
+    "bha-shared": "1.0.0"
   }
 }
