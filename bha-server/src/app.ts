@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import express from 'express'
 import helmet from 'helmet'
 import { requireSession, sameOriginWrites } from './middleware/auth'
+import { websiteCors } from './middleware/cors'
 import { errorHandler } from './middleware/error'
 import audit from './routes/audit'
 import auth from './routes/auth'
@@ -24,6 +25,7 @@ export function createApp() {
     res.set('Cache-Control', 'no-store')
     next()
   })
+  app.use('/api', websiteCors())
   app.get('/api/health', (_req, res) => { res.json({ status: 'ok' }) })
   app.use('/api', sameOriginWrites, express.json({ limit: '64kb' }), session)
   app.use('/api', requireSession, auth, profiles, stakeholders, months, transactions, closing, audit)
