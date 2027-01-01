@@ -104,6 +104,7 @@ export interface MonthlyStakeholderBalance {
 export interface AuditLog {
   id: string
   actor_profile_id: string | null
+  actor_name?: string | null
   project_id?: string | null
   operation_id?: string | null
   project_name?: string | null

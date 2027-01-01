@@ -128,10 +128,11 @@ export function serializeBalance(b: MonthlyStakeholderBalance) {
   }
 }
 
-export function serializeAuditLog(l: AuditLog & { project?: { name: string } | null }) {
+export function serializeAuditLog(l: AuditLog & { project?: { name: string } | null; actorProfile?: { fullName: string } | null }) {
   return {
     id: l.id,
     actor_profile_id: l.actorProfileId,
+    actor_name: l.actorProfile?.fullName ?? null,
     project_id: l.projectId,
     project_name: l.project?.name ?? null,
     operation_id: l.operationId,

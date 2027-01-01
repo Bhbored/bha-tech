@@ -108,10 +108,15 @@ export default function AuditPage() {
                 {Object.entries(groupBy(events, row => row.operation_id ?? row.id)).map(([operation, group]) => (
                   <div key={operation} className="mt-3 border-l border-line pl-4">
                     {group?.map(row => (
-                      <p key={row.id} className="py-1 text-sm">
+                      <details key={row.id} className="py-1 text-sm">
+                        <summary className="cursor-pointer">
                         {formatDate(row.created_at)} ? {formatLabel(row.action)} ? {formatLabel(row.entity_type)}
-                        {row.entity_id && <span className="ml-2 font-mono text-xs text-muted">{row.entity_id}</span>}
-                      </p>
+                          {row.entity_id && <span className="ml-2 font-mono text-xs text-muted">{row.entity_id}</span>}
+                        </summary>
+                        <p>Actor: {row.actor_name ?? (row.actor_profile_id ? 'Former account' : 'System')}</p>
+                        {row.old_values != null && <pre className="overflow-auto p-2 text-xs">Before {JSON.stringify(row.old_values, null, 2)}</pre>}
+                        {row.new_values != null && <pre className="overflow-auto p-2 text-xs">After {JSON.stringify(row.new_values, null, 2)}</pre>}
+                      </details>
                     ))}
                   </div>
                 ))}

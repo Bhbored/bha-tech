@@ -27,7 +27,7 @@ export async function getPaginatedAuditLogs(query: AuditFilters = {}) {
     prisma.auditLog.findMany({
       where,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      include: { project: { select: { name: true } } },
+      include: { project: { select: { name: true } }, actorProfile: { select: { fullName: true } } },
       skip,
       take: pageSize,
     }),
