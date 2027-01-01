@@ -6,9 +6,17 @@ import { useSession } from '../providers/session'
 import { ErrorBanner, LoadingBlock, PageIntro, Panel, buttonPrimaryClass } from '../shared/components/PortalPrimitives'
 
 type Project = { id: string; name: string; archived: boolean; dashboardUrl: string | null }
-type Customer = { id: string; customer: { name: string }; contactEmail: string | null; notes: string | null; status: string }
-type Invoice = { id: string; number: string; customerName: string; projectCustomerId: string; dueDate: string; outstandingCents: number; overdue: boolean }
-type Entry = { id: string; title: string; amount: string; transactionType: string; transactionDate: string }
+type Customer = { id: string; customer: { name: string }; contactEmail: string | null; notes: string | null; status: string; sourceReference?: string | null }
+type Invoice = {
+  id: string; issueDate?: string; total?: string; sourceReference?: string | null; payments?: Entry[]; number: string; customerName: string; projectCustomerId: string; dueDate: string; outstandingCents: number; overdue: boolean }
+type Entry = {
+  id: string; title: string; amount: string; transactionType: string; transactionDate: string
+  status?: string; description?: string | null; externalReference?: string | null
+  invoiceId?: string | null; distributionId?: string | null
+  beneficiaryStakeholder?: { displayName: string } | null
+  paidByStakeholder?: { displayName: string } | null
+  allocations?: { stakeholderId: string; allocatedAmount: string; stakeholder: { displayName: string } }[]
+}
 function ProjectPanel({ title, children }: { title: string; children: ReactNode }) {
   return <Panel><h2 className="mb-4 font-semibold">{title}</h2>{children}</Panel>
 }
@@ -18,12 +26,15 @@ type Detail = Project & {
   customers: Customer[]
   invoices: Invoice[]
   entries: Entry[]
+  overhead?: { transactionId: string; amount: string; transaction: { title: string; transactionDate: string; financialMonth: { status: string } } }[]
   approvals: { id: string; title: string; beneficiaryName: string; remainingCents: number }[]
   canManageCustomers: boolean
   summary: Record<'revenue' | 'directCosts' | 'overhead' | 'funding' | 'fundingRepaid' | 'approved' | 'paid' | 'outstanding', number> | null
 }
 type Submit = (data: FormData) => void
 const money = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100)
+const amountInCents = (amount: string) => Math.round(Number(amount) * 100)
+const formatKind = (kind: string) => kinds.find(([key]) => key === kind)?.[1] ?? kind.replaceAll('_', ' ')
 const inputClass = 'w-full rounded border border-line bg-background px-3 py-2'
 const read = (data: FormData, key: string) => String(data.get(key) ?? '').trim()
 const optional = (data: FormData, key: string) => read(data, key) || undefined
@@ -52,8 +63,8 @@ function Choice({ label, name, options, optional: allowEmpty, value }: {
   </label>
 }
 
-function Form({ title, button, children, submit, busy }: {
-  title: string; button: string; children: ReactNode; submit: Submit; busy: boolean
+function Form({ title, button, children, submit, busy, resetKey }: {
+  title: string; button: string; children: ReactNode; submit: Submit; busy: boolean; resetKey?: number
 }) {
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -61,7 +72,7 @@ function Form({ title, button, children, submit, busy }: {
   }
   return <details className="rounded border border-line p-4">
     <summary className="cursor-pointer font-semibold">{title}</summary>
-    <form onSubmit={onSubmit} className="mt-4 grid gap-3">
+    <form key={resetKey} onSubmit={onSubmit} className="mt-4 grid gap-3">
       {children}
       <button className={buttonPrimaryClass} disabled={busy}>{button}</button>
     </form>
@@ -111,9 +122,10 @@ export default function ProjectsPage() {
     <Field label="Email" name="contactEmail" type="email" required={false} value={row?.contactEmail ?? ''} />
     <Choice label="Status" name="status" value={row?.status ?? 'active'} options={ [['active', 'Active'], ['inactive', 'Inactive']] } />
     <Field label="Notes" name="notes" required={false} value={row?.notes ?? ''} />
+    <Field label="Source reference" name="sourceReference" required={false} value={row?.sourceReference ?? ''} />
   </>
   const customerDetails = (data: FormData) => ({ contactEmail: optional(data, 'contactEmail') ?? null,
-    status: read(data, 'status'), notes: read(data, 'notes') })
+    status: read(data, 'status'), notes: read(data, 'notes'), sourceReference: optional(data, 'sourceReference') ?? null })
   const error = change.error ?? detail.error ?? projects.error ?? profiles.error ?? stakeholders.error ?? customers.error ?? expenses.error
 
   return <div className="space-y-5">
@@ -161,20 +173,46 @@ export default function ProjectsPage() {
             submit={data => call(base + '/customers/' + row.id, { ...customerDetails(data), name: optional(data, 'name') }, 'PATCH')}>
             {admin && <Field label="Customer name" name="name" value={row.customer.name} />}
             {customerFields(row)}
-          </Form> : row.customer.name}
+          </Form> : <div>
+            <p>{row.customer.name} ({row.status})</p>
+            {row.contactEmail && <p>{row.contactEmail}</p>}
+            {row.sourceReference && <p>Source {row.sourceReference}</p>}
+            {row.notes && <p>{row.notes}</p>}
+          </div>}
         </div>)}
         {project.canManageCustomers && <Form title="Add customer" button="Add customer" busy={change.isPending}
-          submit={data => call(base + '/customers', { ...customerDetails(data), name: read(data, 'name'), customerId: optional(data, 'customerId'), sourceReference: optional(data, 'sourceReference') })}>
+          submit={data => call(base + '/customers', { ...customerDetails(data), name: read(data, 'name'), customerId: optional(data, 'customerId') })}>
           <Field label="Customer name" name="name" />
           {admin && <Choice label="Or link an existing customer" name="customerId" optional options={(customers.data ?? []).map(row => [row.id, row.name])} />}
-          <Field label="Source reference" name="sourceReference" required={false} />
           {customerFields()}
         </Form>}
       </ProjectPanel>}
       {admin && <>
         <ProjectPanel title="Invoices">
           <ul className="mb-3 space-y-2">{project.invoices.map(invoice => <li key={invoice.id}>
-            {invoice.customerName} · Invoice {invoice.number} · Due {invoice.dueDate.slice(0, 10)} · {invoice.overdue ? 'Overdue · ' : ''}{money(invoice.outstandingCents)} outstanding
+            <details className="rounded border border-line p-3">
+              <summary className="cursor-pointer font-semibold">
+                {invoice.customerName} · Invoice {invoice.number} · Due {invoice.dueDate.slice(0, 10)} · {invoice.overdue ? 'Overdue · ' : ''}{money(invoice.outstandingCents)} outstanding
+              </summary>
+              <div className="mt-3 space-y-2">
+                {invoice.issueDate && <p>Issued {invoice.issueDate.slice(0, 10)}</p>}
+                {invoice.total && <p>{money(amountInCents(invoice.total))} total, {money(amountInCents(invoice.total) - invoice.outstandingCents)} received</p>}
+                {invoice.sourceReference && <p>Source {invoice.sourceReference}</p>}
+                <ul className="space-y-1">{invoice.payments?.map(payment => <li key={payment.id}>
+                  {payment.transactionDate.slice(0, 10)} · {money(amountInCents(payment.amount))}
+                  {payment.externalReference && <span> · {payment.externalReference}</span>}
+                </li>)}</ul>
+                {!project.archived && invoice.outstandingCents > 0 &&
+                  <Form title="Record payment" button="Save payment" busy={change.isPending} resetKey={invoice.outstandingCents}
+                    submit={data => call(base + '/entries', { kind: 'income', invoiceId: invoice.id,
+                      title: 'Invoice ' + invoice.number.slice(0, 184) + ' payment', amountCents: readCents(data, 'amount'),
+                      transactionDate: read(data, 'date'), sourceReference: optional(data, 'reference') })}>
+                    <Field label="Payment date" name="date" type="date" />
+                    <Field label="Payment USD" name="amount" type="number" value={(invoice.outstandingCents / 100).toFixed(2)} />
+                    <Field label="Receipt reference" name="reference" required={false} />
+                  </Form>}
+              </div>
+            </details>
           </li>)}</ul>
           {!project.archived && <Form title="Record an invoice" button="Save invoice" busy={change.isPending}
             submit={data => call(base + '/invoices', { projectCustomerId: read(data, 'customer'), number: read(data, 'number'),
@@ -185,13 +223,39 @@ export default function ProjectsPage() {
             <Field label="Source reference" name="sourceReference" required={false} />
           </Form>}
         </ProjectPanel>
+        <ProjectPanel title="Allocated company bills">
+          {(project.overhead ?? []).length === 0 && <p className="text-muted">No company bills allocated to this project.</p>}
+          <ul className="space-y-2">{project.overhead?.map(share => <li key={share.transactionId} className="flex flex-wrap items-center justify-between gap-2">
+            <span>{share.transaction.title} · {share.transaction.transactionDate.slice(0, 10)} · {money(amountInCents(share.amount))}</span>
+            {share.transaction.financialMonth.status === 'closed' ? <span>Closed month</span> :
+              !project.archived && <button type="button" disabled={change.isPending}
+                onClick={() => call(base + '/overhead/' + share.transactionId, { amountCents: 0 }, 'PUT')}>Remove allocation</button>}
+          </li>)}</ul>
+        </ProjectPanel>
         <ProjectPanel title="Finance entries">
           <ul className="mb-3 space-y-2">{project.entries.map(entry => <li key={entry.id}>
-            <Form title={entry.title + ' · ' + money(Math.round(Number(entry.amount) * 100)) + ' · ' + entry.transactionDate.slice(0, 10)}
-              button="Reverse entry" busy={change.isPending}
-              submit={data => call(base + '/entries/' + entry.id + '/reverse', { reason: read(data, 'reason') })}>
-              <Field label="Reason for reversal" name="reason" />
-            </Form>
+            <details className="rounded border border-line p-3">
+              <summary className="cursor-pointer">
+                {entry.title} · {money(amountInCents(entry.amount))} · {entry.transactionDate.slice(0, 10)}
+                {entry.status === 'cancelled' && <span> · Reversed</span>}
+              </summary>
+              <div className="mt-2 space-y-2">
+                <p>{formatKind(entry.transactionType)}</p>
+                {entry.beneficiaryStakeholder && <p>Stakeholder {entry.beneficiaryStakeholder.displayName}</p>}
+                {entry.paidByStakeholder && <p>Paid by {entry.paidByStakeholder.displayName}</p>}
+                {entry.invoiceId && <p>Invoice {project.invoices.find(invoice => invoice.id === entry.invoiceId)?.number}</p>}
+                {entry.distributionId && <p>Approval {project.entries.find(approval => approval.id === entry.distributionId)?.title}</p>}
+                {entry.description && <p>{entry.description}</p>}
+                {entry.externalReference && <p>Source {entry.externalReference}</p>}
+                <ul>{entry.allocations?.map(allocation => <li key={allocation.stakeholderId}>
+                  {allocation.stakeholder.displayName} · {money(amountInCents(allocation.allocatedAmount))} cost share
+                </li>)}</ul>
+                {entry.status !== 'cancelled' && <Form title="Reverse entry" button="Confirm reversal" busy={change.isPending}
+                  submit={data => call(base + '/entries/' + entry.id + '/reverse', { reason: read(data, 'reason') })}>
+                  <Field label="Reason for reversal" name="reason" />
+                </Form>}
+              </div>
+            </details>
           </li>)}</ul>
           {!project.archived && <>
             <Form title="Post a finance entry" button="Post entry" busy={change.isPending}

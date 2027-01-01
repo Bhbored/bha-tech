@@ -135,12 +135,18 @@ router.get('/projects/:id', async (req, res) => {
       where: { projectId: id }, include: { customer: true }, orderBy: { customer: { name: 'asc' } },
     }) : [],
     permission.finance ? prisma.financialTransaction.findMany({
-      where: { projectId: id, status: 'confirmed', deletedAt: null },
+      where: { projectId: id, status: { in: isAdmin ? ['confirmed', 'cancelled'] : ['confirmed'] }, deletedAt: null },
       orderBy: [{ transactionDate: 'desc' }, { id: 'desc' }],
-      include: { beneficiaryStakeholder: { select: { displayName: true } } },
+      include: {
+        beneficiaryStakeholder: { select: { displayName: true } },
+        paidByStakeholder: { select: { displayName: true } },
+        allocations: { include: { stakeholder: { select: { displayName: true } } } },
+      },
     }) : [],
     permission.finance ? prisma.projectOverhead.findMany({
       where: { projectId: id, transaction: { status: 'confirmed', deletedAt: null } },
+      include: { transaction: { select: { title: true, transactionDate: true, financialMonth: { select: { status: true } } } } },
+      orderBy: [{ transaction: { transactionDate: 'desc' } }, { transactionId: 'desc' }],
     }) : [],
     permission.finance ? prisma.invoice.findMany({
       where: { projectCustomer: { projectId: id } },
@@ -154,23 +160,25 @@ router.get('/projects/:id', async (req, res) => {
     const outstandingCents = invoice.total.mul(100).toNumber() - sum(invoice.payments)
     return { ...invoice, customerName: invoice.projectCustomer.customer.name, outstandingCents, overdue: outstandingCents > 0 && invoice.dueDate.toISOString().slice(0, 10) < today }
   })
+  const confirmedEntries = entries.filter(entry => entry.status === 'confirmed')
   const paidByApproval = new Map<string, number>()
-  for (const entry of entries) {
+  for (const entry of confirmedEntries) {
     if (entry.transactionType === 'project_payout' && entry.distributionId) {
       paidByApproval.set(entry.distributionId, (paidByApproval.get(entry.distributionId) ?? 0) + entry.amount.mul(100).toNumber())
     }
   }
-  const approvals = entries.filter(entry => entry.transactionType === 'project_distribution').map(entry => ({
+  const approvals = confirmedEntries.filter(entry => entry.transactionType === 'project_distribution').map(entry => ({
     id: entry.id, title: entry.title, beneficiaryName: entry.beneficiaryStakeholder?.displayName ?? 'Unknown stakeholder',
     remainingCents: entry.amount.mul(100).toNumber() - (paidByApproval.get(entry.id) ?? 0),
   })).filter(entry => entry.remainingCents > 0)
-  const total = (type: string) => sum(entries.filter(entry => entry.transactionType === type))
+  const total = (type: string) => sum(confirmedEntries.filter(entry => entry.transactionType === type))
   res.json({
     ...permission.project, members, customers,
     canManageCustomers: permission.customers && !permission.project.archived,
     invoices: isAdmin ? invoiceRows : [],
     entries: isAdmin ? entries : [],
     approvals: isAdmin ? approvals : [],
+    overhead: isAdmin ? overhead : [],
     summary: permission.finance ? {
       revenue: total('income'), directCosts: total('expense'), overhead: sum(overhead),
       funding: total('capital_contribution'), fundingRepaid: total('funding_repayment'),
@@ -186,7 +194,7 @@ const customerInput = z.object({
   contactEmail: z.string().email().nullable().optional(),
   status: z.enum(['active', 'inactive']).default('active'),
   notes: optionalText,
-  sourceReference: optionalText,
+  sourceReference: z.string().trim().max(2000).nullable().optional(),
 })
 
 router.post('/projects/:id/customers', async (req, res) => {
@@ -198,7 +206,7 @@ router.post('/projects/:id/customers', async (req, res) => {
   if (customerId) admin(user)
   res.status(201).json(await prisma.$transaction(async tx => {
     const id = customerId ?? (await tx.customer.create({ data: { name } })).id
-    const record = await tx.projectCustomer.create({ data: { projectId, customerId: id, ...details } })
+    const record = await tx.projectCustomer.create({ data: { projectId, customerId: id, ...details, sourceReference: details.sourceReference || null } })
     await audit(tx, user.id, projectId, 'project_customer', record.id)
     return record
   }))

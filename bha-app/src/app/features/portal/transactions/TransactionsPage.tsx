@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { apiFetch } from '../shared/api/api'
 import { useQuery } from '@tanstack/react-query'
 import { usePortalArgsMutation, usePortalMutation } from '@/app/features/portal/shared/api/query'
 import type { FormEvent } from 'react'
@@ -55,6 +57,7 @@ const emptyForm = {
 export default function TransactionsPage() {
   const monthsResult = useQuery(monthsQuery())
   const stakes = useQuery(stakeholdersQuery(true))
+  const projects = useQuery({ queryKey: ["projects"], queryFn: () => apiFetch<{ id: string; name: string }[]>("/api/projects") })
   const months = monthsResult.data ?? []
   const stakeholders = stakes.data ?? []
   const [preferredMonth, setMonthId] = useState('')
@@ -259,6 +262,9 @@ export default function TransactionsPage() {
                   <td className="px-5 py-4">
                     <p className="font-bold">{row.title}</p>
                     <p className="mt-1 text-xs text-muted">{row.category || 'Uncategorized'}</p>
+                    {row.project_id ? <Link className="text-accent" to={'/portal/projects/' + row.project_id}>
+                      {projects.data?.find(project => project.id === row.project_id)?.name ?? 'Open project'}
+                    </Link> : <span className="text-xs text-muted">Company</span>}
                   </td>
                   <td className="px-5 py-4 capitalize text-muted">{formatLabel(row.transaction_type)}</td>
                   <td className="px-5 py-4 text-muted">{formatDate(row.transaction_date)}</td>
@@ -267,11 +273,11 @@ export default function TransactionsPage() {
                   </td>
                   <td className="px-5 py-4 capitalize text-muted">{row.status}</td>
                   <td className="px-5 py-4">
-                    <RoleGuard allow={['admin']}>
+                    {!row.project_id && selectedMonth?.status === 'open' && <RoleGuard allow={['admin']}>
                       <button type="button" className={buttonGhostClass} onClick={() => void remove(row.id)}>
                         Delete
                       </button>
-                    </RoleGuard>
+                    </RoleGuard>}
                   </td>
                 </tr>
               ))}
