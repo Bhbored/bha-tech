@@ -24,14 +24,14 @@ function dateOnly(value: Date | null | undefined): string | null {
   return formatUtcDate(value)
 }
 
-export function serializeProfile(p: Profile) {
+export function serializeProfile(p: Profile & { user: { email: string; isActive: boolean } }) {
   return {
     id: p.id,
     full_name: p.fullName,
-    email: p.email,
+    email: p.contactEmail ?? p.user.email,
     role: p.role,
     avatar_url: p.avatarUrl,
-    is_active: p.isActive,
+    is_active: p.user.isActive,
     created_at: p.createdAt.toISOString(),
     updated_at: p.updatedAt.toISOString(),
   }
@@ -74,6 +74,7 @@ export function serializeTransaction(t: FinancialTransaction) {
   return {
     id: t.id,
     financial_month_id: t.financialMonthId,
+    project_id: t.projectId,
     transaction_type: t.transactionType,
     status: t.status,
     amount: d(t.amount),
@@ -127,10 +128,13 @@ export function serializeBalance(b: MonthlyStakeholderBalance) {
   }
 }
 
-export function serializeAuditLog(l: AuditLog) {
+export function serializeAuditLog(l: AuditLog & { project?: { name: string } | null }) {
   return {
     id: l.id,
     actor_profile_id: l.actorProfileId,
+    project_id: l.projectId,
+    project_name: l.project?.name ?? null,
+    operation_id: l.operationId,
     action: l.action,
     entity_type: l.entityType,
     entity_id: l.entityId,

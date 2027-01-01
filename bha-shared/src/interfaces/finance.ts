@@ -13,7 +13,7 @@ export interface Profile {
 
 export interface Stakeholder {
   id: string
-  profile_id: string
+  profile_id: string | null
   display_name: string
   ownership_percentage: number
   expense_share_percentage: number
@@ -43,6 +43,7 @@ export interface FinancialMonth {
 export interface FinancialTransaction {
   id: string
   financial_month_id: string
+  project_id?: string | null
   transaction_type: TransactionType
   status: TransactionStatus
   amount: number
@@ -103,6 +104,9 @@ export interface MonthlyStakeholderBalance {
 export interface AuditLog {
   id: string
   actor_profile_id: string | null
+  project_id?: string | null
+  operation_id?: string | null
+  project_name?: string | null
   action: string
   entity_type: string
   entity_id: string | null

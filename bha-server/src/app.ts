@@ -6,6 +6,7 @@ import { requireSession, sameOriginWrites } from './middleware/auth'
 import { websiteCors } from './middleware/cors'
 import { errorHandler } from './middleware/error'
 import audit from './routes/audit'
+import projects from './routes/projects'
 import auth from './routes/auth'
 import months from './routes/financial-months'
 import closing from './routes/monthly-closing'
@@ -28,7 +29,7 @@ export function createApp() {
   app.use('/api', websiteCors())
   app.get('/api/health', (_req, res) => { res.json({ status: 'ok' }) })
   app.use('/api', sameOriginWrites, express.json({ limit: '64kb' }), session)
-  app.use('/api', requireSession, auth, profiles, stakeholders, months, transactions, closing, audit)
+  app.use('/api', requireSession, projects, auth, profiles, stakeholders, months, transactions, closing, audit)
   app.use('/api', (_req, res) => { res.status(404).json({ message: 'Endpoint not found.' }) })
 
   const client = fileURLToPath(new URL('../../bha-app/dist/', import.meta.url))

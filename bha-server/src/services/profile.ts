@@ -3,7 +3,7 @@ import { prisma } from '../repositories/database'
 import { serializeProfile } from '../repositories/serializers'
 
 export async function getProfileById(id: string, requesterId: string, isElevated: boolean) {
-  const profile = await prisma.profile.findUnique({ where: { id } })
+  const profile = await prisma.profile.findUnique({ where: { id }, include: { user: true } })
   if (!profile) return null
 
   if (!isElevated && profile.id !== requesterId) {
@@ -14,12 +14,12 @@ export async function getProfileById(id: string, requesterId: string, isElevated
 }
 
 export async function getAllProfiles() {
-  const profiles = await prisma.profile.findMany({ orderBy: { createdAt: 'desc' } })
+  const profiles = await prisma.profile.findMany({ orderBy: { createdAt: 'desc' }, include: { user: true } })
   return profiles.map(serializeProfile)
 }
 
 export async function getCurrentProfile(userId: string) {
-  const profile = await prisma.profile.findUnique({ where: { id: userId } })
+  const profile = await prisma.profile.findUnique({ where: { id: userId }, include: { user: true } })
   if (!profile) throw new AppError('Profile not found.', 404)
   return serializeProfile(profile)
 }
@@ -28,16 +28,17 @@ export async function updateProfile(
   id: string,
   request: { fullName?: string; avatarUrl?: string | null },
   requesterId: string,
-  isCofounder: boolean,
+  isAdmin: boolean,
 ) {
-  if (id !== requesterId && !isCofounder) {
+  if (id !== requesterId && !isAdmin) {
     throw new AppError('Not authorized.', 403)
   }
 
-  const profile = await prisma.profile.findUnique({ where: { id } })
+  const profile = await prisma.profile.findUnique({ where: { id }, include: { user: true } })
   if (!profile) return null
 
   const updated = await prisma.profile.update({
+    include: { user: true },
     where: { id },
     data: {
       ...(request.fullName?.trim() ? { fullName: request.fullName.trim() } : {}),

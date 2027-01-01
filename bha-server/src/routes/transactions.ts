@@ -7,7 +7,8 @@ import { currentUser, jsonBody, routeId, searchParams } from './request'
 
 const router = Router()
 
-const TRANSACTION_TYPES = Object.values(TransactionType) as TransactionType[]
+const TRANSACTION_TYPES = Object.values(TransactionType)
+const projectOnlyTypes = new Set<string>(["project_distribution", "project_payout", "funding_repayment"])
 const TRANSACTION_STATUSES = Object.values(TransactionStatus) as TransactionStatus[]
 
 function parseOptionalEnum<T extends string>(
@@ -54,6 +55,7 @@ router.post('/transactions', async (req, res) => {
   const user = currentUser(res)
 
   const body = jsonBody(req)
+  if (projectOnlyTypes.has(body.transactionType ?? body.transaction_type)) throw new AppError("Use project finance for this entry.")
   const allocations = (body.allocations ?? []).map(
     (a: Record<string, unknown>) => ({
       stakeholderId: String(a.stakeholderId ?? a.stakeholder_id),

@@ -1,7 +1,7 @@
 import { Router } from 'express'
-import { isCofounder } from '../domain/roles'
+import { isAdmin } from '../domain/roles'
 import { AppError } from '../domain/errors'
-import { createStakeholder, getActiveStakeholders, getAllStakeholders, getStakeholderById, splitStakeholderShares, softDeleteStakeholder, updateStakeholder } from '../services/stakeholder'
+import { createStakeholder, getStakeholderIdForUser, getActiveStakeholders, getAllStakeholders, getStakeholderById, splitStakeholderShares, softDeleteStakeholder, updateStakeholder } from '../services/stakeholder'
 import { getStakeholderLedger } from '../services/monthlyClosing'
 import { currentUser, jsonBody, routeId, searchParams } from './request'
 
@@ -10,12 +10,14 @@ const router = Router()
 router.get('/stakeholders', async (req, res) => {
   const includeInactive = searchParams(req).get('includeInactive') === 'true'
   const stakeholders = includeInactive ? await getAllStakeholders() : await getActiveStakeholders()
-  return res.json(stakeholders)
+  const user = currentUser(res)
+  const ownId = await getStakeholderIdForUser(user.id)
+  return res.json(isAdmin(user.role) ? stakeholders : stakeholders.filter(row => row.id === ownId))
 })
 
 router.post('/stakeholders', async (req, res) => {
   const user = currentUser(res)
-  if (!isCofounder(user.role)) throw new AppError('Cofounder role required.', 403)
+  if (!isAdmin(user.role)) throw new AppError('Admin role required.', 403)
 
   const body = jsonBody(req)
   const stakeholder = await createStakeholder(
@@ -33,6 +35,8 @@ router.post('/stakeholders', async (req, res) => {
 })
 
 router.get('/stakeholders/:id', async (req, res) => {
+  const user = currentUser(res)
+  if (!isAdmin(user.role) && await getStakeholderIdForUser(user.id) !== routeId(req, 'id')) throw new AppError('Stakeholder access required.', 403)
   const id = routeId(req, 'id')
   const stakeholder = await getStakeholderById(id)
   if (!stakeholder) throw new AppError('Stakeholder not found.', 404)
@@ -41,7 +45,7 @@ router.get('/stakeholders/:id', async (req, res) => {
 
 router.put('/stakeholders/:id', async (req, res) => {
   const user = currentUser(res)
-  if (!isCofounder(user.role)) throw new AppError('Cofounder role required.', 403)
+  if (!isAdmin(user.role)) throw new AppError('Admin role required.', 403)
 
   const id = routeId(req, 'id')
   const body = jsonBody(req)
@@ -67,7 +71,7 @@ router.put('/stakeholders/:id', async (req, res) => {
 
 router.delete('/stakeholders/:id', async (req, res) => {
   const user = currentUser(res)
-  if (!isCofounder(user.role)) throw new AppError('Cofounder role required.', 403)
+  if (!isAdmin(user.role)) throw new AppError('Admin role required.', 403)
 
   const id = routeId(req, 'id')
   const stakeholder = await softDeleteStakeholder(id, user.id)
@@ -76,6 +80,8 @@ router.delete('/stakeholders/:id', async (req, res) => {
 })
 
 router.get('/stakeholders/:id/ledger', async (req, res) => {
+  const user = currentUser(res)
+  if (!isAdmin(user.role) && await getStakeholderIdForUser(user.id) !== routeId(req, 'id')) throw new AppError('Stakeholder access required.', 403)
   const id = routeId(req, 'id')
   const ledger = await getStakeholderLedger(id)
   if (!ledger) throw new AppError('Stakeholder not found.', 404)
@@ -84,7 +90,7 @@ router.get('/stakeholders/:id/ledger', async (req, res) => {
 
 router.post('/stakeholders/split-equally', async (_req, res) => {
   const user = currentUser(res)
-  if (!isCofounder(user.role)) throw new AppError('Cofounder role required.', 403)
+  if (!isAdmin(user.role)) throw new AppError('Admin role required.', 403)
   return res.json(await splitStakeholderShares(user.id))
 })
 

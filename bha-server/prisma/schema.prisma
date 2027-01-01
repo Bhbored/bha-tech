@@ -8,9 +8,8 @@ datasource db {
 }
 
 enum AppRole {
-  cofounder
-  stakeholder
-  employee
+  admin
+  member
 }
 
 enum MonthStatus {
@@ -32,6 +31,9 @@ enum TransactionType {
   settlement
   income
   adjustment
+  project_distribution
+  project_payout
+  funding_repayment
 }
 
 model User {
@@ -51,15 +53,15 @@ model User {
 model Profile {
   id        String   @id @db.Uuid
   fullName  String   @map("full_name")
-  email     String?
-  role      AppRole  @default(stakeholder)
+  contactEmail String? @map("contact_email")
+  role      AppRole  @default(member)
   avatarUrl String?  @map("avatar_url")
-  isActive  Boolean  @default(true) @map("is_active")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   user       User         @relation(fields: [id], references: [id], onDelete: Cascade)
   stakeholder Stakeholder?
+  projectMemberships ProjectMember[]
 
   closedMonths   FinancialMonth[] @relation("ClosedByProfile")
   reopenedMonths FinancialMonth[] @relation("ReopenedByProfile")
@@ -72,7 +74,7 @@ model Profile {
 
 model Stakeholder {
   id                     String    @id @default(uuid()) @db.Uuid
-  profileId              String    @unique @map("profile_id") @db.Uuid
+  profileId              String?   @unique @map("profile_id") @db.Uuid
   displayName            String    @map("display_name")
   ownershipPercentage    Decimal   @map("ownership_percentage") @db.Decimal(7, 4)
   expenseSharePercentage Decimal   @map("expense_share_percentage") @db.Decimal(7, 4)
@@ -83,7 +85,7 @@ model Stakeholder {
   createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  profile Profile @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  profile Profile? @relation(fields: [profileId], references: [id], onDelete: Restrict)
 
   paidTransactions        FinancialTransaction[]       @relation("PaidByStakeholder")
   beneficiaryTransactions FinancialTransaction[]       @relation("BeneficiaryStakeholder")
@@ -144,6 +146,16 @@ model FinancialTransaction {
   createdByProfile       Profile             @relation("CreatedByProfile", fields: [createdBy], references: [id])
   allocations            ExpenseAllocation[]
 
+  projectId String? @map("project_id") @db.Uuid
+  project Project? @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  invoiceId String? @map("invoice_id") @db.Uuid
+  invoice Invoice? @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  distributionId String? @map("distribution_id") @db.Uuid
+  distribution FinancialTransaction? @relation("DistributionPayouts", fields: [distributionId], references: [id], onDelete: Restrict)
+  payouts FinancialTransaction[] @relation("DistributionPayouts")
+  overheadShares ProjectOverhead[]
+  @@index([projectId, financialMonthId])
+  @@unique([projectId, externalReference])
   @@map("transactions")
 }
 
@@ -215,6 +227,10 @@ model AuditLog {
 
   actorProfile Profile? @relation(fields: [actorProfileId], references: [id])
 
+  projectId String? @map("project_id") @db.Uuid
+  project Project? @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  operationId String? @map("operation_id") @db.Uuid
+  @@index([projectId, createdAt])
   @@map("audit_logs")
 }
 
@@ -241,4 +257,82 @@ model PortalSession {
   @@index([userId])
   @@index([expiresAt])
   @@map("portal_sessions")
+}
+
+enum ProjectRole {
+  developer
+  customer_support
+}
+
+model Project {
+  id String @id @default(uuid()) @db.Uuid
+  name String @unique
+  dashboardUrl String? @map("dashboard_url")
+  archived Boolean @default(false)
+  members ProjectMember[]
+  customers ProjectCustomer[]
+  transactions FinancialTransaction[]
+  overheadShares ProjectOverhead[]
+  auditLogs AuditLog[]
+  @@map("projects")
+}
+
+model ProjectMember {
+  projectId String @map("project_id") @db.Uuid
+  profileId String @map("profile_id") @db.Uuid
+  role ProjectRole?
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  @@id([projectId, profileId])
+  @@index([profileId])
+  @@map("project_members")
+}
+
+model Customer {
+  id String @id @default(uuid()) @db.Uuid
+  name String
+  projects ProjectCustomer[]
+  @@map("customers")
+}
+
+model ProjectCustomer {
+  id String @id @default(uuid()) @db.Uuid
+  projectId String @map("project_id") @db.Uuid
+  customerId String @map("customer_id") @db.Uuid
+  contactEmail String? @map("contact_email")
+  status String @default("active")
+  notes String?
+  sourceReference String? @map("source_reference")
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  invoices Invoice[]
+  @@unique([projectId, customerId])
+  @@unique([projectId, sourceReference])
+  @@map("project_customers")
+}
+
+model Invoice {
+  id String @id @default(uuid()) @db.Uuid
+  projectCustomerId String @map("project_customer_id") @db.Uuid
+  number String
+  issueDate DateTime @map("issue_date") @db.Date
+  dueDate DateTime @map("due_date") @db.Date
+  total Decimal @db.Decimal(14, 2)
+  sourceReference String? @map("source_reference")
+  projectCustomer ProjectCustomer @relation(fields: [projectCustomerId], references: [id], onDelete: Restrict)
+  payments FinancialTransaction[]
+  @@unique([projectCustomerId, number])
+  @@unique([projectCustomerId, sourceReference])
+  @@map("invoices")
+}
+
+model ProjectOverhead {
+  transactionId String @map("transaction_id") @db.Uuid
+  projectId String @map("project_id") @db.Uuid
+  amount Decimal @db.Decimal(14, 2)
+  transaction FinancialTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  @@id([transactionId, projectId])
+  @@index([projectId])
+  @@map("project_overhead")
 }

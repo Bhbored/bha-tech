@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs'
 import { z } from 'zod'
 import { AppError } from '../domain/errors'
 import { prisma } from '../repositories/database'
+import { writeAuditLog } from './audit'
 import { serializeProfile } from '../repositories/serializers'
 
 const passwordSchema = z
@@ -16,7 +17,7 @@ export const createAccountSchema = z.object({
   fullName: z.string().min(2),
   email: z.string().email(),
   password: passwordSchema,
-  role: z.nativeEnum(AppRole),
+  role: z.literal(AppRole.member).default(AppRole.member),
 })
 
 export const changePasswordSchema = z.object({
@@ -24,10 +25,10 @@ export const changePasswordSchema = z.object({
   newPassword: passwordSchema,
 })
 
-async function ensureCofounder(actorId: string) {
+async function ensureAdmin(actorId: string) {
   const profile = await prisma.profile.findUnique({ where: { id: actorId } })
-  if (!profile || profile.role !== AppRole.cofounder) {
-    throw new AppError('Cofounder role required.', 403)
+  if (!profile || profile.role !== AppRole.admin) {
+    throw new AppError('Admin role required.', 403)
   }
 }
 
@@ -35,7 +36,7 @@ export async function createAccount(
   actorId: string,
   input: z.infer<typeof createAccountSchema>,
 ) {
-  await ensureCofounder(actorId)
+  await ensureAdmin(actorId)
 
   const email = input.email.toLowerCase().trim()
   const existing = await prisma.user.findUnique({ where: { email } })
@@ -57,16 +58,15 @@ export async function createAccount(
       data: {
         id: userId,
         fullName: input.fullName.trim(),
-        email,
         role: input.role,
-        isActive: true,
       },
     })
 
+    await writeAuditLog({ actorProfileId: actorId, action: 'insert', entityType: 'account', entityId: userId }, tx)
     return created
   })
 
-  const profile = await prisma.profile.findUniqueOrThrow({ where: { id: user.id } })
+  const profile = await prisma.profile.findUniqueOrThrow({ where: { id: user.id }, include: { user: true } })
   return { userId: user.id, email: user.email, profile: serializeProfile(profile) }
 }
 

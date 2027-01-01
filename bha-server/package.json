@@ -11,6 +11,7 @@
     "test:integration": "node --env-file-if-exists=../.env --import tsx --test test/portal.integration.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
+    "db:import-accounts": "node --env-file-if-exists=../.env --import tsx src/import-accounts.ts",
     "db:bootstrap": "node --env-file-if-exists=../.env --import tsx src/bootstrap.ts"
   },
   "dependencies": {

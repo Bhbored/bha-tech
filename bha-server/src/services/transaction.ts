@@ -5,7 +5,7 @@ import {
   TransactionType,
   type FinancialTransaction,
 } from '@prisma/client'
-import { isCofounder, isCofounderOrEmployee } from '../domain/roles'
+import { isAdmin } from '../domain/roles'
 import { AppError } from '../domain/errors'
 import { buildPaginatedResponse, normalizePagination, type AllocationInput, type TransactionFilters } from 'bha-shared'
 import { prisma } from '../repositories/database'
@@ -44,33 +44,21 @@ function snapshotTransaction(transaction: FinancialTransaction) {
 }
 
 async function ensureCanCreate(
-  request: {
-    transactionType: TransactionType
-    beneficiaryStakeholderId?: string | null
-  },
   userId: string,
 ) {
-  if (isCofounderOrEmployee(await getRole(userId))) return
+  if (isAdmin(await getRole(userId))) return
 
-  const stakeholderId = await getStakeholderIdForUser(userId)
-  if (
-    request.transactionType === TransactionType.capital_contribution &&
-    request.beneficiaryStakeholderId === stakeholderId
-  ) {
-    return
-  }
 
   throw new AppError('Not authorized.', 403)
 }
 
-async function ensureCanView(transaction: FinancialTransaction, userId: string) {
-  if (isCofounderOrEmployee(await getRole(userId))) return
+async function ensureCanView(transaction: FinancialTransaction & { allocations: { stakeholderId: string }[] }, userId: string) {
+  if (isAdmin(await getRole(userId))) return
 
   const stakeholderId = await getStakeholderIdForUser(userId)
   if (
-    transaction.createdBy === userId ||
-    transaction.paidByStakeholderId === stakeholderId ||
-    transaction.beneficiaryStakeholderId === stakeholderId
+    (stakeholderId !== null && (transaction.paidByStakeholderId === stakeholderId ||
+    transaction.beneficiaryStakeholderId === stakeholderId || transaction.allocations.some(row => row.stakeholderId === stakeholderId)))
   ) {
     return
   }
@@ -80,9 +68,7 @@ async function ensureCanView(transaction: FinancialTransaction, userId: string) 
 
 async function ensureCanModify(transaction: FinancialTransaction, userId: string) {
   const role = await getRole(userId)
-  if (isCofounder(role)) return
-  // Employees may edit their own transactions; cofounders already returned above.
-  if (isCofounderOrEmployee(role) && transaction.createdBy === userId) return
+  if (isAdmin(role)) return
 
   throw new AppError('Not authorized.', 403)
 }
@@ -97,15 +83,28 @@ function buildAllocations(transactionId: string, inputs: AllocationInput[]) {
 }
 
 export async function getFilteredTransactions(filters: TransactionQuery, userId: string) {
-  const elevated = isCofounderOrEmployee(await getRole(userId))
+  const elevated = isAdmin(await getRole(userId))
   const stakeholderId = await getStakeholderIdForUser(userId)
   const { currentPage, pageSize, skip } = normalizePagination({
     page: filters.page,
     pageSize: filters.pageSize,
   })
 
+  if (!elevated && !stakeholderId) return buildPaginatedResponse([], 0, currentPage, pageSize)
+
+  const involvement = (id: string): Prisma.FinancialTransactionWhereInput => ({
+    OR: [
+      { paidByStakeholderId: id },
+      { beneficiaryStakeholderId: id },
+      { allocations: { some: { stakeholderId: id } } },
+    ],
+  })
   const where: Prisma.FinancialTransactionWhereInput = {
     deletedAt: null,
+    AND: [
+      ...(!elevated && stakeholderId ? [involvement(stakeholderId)] : []),
+      ...(filters.stakeholderId ? [involvement(filters.stakeholderId)] : []),
+    ],
     ...(filters.financialMonthId ? { financialMonthId: filters.financialMonthId } : {}),
     ...(filters.transactionType ? { transactionType: filters.transactionType } : {}),
     ...(filters.currency ? { currencyCode: filters.currency } : {}),
@@ -124,28 +123,6 @@ export async function getFilteredTransactions(filters: TransactionQuery, userId:
           OR: [
             { title: { contains: filters.search, mode: 'insensitive' } },
             { description: { contains: filters.search, mode: 'insensitive' } },
-          ],
-        }
-      : {}),
-    ...(filters.stakeholderId
-      ? {
-          OR: [
-            { paidByStakeholderId: filters.stakeholderId },
-            { beneficiaryStakeholderId: filters.stakeholderId },
-            { allocations: { some: { stakeholderId: filters.stakeholderId } } },
-          ],
-        }
-      : {}),
-    ...(!elevated
-      ? {
-          OR: [
-            { createdBy: userId },
-            ...(stakeholderId
-              ? [
-                  { paidByStakeholderId: stakeholderId },
-                  { beneficiaryStakeholderId: stakeholderId },
-                ]
-              : []),
           ],
         }
       : {}),
@@ -173,9 +150,11 @@ export async function getTransactionById(id: string, userId: string) {
 
   await ensureCanView(transaction, userId)
 
+  const elevated = isAdmin(await getRole(userId))
+  const stakeholderId = await getStakeholderIdForUser(userId)
   return {
     transaction: serializeTransaction(transaction),
-    allocations: transaction.allocations.map(serializeAllocation),
+    allocations: transaction.allocations.filter(row => elevated || row.stakeholderId === stakeholderId).map(serializeAllocation),
   }
 }
 
@@ -199,7 +178,7 @@ export async function createTransaction(
   userId: string,
 ) {
   return prisma.$transaction(async (tx) => {
-    await ensureCanCreate(request, userId)
+    await ensureCanCreate(userId)
 
     const month = await tx.financialMonth.findUnique({ where: { id: request.financialMonthId } })
     if (!month) throw new AppError('Financial month not found.', 404)
@@ -291,6 +270,9 @@ export async function updateTransaction(
     if (!transaction) return null
 
     await ensureCanModify(transaction, userId)
+    if (transaction.projectId || await tx.projectOverhead.count({ where: { transactionId: id } })) {
+      throw new AppError("Use the project finance controls to correct this entry.", 409)
+    }
 
     const month = await tx.financialMonth.findUnique({ where: { id: transaction.financialMonthId } })
     if (!month) throw new AppError('Financial month not found.', 404)
@@ -369,6 +351,9 @@ export async function softDeleteTransaction(id: string, userId: string) {
     if (!transaction) return false
 
     await ensureCanModify(transaction, userId)
+    if (transaction.projectId || await tx.projectOverhead.count({ where: { transactionId: id } })) {
+      throw new AppError("Use the project finance controls to correct this entry.", 409)
+    }
 
     const month = await tx.financialMonth.findUnique({ where: { id: transaction.financialMonthId } })
     if (!month) throw new AppError('Financial month not found.', 404)

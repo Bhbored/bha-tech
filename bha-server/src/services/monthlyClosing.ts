@@ -23,10 +23,10 @@ import {
 
 type TxWithAllocations = FinancialTransaction & { allocations: ExpenseAllocation[] }
 
-async function assertCofounder(userId: string) {
+async function assertAdmin(userId: string) {
   const profile = await prisma.profile.findUnique({ where: { id: userId } })
-  if (!profile || profile.role !== AppRole.cofounder) {
-    throw new AppError('Cofounder role required.', 403)
+  if (!profile || profile.role !== AppRole.admin) {
+    throw new AppError('Admin role required.', 403)
   }
 }
 
@@ -34,16 +34,36 @@ function num(value: { toString(): string } | number) {
   return typeof value === 'number' ? value : Number(value)
 }
 
+function roundMoney(amount: number) {
+  return Math.round(amount * 100) / 100
+}
+
+function allocateMoney(amount: number, participants: Stakeholder[],
+  field: 'expenseSharePercentage' | 'ownershipPercentage') {
+  const cents = BigInt(Math.abs(Math.round(amount * 100)))
+  const weights = participants.map(row => ({ id: row.id, weight: BigInt(Math.round(num(row[field]) * 10000)) }))
+    .filter(row => row.weight > 0)
+  const total = weights.reduce((sum, row) => sum + row.weight, 0n)
+  if (total === 0n) return new Map<string, number>()
+  const shares = weights.map(row => ({
+    id: row.id, cents: cents * row.weight / total, remainder: cents * row.weight % total,
+  })).sort((a, b) => a.remainder === b.remainder ? a.id.localeCompare(b.id) : a.remainder > b.remainder ? -1 : 1)
+  const remaining = cents - shares.reduce((sum, row) => sum + row.cents, 0n)
+  return new Map(shares.map((row, index) =>
+    [row.id, Number(row.cents + (BigInt(index) < remaining ? 1n : 0n)) * Math.sign(amount) / 100]))
+}
+
 /** Liability for one stakeholder on one expense (shared only). */
 function liabilityOnExpense(
   expense: TxWithAllocations,
   stakeholderId: string,
-  stakeholderSharePct: number,
+  defaults: Map<string, number> | undefined,
 ): number {
   if (expense.transactionType !== TransactionType.expense || !expense.isSharedExpense) {
     return 0
   }
 
+  if (expense.projectId && expense.allocations.length === 0) return 0
   if (expense.allocations.length > 0) {
     return expense.allocations
       .filter((a) => a.stakeholderId === stakeholderId)
@@ -51,15 +71,15 @@ function liabilityOnExpense(
   }
 
   // No explicit allocations → apply default expense share
-  return (num(expense.amount) * stakeholderSharePct) / 100
+  return defaults?.get(stakeholderId) ?? 0
 }
 
 function adjustmentsForStakeholder(
   transactions: TxWithAllocations[],
   stakeholder: Stakeholder,
+  defaults: Map<string, Map<string, number>>,
 ): number {
   let total = 0
-  const ownershipPct = num(stakeholder.ownershipPercentage)
 
   for (const t of transactions) {
     if (t.transactionType !== TransactionType.adjustment) continue
@@ -72,11 +92,16 @@ function adjustmentsForStakeholder(
 
     // Company-level adjustment (no payer/beneficiary): distribute by ownership
     if (!t.paidByStakeholderId && !t.beneficiaryStakeholderId) {
-      total += (amount * ownershipPct) / 100
+      total += defaults.get(t.id)?.get(stakeholder.id) ?? 0
     }
   }
 
   return total
+}
+
+function isWithdrawal(type: TransactionType) {
+  return type === TransactionType.withdrawal || type === TransactionType.project_payout ||
+    type === TransactionType.funding_repayment
 }
 
 export async function getMonthlyPreview(monthId: string): Promise<MonthlyPreview> {
@@ -111,7 +136,7 @@ export async function getMonthlyPreview(monthId: string): Promise<MonthlyPreview
     if (t.transactionType === TransactionType.expense) entry.expenses += amount
     if (t.transactionType === TransactionType.capital_contribution) entry.contributions += amount
     if (t.transactionType === TransactionType.reimbursement) entry.reimbursements += amount
-    if (t.transactionType === TransactionType.withdrawal) entry.withdrawals += amount
+    if (isWithdrawal(t.transactionType)) entry.withdrawals += amount
     if (t.transactionType === TransactionType.settlement) entry.settlements += amount
     if (t.transactionType === TransactionType.income) entry.income += amount
     if (t.transactionType === TransactionType.adjustment) entry.adjustments += amount
@@ -135,7 +160,7 @@ export async function getMonthlyPreview(monthId: string): Promise<MonthlyPreview
   const sharesOk = validateActiveExpenseShares(active)
 
   const allocationsValid = !transactions.some((t) => {
-    if (t.transactionType !== TransactionType.expense || !t.isSharedExpense) return false
+    if (t.projectId || t.transactionType !== TransactionType.expense || !t.isSharedExpense) return false
     if (t.allocations.length === 0) return !sharesOk
     return !validateExpenseAllocations(t, t.allocations)
   })
@@ -172,7 +197,7 @@ async function getOpeningBalance(
 
 export async function closeMonth(monthId: string, notes: string | null | undefined, actorId: string) {
   return prisma.$transaction(async (tx) => {
-    await assertCofounder(actorId)
+    await assertAdmin(actorId)
 
     const month = await tx.financialMonth.findUnique({ where: { id: monthId } })
     if (!month) throw new AppError('Financial month not found.', 404)
@@ -187,6 +212,7 @@ export async function closeMonth(monthId: string, notes: string | null | undefin
       (t) =>
         t.transactionType === TransactionType.expense &&
         t.isSharedExpense &&
+        !t.projectId &&
         t.allocations.length > 0 &&
         !validateExpenseAllocations(t, t.allocations),
     )
@@ -198,7 +224,7 @@ export async function closeMonth(monthId: string, notes: string | null | undefin
       (t) =>
         t.transactionType === TransactionType.expense &&
         t.isSharedExpense &&
-        t.allocations.length === 0,
+        !t.projectId && t.allocations.length === 0,
     )
     if (hasUnallocatedSharedExpenses && !validateActiveExpenseShares(activeStakeholders)) {
       throw new AppError('Active expense shares must total 100 percent to close with unallocated shared expenses.')
@@ -206,7 +232,7 @@ export async function closeMonth(monthId: string, notes: string | null | undefin
 
     const hasIncomeOrCompanyAdjustment = transactions.some(
       (t) =>
-        t.transactionType === TransactionType.income ||
+        (!t.projectId && t.transactionType === TransactionType.income) ||
         (t.transactionType === TransactionType.adjustment &&
           !t.paidByStakeholderId &&
           !t.beneficiaryStakeholderId),
@@ -237,9 +263,19 @@ export async function closeMonth(monthId: string, notes: string | null | undefin
       closingBalance: number
     }> = []
 
-    for (const stakeholder of activeStakeholders) {
-      const sharePct = num(stakeholder.expenseSharePercentage)
-      const ownershipPct = num(stakeholder.ownershipPercentage)
+    const expenseDefaults = new Map(transactions
+      .filter(row => !row.projectId && row.transactionType === 'expense' && row.isSharedExpense && !row.allocations.length)
+      .map(row => [row.id, allocateMoney(num(row.amount), activeStakeholders, 'expenseSharePercentage')]))
+    const adjustmentDefaults = new Map(transactions
+      .filter(row => !row.projectId && row.transactionType === 'adjustment' && !row.paidByStakeholderId && !row.beneficiaryStakeholderId)
+      .map(row => [row.id, allocateMoney(num(row.amount), activeStakeholders, 'ownershipPercentage')]))
+    const companyIncome = new Map(currencies.map(currency => [currency, allocateMoney(
+      transactions.filter(row => !row.projectId && row.currencyCode === currency && row.transactionType === 'income')
+        .reduce((sum, row) => sum + num(row.amount), 0),
+      activeStakeholders, 'ownershipPercentage',
+    )]))
+    const participants = await tx.stakeholder.findMany()
+    for (const stakeholder of participants) {
 
       for (const currency of currencies) {
         const rows = transactions.filter((t) => t.currencyCode === currency)
@@ -255,7 +291,7 @@ export async function closeMonth(monthId: string, notes: string | null | undefin
         // Company-paid shared (no paid_by) still create liability — partners owe the company.
         const expenseLiability = rows
           .filter((t) => t.transactionType === TransactionType.expense)
-          .reduce((sum, t) => sum + liabilityOnExpense(t, stakeholder.id, sharePct), 0)
+          .reduce((sum, t) => sum + liabilityOnExpense(t, stakeholder.id, expenseDefaults.get(t.id)), 0)
 
         const capitalContributed = rows
           .filter(
@@ -276,7 +312,7 @@ export async function closeMonth(monthId: string, notes: string | null | undefin
         const withdrawalsReceived = rows
           .filter(
             (t) =>
-              t.transactionType === TransactionType.withdrawal &&
+              isWithdrawal(t.transactionType) &&
               t.beneficiaryStakeholderId === stakeholder.id,
           )
           .reduce((sum, t) => sum + num(t.amount), 0)
@@ -297,15 +333,13 @@ export async function closeMonth(monthId: string, notes: string | null | undefin
           )
           .reduce((sum, t) => sum + num(t.amount), 0)
 
-        const totalIncome = rows
-          .filter((t) => t.transactionType === TransactionType.income)
-          .reduce((sum, t) => sum + num(t.amount), 0)
-        const incomeAttributed = (totalIncome * ownershipPct) / 100
+        const approved = rows.filter(t => t.transactionType === 'project_distribution' && t.beneficiaryStakeholderId === stakeholder.id)
+        const incomeAttributed = (companyIncome.get(currency)?.get(stakeholder.id) ?? 0) + approved.reduce((sum, t) => sum + num(t.amount), 0)
 
-        const adjustmentsNet = adjustmentsForStakeholder(rows, stakeholder)
+        const adjustmentsNet = adjustmentsForStakeholder(rows, stakeholder, adjustmentDefaults)
 
         const openingBalance = await getOpeningBalance(stakeholder.id, currency, month.year, month.month, tx)
-        const periodNetChange =
+        const periodNetChange = roundMoney(
           expensesPaid -
           expenseLiability +
           capitalContributed -
@@ -314,7 +348,7 @@ export async function closeMonth(monthId: string, notes: string | null | undefin
           settlementsPaid -
           settlementsReceived +
           incomeAttributed +
-          adjustmentsNet
+          adjustmentsNet)
 
         balancesData.push({
           id: crypto.randomUUID(),
@@ -331,7 +365,7 @@ export async function closeMonth(monthId: string, notes: string | null | undefin
           adjustmentsNet,
           openingBalance,
           periodNetChange,
-          closingBalance: openingBalance + periodNetChange,
+          closingBalance: roundMoney(openingBalance + periodNetChange),
         })
       }
     }
@@ -352,7 +386,7 @@ export async function closeMonth(monthId: string, notes: string | null | undefin
 
 export async function reopenMonth(monthId: string, reason: string, actorId: string) {
   return prisma.$transaction(async (tx) => {
-    await assertCofounder(actorId)
+    await assertAdmin(actorId)
 
     if (!reason?.trim()) throw new AppError('Reopening reason is required.')
 

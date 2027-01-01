@@ -25,22 +25,22 @@ const { email, name, password } = z
 try {
   await prisma.$transaction(
     async (tx) => {
-      if (await tx.profile.count({ where: { role: "cofounder" } })) {
+      if (await tx.profile.count({ where: { role: "admin" } })) {
         throw new Error(
-          "A cofounder already exists. Use the Users screen to add accounts.",
+          "An admin already exists. Use the Users screen to add accounts.",
         );
       }
       await tx.user.create({
         data: {
           email,
           passwordHash: await bcrypt.hash(password, 12),
-          profile: { create: { fullName: name, email, role: "cofounder" } },
+          profile: { create: { fullName: name, role: "admin" } },
         },
       });
     },
     { isolationLevel: "Serializable" },
   );
-  console.info("Initial cofounder created.");
+  console.info("Initial admin created.");
 } finally {
   await prisma.$disconnect();
 }

@@ -1,4 +1,4 @@
-export type UserRole = 'cofounder' | 'stakeholder' | 'employee'
+export type UserRole = 'admin' | 'member'
 export type CurrencyCode = 'USD'
 export type TransactionType =
   | 'expense'
@@ -8,5 +8,8 @@ export type TransactionType =
   | 'settlement'
   | 'income'
   | 'adjustment'
+  | 'project_distribution'
+  | 'project_payout'
+  | 'funding_repayment'
 export type TransactionStatus = 'draft' | 'confirmed' | 'cancelled'
 export type MonthStatus = 'open' | 'closed'

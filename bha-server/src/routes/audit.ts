@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { isCofounderOrEmployee } from '../domain/roles'
+import { isAdmin } from '../domain/roles'
 import { AppError } from '../domain/errors'
 import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES, type AuditAction, type AuditEntityType } from 'bha-shared'
 import { parsePaginationSearchParams } from 'bha-shared'
@@ -22,7 +22,7 @@ function parseOptionalEnum<T extends string>(
 
 router.get('/audit', async (req, res) => {
   const user = currentUser(res)
-  if (!isCofounderOrEmployee(user.role)) throw new AppError('Not authorized.', 403)
+  if (!isAdmin(user.role)) throw new AppError('Not authorized.', 403)
 
   const sp = searchParams(req)
   const pagination = parsePaginationSearchParams(sp)

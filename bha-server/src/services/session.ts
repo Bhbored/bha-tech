@@ -15,16 +15,16 @@ const placeholderHash = bcrypt.hash(randomBytes(32).toString('hex'), 12)
 function sessionUser(account: {
   id: string
   email: string
-  profile: { fullName: string | null; role: SessionUser['role'] }
+  profile: { fullName: string | null; role: SessionUser['role']; stakeholder?: { id: string } | null }
 }): SessionUser {
-  return { id: account.id, email: account.email, name: account.profile.fullName ?? account.email, role: account.profile.role }
+  return { id: account.id, email: account.email, name: account.profile.fullName ?? account.email, role: account.profile.role, hasFinanceAccess: account.profile.role === "admin" || Boolean(account.profile.stakeholder) }
 }
 
 export async function signIn(input: unknown) {
   const { email, password } = credentials.parse(input)
   const account = await findAccount(email)
   const valid = await bcrypt.compare(password, account?.passwordHash ?? await placeholderHash)
-  if (!valid || !account?.isActive || !account.profile?.isActive) {
+  if (!valid || !account?.isActive || !account.profile) {
     throw new AppError('Invalid email or password.', 401)
   }
 
@@ -37,5 +37,5 @@ export async function signIn(input: unknown) {
 export async function resolveSession(token: string | undefined) {
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return null
   const account = (await loadSession(token))?.user
-  return account?.profile?.isActive ? sessionUser({ ...account, profile: account.profile }) : null
+  return account?.profile ? sessionUser({ ...account, profile: account.profile }) : null
 }

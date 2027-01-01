@@ -26,7 +26,7 @@ export async function getStakeholderById(id: string) {
 
 export async function createStakeholder(
   request: {
-    profileId: string
+    profileId?: string
     displayName: string
     ownershipPercentage: number
     expenseSharePercentage: number
@@ -36,11 +36,13 @@ export async function createStakeholder(
   actorId: string,
 ) {
   return prisma.$transaction(async (tx) => {
+    if (request.profileId) {
     const profile = await tx.profile.findUnique({ where: { id: request.profileId } })
     if (!profile) throw new AppError('Profile not found.', 404)
 
     const existing = await tx.stakeholder.findUnique({ where: { profileId: request.profileId } })
     if (existing) throw new AppError('Profile already has a stakeholder record.')
+    }
 
     const entity = await tx.stakeholder.create({
       data: {

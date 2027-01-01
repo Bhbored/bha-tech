@@ -26,7 +26,8 @@ export async function getPaginatedAuditLogs(query: AuditFilters = {}) {
   const [logs, totalItems] = await Promise.all([
     prisma.auditLog.findMany({
       where,
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      include: { project: { select: { name: true } } },
       skip,
       take: pageSize,
     }),
@@ -37,6 +38,8 @@ export async function getPaginatedAuditLogs(query: AuditFilters = {}) {
 }
 
 export async function writeAuditLog(params: {
+  projectId?: string
+  operationId?: string
   actorProfileId?: string | null
   action: string
   entityType: string
@@ -46,6 +49,8 @@ export async function writeAuditLog(params: {
 }, db: Prisma.TransactionClient = prisma) {
   await db.auditLog.create({
     data: {
+      projectId: params.projectId,
+      operationId: params.operationId,
       actorProfileId: params.actorProfileId ?? null,
       action: params.action,
       entityType: params.entityType,

@@ -6,7 +6,7 @@ function digest(token: string) {
 }
 
 export function findAccount(email: string) {
-  return prisma.user.findUnique({ where: { email }, include: { profile: true } })
+  return prisma.user.findUnique({ where: { email }, include: { profile: { include: { stakeholder: { select: { id: true } } } } } })
 }
 
 export function storeSession(token: string, userId: string, expiresAt: Date) {
@@ -16,7 +16,7 @@ export function storeSession(token: string, userId: string, expiresAt: Date) {
 export function loadSession(token: string) {
   return prisma.portalSession.findFirst({
     where: { tokenHash: digest(token), expiresAt: { gt: new Date() }, user: { isActive: true } },
-    include: { user: { include: { profile: true } } },
+    include: { user: { include: { profile: { include: { stakeholder: { select: { id: true } } } } } } },
   })
 }
 
