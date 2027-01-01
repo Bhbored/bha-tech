@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { z } from 'zod'
 import { isAdmin } from '../domain/roles'
 import { AppError } from '../domain/errors'
 import { createStakeholder, getStakeholderIdForUser, getActiveStakeholders, getAllStakeholders, getStakeholderById, splitStakeholderShares, softDeleteStakeholder, updateStakeholder } from '../services/stakeholder'
@@ -56,6 +57,7 @@ router.put('/stakeholders/:id', async (req, res) => {
   const stakeholder = await updateStakeholder(
     {
       id,
+      profileId: z.string().uuid().nullable().optional().parse(body.profile_id),
       displayName: body.displayName ?? body.display_name,
       ownershipPercentage: Number(body.ownershipPercentage ?? body.ownership_percentage),
       expenseSharePercentage: Number(body.expenseSharePercentage ?? body.expense_share_percentage),

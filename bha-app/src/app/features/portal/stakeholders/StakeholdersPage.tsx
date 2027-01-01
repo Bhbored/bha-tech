@@ -18,7 +18,7 @@ import {
 import { RoleGuard } from '@/app/features/portal/shared/components/RoleGuard'
 import { ConfirmDialog } from '@/app/features/portal/shared/components/ConfirmDialog'
 import { SidePanel } from '@/app/features/portal/shared/components/SidePanel'
-import { getActiveProfiles } from '@/app/features/portal/profiles/profileService'
+import { listProfiles } from '@/app/features/portal/users/userService'
 import {
   getStakeholderLedger,
 } from '@/app/features/portal/monthly-closing/monthlyClosingService'
@@ -35,6 +35,7 @@ import { describeBalance } from 'bha-shared'
 
 type FormState = {
   profile_id: string
+  originalProfileId: string
   display_name: string
   ownership_percentage: string
   expense_share_percentage: string
@@ -47,6 +48,7 @@ function emptyCreateForm(rows: Stakeholder[]): FormState {
   const remaining = remainingPercentages(rows)
   return {
     profile_id: '',
+    originalProfileId: '',
     display_name: '',
     ownership_percentage: String(remaining.ownership),
     expense_share_percentage: String(remaining.expenseShare),
@@ -59,6 +61,7 @@ function emptyCreateForm(rows: Stakeholder[]): FormState {
 function toEditForm(row: Stakeholder): FormState {
   return {
     profile_id: row.profile_id ?? "",
+    originalProfileId: row.profile_id ?? '',
     display_name: row.display_name,
     ownership_percentage: String(Number(row.ownership_percentage)),
     expense_share_percentage: String(Number(row.expense_share_percentage)),
@@ -71,7 +74,7 @@ function toEditForm(row: Stakeholder): FormState {
 export default function StakeholdersPage() {
   const role = useSession().data?.user?.role
   const stakeholdersQueryResult = useQuery(stakeholdersQuery(true))
-  const profilesQuery = useQuery({ queryKey: ['profiles', 'active'], queryFn: getActiveProfiles, enabled: role === 'admin' })
+  const profilesQuery = useQuery({ queryKey: ['profiles', 'users'], queryFn: listProfiles, enabled: role === 'admin' })
   const rows = stakeholdersQueryResult.data ?? []
   const profiles = profilesQuery.data ?? []
   const loading = stakeholdersQueryResult.isPending
@@ -97,7 +100,9 @@ export default function StakeholdersPage() {
   const totals = percentageTotals(rows)
   const sharesComplete = sharesAreComplete(rows)
   const linkedProfileIds = new Set(rows.map(row => row.profile_id))
-  const availableProfiles = profiles.filter(profile => !linkedProfileIds.has(profile.id))
+  const availableProfiles = profiles.filter(profile =>
+    profile.id === form.originalProfileId || (profile.is_active && !linkedProfileIds.has(profile.id)),
+  )
 
   const closePanel = () => {
     setMode('closed')
@@ -134,6 +139,7 @@ export default function StakeholdersPage() {
     try {
       if (mode === 'edit' && editingId) {
         await update.mutateAsync([editingId, {
+          ...(form.profile_id !== form.originalProfileId ? { profile_id: form.profile_id || null } : {}),
           display_name: form.display_name.trim(),
           ownership_percentage: Number(form.ownership_percentage),
           expense_share_percentage: Number(form.expense_share_percentage),
@@ -333,7 +339,6 @@ export default function StakeholdersPage() {
         }
       >
         <form id="stakeholder-form" className="grid gap-4" onSubmit={submit}>
-          {mode === 'create' ? (
             <Field label="Portal account (optional)">
               <select
                 className={controlClass}
@@ -348,14 +353,17 @@ export default function StakeholdersPage() {
                 }}
               >
                 <option value="">No portal account</option>
+                {form.originalProfileId && !availableProfiles.some(row => row.id === form.originalProfileId) && (
+                  <option value={form.originalProfileId}>Linked account (details unavailable)</option>
+                )}
                 {availableProfiles.map((row) => (
                   <option key={row.id} value={row.id}>
-                    {row.full_name} ({row.email})
+                    {row.full_name} ({row.email}){row.is_active ? '' : ' — Disabled'}
                   </option>
                 ))}
               </select>
+              {mode === 'edit' && <span className="text-xs text-muted">The linked account can see this stakeholder's financial history.</span>}
             </Field>
-          ) : null}
           <Field label="Display name">
             <input
               required

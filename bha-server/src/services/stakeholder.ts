@@ -71,6 +71,7 @@ export async function createStakeholder(
 export async function updateStakeholder(
   request: {
     id: string
+    profileId?: string | null
     displayName: string
     ownershipPercentage: number
     expenseSharePercentage: number
@@ -85,6 +86,7 @@ export async function updateStakeholder(
     if (!existing) return null
 
     const oldSnapshot = {
+      profileId: existing.profileId,
       displayName: existing.displayName,
       ownershipPercentage: Number(existing.ownershipPercentage),
       expenseSharePercentage: Number(existing.expenseSharePercentage),
@@ -96,6 +98,7 @@ export async function updateStakeholder(
     const updated = await tx.stakeholder.update({
       where: { id: request.id },
       data: {
+        profileId: request.profileId,
         displayName: request.displayName.trim(),
         ownershipPercentage: request.ownershipPercentage,
         expenseSharePercentage: request.expenseSharePercentage,

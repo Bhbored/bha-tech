@@ -66,6 +66,15 @@ test('finance portal permits role-specific workflows and keeps closing balances 
       profile_id: stakeholder.id, display_name: 'Test Stakeholder', ownership_percentage: 60, expense_share_percentage: 60,
     })
     const { data: shares } = await post('/stakeholders/split-equally', 200, founder)
+    const { data: unlinked } = await call('/stakeholders/' + party.id, 200, 'PUT', founder, {
+      profile_id: null, display_name: 'Test Stakeholder', ownership_percentage: 100, expense_share_percentage: 100,
+    })
+    assert.equal(unlinked.profile_id, null)
+    await call('/financial-months', 403, 'GET', stakeholder.cookie)
+    const { data: relinked } = await call('/stakeholders/' + party.id, 200, 'PUT', founder, {
+      profile_id: stakeholder.id, display_name: 'Test Stakeholder', ownership_percentage: 100, expense_share_percentage: 100,
+    })
+    assert.equal(relinked.profile_id, stakeholder.id)
     assert.equal(Number(shares[0].expense_share_percentage), 100)
 
     await post('/financial-months/current', 403, employee.cookie)

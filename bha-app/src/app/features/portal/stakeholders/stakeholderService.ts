@@ -14,7 +14,7 @@ export async function getStakeholders(includeInactive = false): Promise<Stakehol
 
 export type StakeholderInput = {
   profileId?: string
-  profile_id?: string
+  profile_id?: string | null
   displayName?: string
   display_name?: string
   ownershipPercentage?: number
@@ -54,6 +54,7 @@ export async function updateStakeholder(
     return await apiFetch<Stakeholder>(`/api/stakeholders/${id}`, {
       method: 'PUT',
       body: JSON.stringify({
+        profile_id: input.profile_id,
         display_name: input.displayName ?? input.display_name,
         ownership_percentage: input.ownershipPercentage ?? input.ownership_percentage,
         expense_share_percentage: input.expenseSharePercentage ?? input.expense_share_percentage,
