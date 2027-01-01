@@ -25,6 +25,8 @@ For a temporary frontend preview, point `cloudflared tunnel --url http://127.0.0
 
 Read [AGENTS.md](AGENTS.md) for project references, [Cursor repository conventions](.cursor/rules/repository.mdc) for editor guidance, and the [public website validation guide](VALIDATION.md) for existing verification coverage.
 
+See [portal authentication](docs/architecture/authentication.md) and [portal authorization](docs/architecture/authorization.md) for sign-in and role permissions.
+
 The active public-site milestone is [Landing Page Enhancement](docs/development-milestones/01-landing-page-enhancement.md). Consult the [Landing Page Design Architecture](docs/architecture/landing-page-design.md) before public frontend design work. [DESIGN.md](DESIGN.md) remains available until final Phase 8 consolidation.
 
 ## Database documentation
