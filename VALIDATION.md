@@ -18,4 +18,4 @@ A local mock of `POST /api/contact` exercised invalid input, service preselectio
 
 ## Delivery notes
 
-The public routes are `/`, `/privacy` and `/terms`. The legal pages remain drafts. Inquiry delivery requires `VITE_API_BASE_URL` and an accessible contact endpoint. The finance API does not implement that endpoint. When the URL is unset, the form displays an availability notice and checks the fields locally without sending an inquiry.
+The public routes are `/`, `/privacy` and `/terms`. The legal pages remain drafts. Inquiry delivery requires `VITE_API_BASE_URL` and an accessible contact endpoint. The finance API does not implement that endpoint. When the URL is unset, the form stays editable, submission is disabled and the notice links to email and WhatsApp. Playwright uses a separate configured local app to test contact delivery with intercepted requests.

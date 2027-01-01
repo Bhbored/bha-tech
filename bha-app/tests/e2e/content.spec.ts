@@ -2,40 +2,43 @@ import { expect, test } from "@playwright/test";
 
 test("keyboard users can open a service and carry it through to an inquiry", async ({ page }) => {
   await page.goto("/#home");
-  const summary = page.locator("summary").filter({ hasText: "Websites and customer portals" });
+  const summary = page.locator("summary").filter({ hasText: "Websites & Customer Portals" });
   await summary.focus();
   await expect(summary).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(summary.locator("..")).not.toHaveAttribute("open");
+  await page.keyboard.press("Space");
+  await expect(summary.locator("..")).toHaveAttribute("open", "");
   await page.keyboard.press("Tab");
-  const link = page.getByRole("link", { name: "Discuss this service" });
+  const link = page.getByRole("link", { name: "Discuss your project" });
   await expect(link).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#contact$/);
-  await expect(page.getByLabel("Service interested in")).toHaveValue("Web Application");
+  await expect(page.getByLabel("Interested in")).toHaveValue("Web Application");
 });
 
 test("services lead to the contact form", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const services = [
-    { label: "Websites and customer portals", value: "Web Application" },
-    { label: "Business software", value: "Custom Business System" },
-    { label: "SaaS products", value: "SaaS Development" },
-    { label: "Mobile apps", value: "Mobile Application" },
-    { label: "APIs and integrations", value: "API and System Integration" },
-    { label: "AI and automation", value: "AI Integration" },
-    { label: "Ongoing software care", value: "Maintenance and Support" },
+    { label: "Websites & Customer Portals", value: "Web Application" },
+    { label: "Custom Business Software", value: "Custom Business System" },
+    { label: "SaaS Product Development", value: "SaaS Development" },
+    { label: "Mobile App Development", value: "Mobile Application" },
+    { label: "APIs & System Integrations", value: "API and System Integration" },
+    { label: "AI & Workflow Automation", value: "AI Integration" },
+    { label: "Software Maintenance & Support", value: "Maintenance and Support" },
   ];
   await expect(page.locator("#services summary h3")).toHaveText(
     services.map(({ label }) => label),
   );
   for (const { label, value } of services) {
     const summary = page.locator("#services summary").filter({ hasText: label });
-    await summary.click();
     const disclosure = summary.locator("..");
+    if (await disclosure.getAttribute("open") === null) await summary.click();
     await expect(disclosure).toHaveAttribute("open", "");
-    await disclosure.getByRole("link", { name: "Discuss this service" }).click();
-    await expect(page.getByLabel("Service interested in")).toHaveValue(value);
+    await disclosure.getByRole("link", { name: "Discuss your project" }).click();
+    await expect(page.getByLabel("Interested in")).toHaveValue(value);
   }
   await expect(page).toHaveURL(/#contact$/);
   await expect(page.locator("#contact-service option")).toHaveText([
@@ -44,23 +47,6 @@ test("services lead to the contact form", async ({ page }) => {
     "Partnership",
     "Other",
   ]);
-  await page.getByLabel("Full name").fill("Test Visitor");
-  await page.getByLabel("Email address").fill("visitor@example.com");
-  await page.getByLabel("Service interested in").selectOption("Web Application");
-  await page.getByLabel("Estimated project type").selectOption("New product or system");
-  await page.getByLabel("Message", { exact: false }).fill("A browser check of the contact form.");
-  await page.getByRole("checkbox").check();
-  if (
-    await page
-      .getByText("Online inquiry submission is temporarily unavailable.", {
-        exact: false,
-      })
-      .isVisible()
-  ) {
-    await page.getByRole("button", { name: "Send Inquiry" }).click();
-    await expect(page.getByRole("alert")).toContainText("temporarily unavailable");
-    await expect(page.getByLabel("Full name")).toHaveValue("Test Visitor");
-  }
 });
 
 test("legal routes remain available directly", async ({ page }) => {
@@ -92,23 +78,31 @@ test("the public site shows the current team and footer without portal links", a
   );
   await footer.getByRole("link", { name: "Return to the top" }).click();
   await expect(page).toHaveURL(/#home$/);
-  await expect(page.locator("#about h3")).toHaveText(["Bourhan", "Abdallah", "Anwar"]);
+  await expect(page.locator("#team h3")).toHaveText(["Bourhan", "Abdallah", "Anwar"]);
   await expect(
     page.locator('footer a[href*="shabakat"], a[href^="/login"], a[href^="/portal"]'),
   ).toHaveCount(0);
 });
 
-test("submit displays field errors and keeps the visitor's entries", async ({ page }) => {
+test("How We Work shows the approved four stages on a direct visit", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#contact");
-  await page.getByLabel("Email address").fill("broken");
-  await page.getByLabel("Phone number").fill("oops");
-  await page.getByRole("button", { name: "Send Inquiry" }).click();
-  await expect(page.getByLabel("Full name")).toBeFocused();
-  await expect(page.getByLabel("Email address")).toHaveValue("broken");
-  await expect(page.getByText("Please select a service.")).toBeVisible();
-  await expect(page.getByText("Please select a project type.")).toBeVisible();
-  await expect(page.getByText("Please enter a valid phone number.")).toBeVisible();
-  await page.getByLabel("Email address").fill("visitor@example.com");
-  await expect(page.getByText("Please enter a valid email address.")).toHaveCount(0);
+  await page.goto("/#process");
+  const process = page.locator("#process");
+  await expect(process).toBeFocused();
+  await expect(process.locator(".section-kicker")).toHaveText("Our process");
+  await expect(process.getByRole("heading", { level: 2 })).toHaveText("How we work.");
+  await expect(process.getByRole("heading", { level: 3 })).toHaveText([
+    "Discover", "Plan", "Build", "Deliver",
+  ]);
+  const descriptions = process.locator(".process-track li p");
+  await expect(descriptions).toHaveText([
+    "We learn how your business runs, what is slowing it down and what a good result looks like.",
+    "You get a clear scope, priorities and milestones before we write any code.",
+    "We build in stages and share working versions, so your feedback shapes the product early.",
+    "We launch it, help your team settle in and keep improving it as your needs change.",
+  ]);
+  for (const description of await descriptions.all()) {
+    await expect(description).toHaveCSS("opacity", "1");
+    await expect(description).toHaveCSS("transform", "none");
+  }
 });

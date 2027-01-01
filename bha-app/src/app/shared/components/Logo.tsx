@@ -13,11 +13,19 @@ export function BrandMark() {
   );
 }
 
+export function BrandLockup() {
+  return (
+    <>
+      <BrandMark />
+      <span>TECH</span>
+    </>
+  );
+}
+
 export function Logo() {
   return (
     <Link to="/" className="brand-logo" aria-label="BHA Tech home">
-      <BrandMark />
-      <span>TECH</span>
+      <BrandLockup />
     </Link>
   );
 }

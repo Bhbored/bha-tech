@@ -2,6 +2,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
+import { ProcessArt } from "../components/ProcessArt";
 import { processSteps } from "../data/marketing";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -15,13 +16,16 @@ export function ProcessSection() {
         const steps = root.current?.querySelectorAll("li");
         if (!steps) return;
 
-        const sequence = gsap.timeline({
-          scrollTrigger: { trigger: ".process-track", start: "top 85%", once: true },
-          defaults: { ease: "power3.out" },
-        });
-        steps.forEach((step, index) => {
+        steps.forEach((step) => {
+          const sequence = gsap.timeline({
+            scrollTrigger: { trigger: step, start: "top 85%", once: true },
+            defaults: { ease: "power3.out" },
+          });
           sequence
-            .from(step.querySelector(".process-line"), { scaleX: 0, duration: 0.75 }, index * 0.2)
+            .from(step.querySelector(".process-line"), { scaleX: 0, duration: 0.75 }, 0)
+            .from(step.querySelectorAll(".process-model > *"), {
+              y: 35, opacity: 0, duration: 0.72, stagger: { amount: 0.38 },
+            }, 0.05)
             .from(
               step.querySelectorAll("h3, p"),
               {
@@ -30,7 +34,7 @@ export function ProcessSection() {
                 duration: 0.55,
                 stagger: 0.06,
               },
-              index * 0.2 + 0.05,
+              0.15,
             );
         });
       });
@@ -40,7 +44,13 @@ export function ProcessSection() {
   );
 
   return (
-    <section ref={root} className="process-section section-space">
+    <section
+      ref={root}
+      id="process"
+      data-nav-section="process"
+      tabIndex={-1}
+      className="process-section section-space"
+    >
       <div className="container-shell">
         <p className="section-kicker">Our process</p>
         <h2 className="display-heading">
@@ -53,6 +63,7 @@ export function ProcessSection() {
                 <span>0{index + 1}</span>
                 <span className="process-line" />
               </div>
+              <ProcessArt stage={step.title} />
               <h3>{step.title}</h3>
               <p>{step.description}</p>
             </li>

@@ -1,34 +1,44 @@
 .legal-header {
-  padding-block: 10rem 4rem;
+  padding-block: clamp(7.5rem, 11cqi, 10rem) clamp(2rem, 4cqi, 3.5rem);
   border-bottom: 1px solid var(--color-line);
 }
-.legal-header h1 {
-  margin: 1.2rem 0;
-  font-size: clamp(3rem, 7cqi, 6rem);
-}
-.legal-header p:not(.section-kicker) {
-  max-width: 45rem;
-  color: var(--color-muted);
-  line-height: 1.8;
-}
+.legal-header .container-shell,
 .legal-copy {
-  max-width: 54rem;
-  padding-block: 4rem 7rem;
+  max-width: 46rem;
 }
-.legal-notice {
-  margin-bottom: 2.5rem;
-  padding: 1rem;
-  border: 1px solid var(--color-accent);
-  color: var(--color-accent);
+.legal-header h1 {
+  margin-block: 0.8rem 1rem;
+  font-size: clamp(2.6rem, 6cqi, 5rem);
 }
-.legal-copy section {
-  margin-top: 2rem;
-}
-.legal-copy h2 {
-  margin-bottom: 0.75rem;
-  font-size: 1.35rem;
-}
+.legal-header p:not(.section-kicker),
 .legal-copy p {
   color: var(--color-muted);
-  line-height: 1.8;
+  line-height: 1.7;
+}
+.legal-header .legal-notice {
+  margin-top: 1.25rem;
+  color: var(--color-accent);
+  font-size: 0.925rem;
+  font-weight: 600;
+}
+.legal-copy {
+  display: grid;
+  gap: 2rem;
+  padding-block: clamp(2rem, 4cqi, 3.5rem) clamp(3.5rem, 8cqi, 7rem);
+}
+.legal-copy h2 {
+  margin-bottom: 0.6rem;
+  font-size: clamp(1.2rem, 2cqi, 1.45rem);
+}
+.legal-copy p + p {
+  margin-top: 0.75rem;
+}
+.legal-copy a {
+  color: var(--color-accent);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.legal-copy a:hover {
+  color: var(--color-foreground);
 }

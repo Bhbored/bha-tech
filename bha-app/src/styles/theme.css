@@ -105,7 +105,20 @@ html.light .marketing-shell {
   margin-inline: auto;
 }
 .section-space {
-  padding-block: clamp(4.5rem, 8.2cqi, 9rem);
+  --section-padding: clamp(4.5rem, 8.2cqi, 9rem);
+  padding-block: var(--section-padding);
+}
+@container page (min-width: 1024px) {
+  .section-space {
+    --header-offset: 4.125rem;
+    --section-padding: clamp(1.75rem, 5.5svh, 5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    min-height: 100svh;
+    padding-block-start: calc(var(--header-offset) + var(--section-padding));
+    scroll-margin-top: -5.0625rem;
+  }
 }
 .marketing-shell :is(h1, h2, h3) {
   font-weight: 550;
@@ -131,6 +144,10 @@ html.light .marketing-shell {
   text-transform: uppercase;
 }
 :where(.marketing-shell) .section-kicker {
+  font-family: var(--font-marketing);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   display: inline-flex;
   align-items: center;
   gap: 0.85rem;
@@ -145,7 +162,7 @@ html.light .marketing-shell {
   margin-left: 0.18rem;
 }
 .display-heading {
-  font-size: clamp(2.65rem, 5.4cqi, 6.25rem);
+  font-size: clamp(2.65rem, min(5.4cqi, 10svh), 6.25rem);
 }
 .display-heading span {
   color: var(--brand);
@@ -255,7 +272,6 @@ a.button-primary:hover {
   .container-shell {
     --gutter: clamp(1.25rem, 5.6cqi, 2.5rem);
   }
-  .section-kicker,
   .mono-label {
     font-size: 0.64rem;
   }

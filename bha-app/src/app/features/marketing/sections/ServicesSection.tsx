@@ -36,8 +36,6 @@ export function ServicesSection() {
           ease: "power3.out",
           scrollTrigger: { trigger: ".services-list", start: "top 92%", once: true },
         });
-      });
-      media.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.to(".services-coil", {
           rotation: 125,
           svgOrigin: "155 155",
@@ -70,6 +68,9 @@ export function ServicesSection() {
             What we <br />
             build<span>.</span>
           </h2>
+          <p className="services-intro section-description">
+            From a first website to the system that runs your whole operation.
+          </p>
           <svg className="services-graphic" viewBox="0 0 310 310" fill="none" aria-hidden="true">
             <g className="services-coil" transform="translate(155 155)">
               {contours}
@@ -78,7 +79,17 @@ export function ServicesSection() {
         </div>
         <div className="services-list">
           {services.map((service, index) => (
-            <details key={service.id} className="service-item" name="services">
+            <details
+              key={service.id}
+              className="service-item"
+              name="services"
+              open={index === 0}
+              onToggle={({ currentTarget }) => {
+                if (currentTarget.open) {
+                  section.current?.style.setProperty("--coil-turn", index * 65 + "deg");
+                }
+              }}
+            >
               <summary>
                 <span className="mono-label">0{index + 1}</span>
                 <h3>{service.title}</h3>
@@ -89,7 +100,7 @@ export function ServicesSection() {
               <div className="service-description">
                 <p>{service.description}</p>
                 <Link to="/#contact" state={{ inquiry: service.inquiry }} className="text-link">
-                  Discuss this service <ArrowUpRight size={16} aria-hidden="true" />
+                  Discuss your project <ArrowUpRight size={16} aria-hidden="true" />
                 </Link>
               </div>
             </details>

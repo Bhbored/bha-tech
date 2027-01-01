@@ -19,5 +19,6 @@ export type TeamMember = {
   name: string;
   role: string;
   initialImage: string;
-  portrait?: string;
+  portrait: string;
+  framing?: { transform: string; transformOrigin: string };
 };

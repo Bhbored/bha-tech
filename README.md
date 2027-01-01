@@ -19,16 +19,28 @@ Use Node.js 24, npm, and PostgreSQL. Run commands from the repository root.
 
 Vite proxies /api to the Express server on port 4300. npm run dev:app and npm run dev:server start the processes individually. The public contact form uses VITE_API_BASE_URL when configured.
 
+If the public website and API run on different origins, set `WEBSITE_ORIGINS` in the root `.env` to a comma-separated list of exact website origins. For example, use `http://localhost:5173` for direct cross-origin requests from Vite. Omit paths and trailing slashes. An empty value allows no cross-origin browser access. Same-origin hosting and the Vite proxy need no CORS configuration. Portal session and write-origin rules still apply.
+
+For a temporary frontend preview, point `cloudflared tunnel --url http://127.0.0.1:4173` at a local static server serving `bha-app/dist`. The tunnel URL is public. Use a static origin without an API proxy.
+
+## Development and repository instructions
+
+See the [npm command reference](docs/command.md) for development, test, database, and workspace scripts.
+
+Read [AGENTS.md](AGENTS.md) for project references, [Cursor repository conventions](.cursor/rules/repository.mdc) for editor guidance, and the [public website validation guide](VALIDATION.md) for existing verification coverage.
+
+See [portal authentication](docs/architecture/authentication.md) and [portal authorization](docs/architecture/authorization.md) for sign-in and role permissions.
+
+Open public-site tasks are tracked in [Landing Page Follow-up](docs/development-milestones/01-landing-page-enhancement.md). Consult the [Landing Page Design Architecture](docs/architecture/landing-page-design.md) before public frontend design work. [DESIGN.md](DESIGN.md) provides additional design context.
+
 ## Database documentation
 
-- [Schema, relationships, and constraints](doc/db/schema.md)
-- [Tables and column definitions](doc/db/tables.md)
+- [Schema, relationships, and constraints](docs/db/schema.md)
+- [Tables and column definitions](docs/db/tables.md)
 
 ## Production
 
-Run npm run build, then npm start. Express serves the built React app from bha-app/dist and handles direct visits to public and portal routes. Set NODE_ENV=production, DATABASE_URL, and PORTAL_ORIGIN to your deployment values, and serve the site over HTTPS for secure session cookies.
-
-The initial Prisma migrations match the old Next.js app. Check the migration history on a database copy before migrating an existing deployment. Existing accounts keep their password hashes and roles, and users sign in again to create a session.
+See the [production hosting guide](docs/architecture/production-hosting.md) for deployment settings, database setup, and post-deployment checks.
 
 ## Verification
 

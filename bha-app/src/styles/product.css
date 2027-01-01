@@ -7,16 +7,21 @@
   grid-template-columns: 45% 49%;
   justify-content: space-between;
   align-items: start;
-  margin-top: clamp(2.6rem, 5cqi, 6rem);
+  margin-top: clamp(1.75rem, 5svh, 4rem);
   overflow-wrap: anywhere;
   touch-action: pan-y pinch-zoom;
 }
 .product-choices {
-  border-top: 1px solid var(--color-border);
+  display: grid;
+  gap: 0.5rem;
 }
 .product-choice {
   position: relative;
-  border-bottom: 1px solid var(--color-border);
+  transition: background-color .25s;
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  --inset: clamp(0.85rem, 1.7cqi, 2rem);
   --indent: clamp(2.4rem, 4cqi, 4.25rem);
 }
 .product-choice button {
@@ -24,27 +29,20 @@
   grid-template-columns: var(--indent) 1fr auto;
   align-items: center;
   width: 100%;
-  padding-block: 1.5rem 3.1rem;
+  padding-inline: var(--inset);
+  border-radius: inherit;
+  padding-block: clamp(0.9rem, 2.4svh, 1.5rem) 3.1rem;
   text-align: left;
-  font-size: clamp(2rem, 3.9cqi, 4.2rem);
+  font-size: clamp(2rem, min(3.9cqi, 6svh), 4.2rem);
   letter-spacing: -0.05em;
   color: var(--color-muted);
-  transition: color 0.3s;
+  transition: color .25s;
 }
-.product-choice button::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  background: var(--brand);
-  transform-origin: left;
-  transform: scaleX(0);
-  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+.product-choice:has([aria-pressed="true"]) {
+  background: var(--button);
+  box-shadow: none;
 }
-.product-choice button[aria-pressed="true"]::after {
-  transform: scaleX(1);
-}
-.product-choice button:is(:hover, [aria-pressed="true"]) {
+.product-choice button:hover {
   color: var(--color-foreground);
 }
 .product-choice svg {
@@ -61,29 +59,46 @@
 }
 .product-choice button[aria-pressed="true"] svg {
   transform: rotate(0);
-  background: var(--button);
-  color: #120d09;
+  background: #111115;
+  color: white;
   border-color: transparent;
 }
-.product-choice button[aria-pressed="true"] span,
+.product-choice button[aria-pressed="true"],
+.product-choice:has([aria-pressed="true"]) .product-status {
+  color: #111115;
+}
+.product-choice .mono-label {
+  transition: color 0.25s;
+}
+
 .product-features svg {
   color: var(--color-accent);
 }
 .product-status {
   position: absolute;
   bottom: 1.25rem;
-  left: var(--indent);
+  left: calc(var(--indent) + var(--inset));
   color: var(--color-muted);
   pointer-events: none;
+  font-size: 0.81rem;
 }
 .product-detail {
-  padding: clamp(1.5rem, 3.4cqi, 3.75rem);
+  padding: clamp(1.5rem, min(3.4cqi, 4.4svh), 3.75rem);
   background:
-    radial-gradient(ellipse at 100% 0%, #ff63121a, transparent 50%), var(--color-background);
+    radial-gradient(ellipse at 100% 0%, #ff631226, transparent 52%), var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: 1.5rem;
-  min-height: 28rem;
   grid-area: 1/1;
+}
+.product-detail .section-kicker {
+  display: flex;
+}
+.product-detail .section-kicker::after {
+  content: "";
+  flex: 1;
+  height: 1rem;
+  background: repeating-linear-gradient(112deg, var(--brand) 0 2px, transparent 2px 7px);
+  mask-image: linear-gradient(to right, transparent, black);
 }
 .product-detail h4 {
   font-size: clamp(1.8rem, 2.7cqi, 3rem);
@@ -100,17 +115,22 @@
 }
 .product-features li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.6rem;
-  font-size: 0.93rem;
+  font-size: 1rem;
+  line-height: 1.5;
 }
 .product-features svg {
   flex: none;
+  margin-top: calc((1lh - 1rem) / 2);
 }
 .product-detail .button-primary {
   margin-top: 2rem;
 }
 @container page (max-width:899px) {
+  .product-section > .display-heading {
+    text-align: center;
+  }
   .product-deck {
     grid-template-columns: 1fr;
     gap: 2rem;
@@ -121,10 +141,18 @@
   }
   .product-status {
     bottom: 0.75rem;
-    font-size: 0.58rem;
+    font-size: 0.75rem;
   }
   .product-choice button[aria-pressed="true"] svg {
     transform: rotate(90deg);
+  }
+  .product-stage {
+    position: relative;
+    align-items: start;
+  }
+  .product-detail[inert] {
+    position: absolute;
+    inset: 0 0 auto;
   }
   .product-detail {
     min-height: 0;
@@ -156,7 +184,7 @@
   align-items: center;
 }
 .gallery-controls {
-  margin-top: 1.45rem;
+  margin-top: 1rem;
   justify-content: space-between;
   gap: 0.4rem;
   flex-wrap: wrap;
